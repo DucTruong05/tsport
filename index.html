@@ -11076,12 +11076,18 @@ body.is-compare-page .controls-bar,
 body.is-compare-page #products,
 body.is-compare-page .u-trust-section,
 body.is-compare-page .detail,
+html body.is-compare-page #detail,
+html[data-theme="dark"] body.is-compare-page .detail,
+html[data-theme="dark"] body.is-compare-page #detail,
 body.is-string-page .u-hero,
 body.is-string-page .u-feature-pair,
 body.is-string-page .controls-bar,
 body.is-string-page #products,
 body.is-string-page .u-trust-section,
-body.is-string-page .detail {
+body.is-string-page .detail,
+html body.is-string-page #detail,
+html[data-theme="dark"] body.is-string-page .detail,
+html[data-theme="dark"] body.is-string-page #detail {
     display: none !important;
 }
 .u-workspace {
@@ -11090,8 +11096,10 @@ body.is-string-page .detail {
     margin: 0 auto 28px;
     padding: 0 4px;
 }
-body.is-compare-page #uCompareWorkspace { display: block; }
-body.is-string-page #uStringWorkspace { display: block; }
+body.is-compare-page #uCompareWorkspace,
+html[data-theme="dark"] body.is-compare-page #uCompareWorkspace { display: block !important; }
+body.is-string-page #uStringWorkspace,
+html[data-theme="dark"] body.is-string-page #uStringWorkspace { display: block !important; }
 .u-ws-topbar {
     display: flex;
     align-items: center;
@@ -11104,18 +11112,23 @@ body.is-string-page #uStringWorkspace { display: block; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 38px;
-    padding: 0 14px;
+    min-height: 40px;
+    padding: 0 15px;
     border-radius: 10px;
-    border: 1px solid var(--u-border);
-    background: var(--u-surface);
-    color: var(--u-text);
+    border: 1.5px solid var(--u-accent);
+    background: var(--u-accent-soft);
+    color: var(--u-accent);
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 700;
     cursor: pointer;
+    transition: background 140ms ease, color 140ms ease, transform 120ms ease;
 }
-.u-ws-back:hover { border-color: var(--u-accent); }
+.u-ws-back:hover {
+    background: var(--u-accent);
+    color: #ffffff;
+}
+.u-ws-back:active { transform: scale(0.98); }
 .u-cw-selectors {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -11246,10 +11259,26 @@ body.is-string-page #uStringWorkspace { display: block; }
     .u-cw-radar-panel { position: static; }
 }
 @media (max-width: 640px) {
-    .u-workspace { padding: 0 12px; }
-    .u-cw-selectors { grid-template-columns: 1fr; }
-    .u-cw-table th { width: 104px; font-size: 12px; padding: 9px 8px; }
-    .u-cw-table td { font-size: 12px; padding: 9px 8px; }
+    .u-workspace { padding: 0 10px; }
+    .u-ws-topbar { gap: 8px; margin-bottom: 12px; }
+    .u-ws-topbar h2 { font-size: 15.5px !important; }
+    .u-cw-selectors { grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
+    .u-cw-slot-box { padding: 8px 10px; border-radius: 10px; }
+    .u-cw-search { height: 34px; font-size: 12.5px; }
+    .u-cw-radar-panel { padding: 12px; }
+    .u-cw-table-panel { -webkit-overflow-scrolling: touch; }
+    .u-cw-table th {
+        width: 96px;
+        min-width: 96px;
+        font-size: 11.5px;
+        padding: 9px 8px;
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        box-shadow: 1px 0 0 var(--u-border);
+    }
+    .u-cw-table td { font-size: 12px; padding: 9px 8px; min-width: 128px; }
+    .u-cw-prod-head img { width: 56px; height: 56px; }
 }
 
 /* =====================================================
@@ -11633,16 +11662,32 @@ html[data-theme="dark"] .detail-cta-btn {
 
 .copy-code-btn,
 .detail-bottom-back,
-.back,
 html[data-theme="dark"] .copy-code-btn,
-html[data-theme="dark"] .detail-bottom-back,
-html[data-theme="dark"] .back {
+html[data-theme="dark"] .detail-bottom-back {
     background: var(--u-surface-2) !important;
     border: 1px solid var(--u-border-strong) !important;
     color: var(--u-text) !important;
     border-radius: 10px !important;
     box-shadow: none !important;
     min-height: 44px !important;
+}
+
+.back,
+html[data-theme="dark"] .back {
+    background: var(--u-accent-soft) !important;
+    border: 1.5px solid var(--u-accent) !important;
+    color: var(--u-accent) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    min-height: 40px !important;
+    font-weight: 700 !important;
+    padding: 0 14px !important;
+    transition: background 140ms ease, color 140ms ease !important;
+}
+.back:hover,
+html[data-theme="dark"] .back:hover {
+    background: var(--u-accent) !important;
+    color: #ffffff !important;
 }
 
 .info-grid {
@@ -23115,6 +23160,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             };
 
             document.getElementById("uOpenCompareHubBtn").onclick = function() {
+                window._tsportCompareReturnProduct = null;
                 if (typeof window.openComparePage === "function") window.openComparePage();
                 else if (typeof openSmartCompareModal === "function") openSmartCompareModal();
             };
@@ -23155,6 +23201,13 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 };
                 document.getElementById("uCmpPageBackBtn").onclick = function() {
                     document.body.classList.remove("is-compare-page");
+                    if (window._tsportCompareReturnProduct && typeof window.showDetail === "function") {
+                        var retProd = window._tsportCompareReturnProduct;
+                        window._tsportCompareReturnProduct = null;
+                        window.showDetail(retProd);
+                    } else if (typeof closeDetail === "function") {
+                        closeDetail();
+                    }
                 };
             }
 
@@ -24251,11 +24304,15 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     cmpBtn.type = "button";
                     cmpBtn.className = "copy-code-btn";
                     cmpBtn.textContent = "⚖️ So sánh cây khác";
-                    cmpBtn.onclick = function() {
+                    ctaWrap.appendChild(cmpBtn);
+                }
+                var existingCmpBtn = document.getElementById("uDetailCompareBtn");
+                if (existingCmpBtn) {
+                    existingCmpBtn.onclick = function() {
+                        window._tsportCompareReturnProduct = product;
                         if (typeof window.openComparePage === "function") window.openComparePage(product);
                         else openSmartCompareModal(product, null);
                     };
-                    ctaWrap.appendChild(cmpBtn);
                 }
                 if (ctaWrap && !document.getElementById("uDetailAiCard")) {
                     var racketLabel = (product && (product["Tên sản phẩm"] || product["Mã"])) ? (product["Tên sản phẩm"] || ("Mã " + product["Mã"])) : "cây vợt này";
@@ -24489,6 +24546,15 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 });
             }
 
+            var detailEl = document.getElementById("detail");
+            if (detailEl) detailEl.style.display = "none";
+            if (typeof isDetailOpen !== "undefined") isDetailOpen = false;
+            var cmpBackBtn = document.getElementById("uCmpPageBackBtn");
+            if (cmpBackBtn) {
+                cmpBackBtn.textContent = window._tsportCompareReturnProduct
+                    ? "← Quay lại chi tiết vợt"
+                    : "← Quay lại danh sách vợt";
+            }
             document.body.classList.remove("is-string-page", "is-detail-open");
             document.body.classList.add("is-compare-page");
             renderPage();
@@ -24497,6 +24563,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
         document.getElementById("uCmpGoBtn").onclick = function() {
             if (compareQueue.length < 2) return;
+            window._tsportCompareReturnProduct = null;
             window.openComparePage.apply(null, compareQueue);
         };
     });
