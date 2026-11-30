@@ -20069,7 +20069,7 @@ async function loadDepositStatuses() {
 
     const CONFIRMED_CACHE_KEY = "tsport_confirmed_deposits_v1";
 
-    const applyDepositSets = (nextConfirmed, nextPending) => {
+    const applyDepositSets = (nextConfirmed, nextPending, isAuthoritativeServerSync) => {
         tsportConfirmedDepositCodes = nextConfirmed;
         try {
             localStorage.setItem(CONFIRMED_CACHE_KEY, JSON.stringify(Array.from(nextConfirmed)));
@@ -20083,12 +20083,24 @@ async function loadDepositStatuses() {
             });
         }
         if (typeof getLocalPendingDeposits === "function") {
+            const nowMs = Date.now();
+            const keptLocal = [];
             getLocalPendingDeposits().forEach(item => {
                 const norm = normalizeDepositCode(item.code);
-                if (norm && !nextConfirmed.has(norm)) {
-                    mergedPending.add(norm);
+                if (!norm || nextConfirmed.has(norm)) return;
+                // Nếu đã đồng bộ từ Google Sheet deposits mà mã này không còn trong PENDING trên Sheet
+                // (trừ đơn vừa bấm < 15s để tránh lệch mạng), coi như admin đã xóa khỏi Excel -> xóa luôn cache
+                if (isAuthoritativeServerSync && !mergedPending.has(norm) && (nowMs - Number(item.ts || 0)) > 15000) {
+                    return;
                 }
+                keptLocal.push(item);
+                mergedPending.add(norm);
             });
+            if (isAuthoritativeServerSync && typeof TSPORT_DEPOSIT_CONFIG !== "undefined" && TSPORT_DEPOSIT_CONFIG.localPendingKey) {
+                try {
+                    localStorage.setItem(TSPORT_DEPOSIT_CONFIG.localPendingKey, JSON.stringify(keptLocal));
+                } catch (_) {}
+            }
         }
         tsportPendingDepositCodes = mergedPending;
 
@@ -20103,6 +20115,14 @@ async function loadDepositStatuses() {
                 detailBtn.disabled = true;
                 detailBtn.className = "detail-deposit-btn is-deposited";
                 detailBtn.textContent = "🔒 ĐÃ ĐẶT CỌC";
+            } else if (code && tsportPendingDepositCodes.has(code)) {
+                detailBtn.disabled = false;
+                detailBtn.className = "detail-deposit-btn is-pending";
+                detailBtn.textContent = "⏳ Đang chờ xác nhận cọc";
+            } else {
+                detailBtn.disabled = false;
+                detailBtn.className = "detail-deposit-btn";
+                detailBtn.textContent = "💸 Đặt cọc giữ vợt 35k";
             }
         }
     };
@@ -20131,7 +20151,7 @@ async function loadDepositStatuses() {
                 if (json && json.ok) {
                     const nextConfirmed = new Set((json.confirmed || []).map(normalizeDepositCode).filter(Boolean));
                     const nextPending = new Set((json.pending || []).map(normalizeDepositCode).filter(Boolean));
-                    applyDepositSets(nextConfirmed, nextPending);
+                    applyDepositSets(nextConfirmed, nextPending, true);
                     return;
                 }
             }
@@ -20168,7 +20188,7 @@ async function loadDepositStatuses() {
             }
         });
 
-        applyDepositSets(nextConfirmed, nextPending);
+        applyDepositSets(nextConfirmed, nextPending, true);
     } catch (err) {
         // Tab Deposits chưa được tạo trên Google Sheet -> bỏ qua êm ái, không ảnh hưởng web
         console.log("TSPORT: Chưa có dữ liệu tab Deposits hoặc mạng chậm.");
