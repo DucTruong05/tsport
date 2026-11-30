@@ -11001,6 +11001,142 @@ body.is-detail-open .u-trust-section {
 }
 
 /* =====================================================
+   FULL-PAGE WORKSPACES (SO SÁNH VỢT + THÔNG TIN CƯỚC)
+===================================================== */
+body.is-compare-page .u-hero,
+body.is-compare-page .u-feature-pair,
+body.is-compare-page .controls-bar,
+body.is-compare-page #products,
+body.is-compare-page .u-trust-section,
+body.is-compare-page .detail,
+body.is-string-page .u-hero,
+body.is-string-page .u-feature-pair,
+body.is-string-page .controls-bar,
+body.is-string-page #products,
+body.is-string-page .u-trust-section,
+body.is-string-page .detail {
+    display: none !important;
+}
+.u-workspace {
+    display: none;
+    max-width: 1220px;
+    margin: 0 auto 28px;
+    padding: 0 4px;
+}
+body.is-compare-page #uCompareWorkspace { display: block; }
+body.is-string-page #uStringWorkspace { display: block; }
+.u-ws-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.u-ws-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--u-border);
+    background: var(--u-surface);
+    color: var(--u-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.u-ws-back:hover { border-color: var(--u-accent); }
+.u-cw-selectors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.u-cw-slot-box {
+    background: var(--u-surface);
+    border: 1px solid var(--u-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    position: relative;
+}
+.u-cw-slot-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--u-text-2);
+    margin-bottom: 6px;
+}
+.u-cw-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 6px;
+}
+.u-cw-layout {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+.u-cw-radar-panel {
+    background: var(--u-surface);
+    border: 1px solid var(--u-border);
+    border-radius: 14px;
+    padding: 16px;
+    position: sticky;
+    top: 72px;
+}
+.u-cw-table-panel {
+    background: var(--u-surface);
+    border: 1px solid var(--u-border);
+    border-radius: 14px;
+    overflow-x: auto;
+}
+.u-cw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.u-cw-table th, .u-cw-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--u-border);
+    text-align: left;
+    vertical-align: top;
+}
+.u-cw-table th {
+    width: 135px;
+    color: var(--u-text-2);
+    font-weight: 700;
+    background: var(--u-surface-2);
+}
+.u-cw-prod-head img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--u-border);
+    margin-bottom: 6px;
+    display: block;
+}
+.u-cw-best { color: var(--u-accent); font-weight: 700; }
+@media (max-width: 860px) {
+    .u-cw-layout { grid-template-columns: 1fr; }
+    .u-cw-radar-panel { position: static; }
+}
+@media (max-width: 640px) {
+    .u-workspace { padding: 0 12px; }
+    .u-cw-selectors { grid-template-columns: 1fr; }
+    .u-cw-table th { width: 104px; font-size: 12px; padding: 9px 8px; }
+    .u-cw-table td { font-size: 12px; padding: 9px 8px; }
+}
+
+/* =====================================================
    2-FEATURE HUB CARDS (SO SÁNH VỢT + THÔNG TIN CƯỚC)
 ===================================================== */
 .u-feature-pair {
@@ -11068,9 +11204,11 @@ body.is-detail-open .u-trust-section {
     flex-shrink: 0;
 }
 @media (max-width: 640px) {
+    .u-nav-inner { padding: 0 10px !important; gap: 6px !important; }
+    .u-nav-inner h1, .u-nav-brand { font-size: 16px !important; flex-shrink: 0; }
     .u-nav-tag { display: none !important; }
-    .u-nav-actions { gap: 5px !important; }
-    .u-nav-btn { min-height: 32px !important; padding: 0 9px !important; font-size: 11.5px !important; }
+    .u-nav-actions { gap: 4px !important; flex-shrink: 0; }
+    .u-nav-btn { min-height: 30px !important; padding: 0 6px !important; font-size: 10.5px !important; gap: 3px !important; white-space: nowrap; }
     .u-feature-pair {
         margin: 0 12px 14px;
         gap: 8px;
@@ -22228,6 +22366,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         return true;
     }
 
+    window.enrichProductWith3Web = enrichProductWith3Web;
+    window.enrichAllProductsWith3Web = enrichAllProductsWith3Web;
+
     function parseSpecFields(specText) {
         var out = {};
         String(specText || "").split("|").forEach(function(part) {
@@ -22621,12 +22762,48 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             };
 
             document.getElementById("uOpenCompareHubBtn").onclick = function() {
-                if (typeof openSmartCompareModal === "function") openSmartCompareModal();
+                if (typeof window.openComparePage === "function") window.openComparePage();
+                else if (typeof openSmartCompareModal === "function") openSmartCompareModal();
             };
             document.getElementById("uOpenStringGuideBtn").onclick = function() {
-                var sg = document.getElementById("uStringGuideBackdrop");
-                if (sg) sg.classList.add("is-open");
+                var strBodyEl = document.getElementById("uStrPageBody");
+                if (strBodyEl && !strBodyEl.innerHTML.trim()) {
+                    var sg = document.querySelector("#uStringGuideBackdrop .u-ai-body");
+                    if (sg) strBodyEl.innerHTML = sg.innerHTML;
+                }
+                document.body.classList.remove("is-compare-page", "is-detail-open");
+                document.body.classList.add("is-string-page");
+                window.scrollTo({ top: 0, behavior: "smooth" });
             };
+
+            if (!document.getElementById("uStringWorkspace")) {
+                var sgBody = document.querySelector("#uStringGuideBackdrop .u-ai-body");
+                var wsStr =
+                    '<section id="uStringWorkspace" class="u-workspace">' +
+                        '<div class="u-ws-topbar">' +
+                            '<button type="button" class="u-ws-back" id="uStrBackBtn">← Quay lại danh sách vợt</button>' +
+                            '<h2 style="margin:0;font-size:18px;font-weight:700;color:var(--u-text);">🧵 Thông tin Cước &amp; Lực căng chuẩn</h2>' +
+                        '</div>' +
+                        '<div id="uStrPageBody" class="u-cw-table-panel" style="padding:18px;">' + (sgBody ? sgBody.innerHTML : '') + '</div>' +
+                    '</section>' +
+                    '<section id="uCompareWorkspace" class="u-workspace">' +
+                        '<div class="u-ws-topbar">' +
+                            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                                '<button type="button" class="u-ws-back" id="uCmpPageBackBtn">← Quay lại danh sách vợt</button>' +
+                                '<h2 style="margin:0;font-size:18px;font-weight:700;color:var(--u-text);">⚖️ So sánh vợt &amp; Biểu đồ chỉ số</h2>' +
+                            '</div>' +
+                            '<button type="button" class="u-cmp-add-btn" id="uCmpPageAddBtn">+ Thêm ô vợt thứ 4</button>' +
+                        '</div>' +
+                        '<div id="uCmpPageBody"></div>' +
+                    '</section>';
+                mainStage.insertAdjacentHTML("beforeend", wsStr);
+                document.getElementById("uStrBackBtn").onclick = function() {
+                    document.body.classList.remove("is-string-page");
+                };
+                document.getElementById("uCmpPageBackBtn").onclick = function() {
+                    document.body.classList.remove("is-compare-page");
+                };
+            }
 
             var trustHtml =
                 '<section class="u-trust-section">' +
@@ -23188,7 +23365,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         if (typeof window.showDetail === "function") {
             var origShow = window.showDetail;
             window.showDetail = async function(product) {
-                enrichProductWith3Web(product);
+                if (typeof window.enrichProductWith3Web === "function") window.enrichProductWith3Web(product);
+                document.body.classList.remove("is-compare-page", "is-string-page");
                 await origShow(product);
                 var code = product && product["Mã"] ? String(product["Mã"]).trim() : "";
                 if (code) syncUrlParam(code);
@@ -23596,7 +23774,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     cmpBtn.className = "copy-code-btn";
                     cmpBtn.textContent = "⚖️ So sánh cây khác";
                     cmpBtn.onclick = function() {
-                        openSmartCompareModal(product, null);
+                        if (typeof window.openComparePage === "function") window.openComparePage(product);
+                        else openSmartCompareModal(product, null);
                     };
                     ctaWrap.appendChild(cmpBtn);
                 }
@@ -23629,9 +23808,171 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         }
 
         window.openSmartCompareModal = openSmartCompareModal;
+
+        window.openComparePage = function() {
+            var args = Array.prototype.slice.call(arguments).filter(Boolean);
+            var list = (typeof products !== "undefined" && Array.isArray(products)) ? products : [];
+            var racketsOnly = list.filter(function(p) {
+                return !(typeof detectProductAccessoryType === "function" && detectProductAccessoryType(p["Lối đánh"], p["Tên vợt"]));
+            });
+            var cSlots = [
+                args[0] || racketsOnly[0] || null,
+                args[1] || racketsOnly[1] || null,
+                args[2] || racketsOnly[2] || null
+            ];
+            if (args[3]) cSlots.push(args[3]);
+
+            var palette = [
+                { stroke: "#059669", fill: "rgba(5,150,105,0.16)", dash: "" },
+                { stroke: "#2563eb", fill: "rgba(37,99,235,0.14)", dash: "6 4" },
+                { stroke: "#d97706", fill: "rgba(217,119,6,0.14)", dash: "2 3" },
+                { stroke: "#dc2626", fill: "rgba(220,38,38,0.12)", dash: "8 3 2 3" }
+            ];
+
+            function renderPage() {
+                var pageBody = document.getElementById("uCmpPageBody");
+                if (!pageBody) return;
+                var addBtn = document.getElementById("uCmpPageAddBtn");
+                if (addBtn) {
+                    addBtn.style.display = cSlots.length < 4 ? "inline-flex" : "none";
+                    addBtn.onclick = function() {
+                        if (cSlots.length < 4) { cSlots.push(null); renderPage(); }
+                    };
+                }
+
+                var metricsList = cSlots.map(function(p) {
+                    if (!p) return null;
+                    if (typeof window.enrichProductWith3Web === "function") window.enrichProductWith3Web(p);
+                    return computeRacketVisualMetrics(parseProductTechSpecs(p["Lối đánh"]));
+                });
+
+                var selHtml = '<div class="u-cw-selectors">' + cSlots.map(function(p, i) {
+                    var st = palette[i % palette.length];
+                    var nm = p ? (((p["Hãng"] || "") + " " + (p["Tên vợt"] || "")).trim() + " (#" + (p["Mã"] || "-") + ")") : "Chưa chọn vợt";
+                    var optsHtml = '<option value="">-- Chọn cây vợt ' + (i + 1) + ' --</option>' +
+                        racketsOnly.map(function(rp) {
+                            var rCode = String(rp["Mã"] || "").trim();
+                            var selected = (p && String(p["Mã"] || "").trim() === rCode) ? " selected" : "";
+                            return '<option value="' + escapeHTML(rCode) + '"' + selected + '>' + escapeHTML((rp["Hãng"] || "") + " " + (rp["Tên vợt"] || "") + " (#" + rCode + ")") + '</option>';
+                        }).join("");
+                    return '<div class="u-cw-slot-box">' +
+                        '<div class="u-cw-slot-lbl"><span><i class="u-cw-dot" style="background:' + st.stroke + ';"></i>Vợt ' + (i + 1) + '</span>' +
+                        (cSlots.length > 2 ? '<button type="button" class="u-cmp-swap-btn" data-cw-rm="' + i + '">Bỏ</button>' : '') + '</div>' +
+                        '<select class="u-chat-input" style="width:100%;height:38px;font-size:13px;" data-cw-sel="' + i + '">' + optsHtml + '</select>' +
+                    '</div>';
+                }).join("") + '</div>';
+
+                // Radar SVG
+                var filled = [];
+                cSlots.forEach(function(p, i) {
+                    if (p && metricsList[i]) filled.push({ p: p, m: metricsList[i], idx: i, style: palette[i % palette.length] });
+                });
+                var cx = 150, cy = 146, R = 92;
+                var labels = ["Lực đập", "Tốc độ", "Kiểm soát", "Phòng thủ", "Dễ đánh"];
+                function pt(axisIdx, val10) {
+                    var ang = -Math.PI / 2 + (axisIdx * 2 * Math.PI / 5);
+                    var r = (val10 / 10) * R;
+                    return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+                }
+                var grids = [2,4,6,8,10].map(function(lv) {
+                    var pts = [0,1,2,3,4].map(function(i) { var p = pt(i, lv); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+                    return '<polygon points="' + pts + '" fill="none" stroke="var(--u-border-strong)" stroke-width="1" opacity="0.6"/>';
+                }).join("");
+                var axes = [0,1,2,3,4].map(function(i) {
+                    var p = pt(i, 10), lp = pt(i, 12.1);
+                    return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="var(--u-border-strong)" stroke-width="1" opacity="0.55"/>' +
+                        '<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" fill="var(--u-text)" font-size="11.5" font-weight="700">' + labels[i] + '</text>';
+                }).join("");
+                var polys = filled.map(function(item) {
+                    var ptsArr = item.m.bars.map(function(b, idx) { return pt(idx, b.score); });
+                    var ptsStr = ptsArr.map(function(p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+                    var dots = ptsArr.map(function(p) {
+                        return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.8" fill="' + item.style.stroke + '" stroke="var(--u-surface)" stroke-width="1.2"/>';
+                    }).join("");
+                    return '<polygon points="' + ptsStr + '" fill="' + item.style.fill + '" stroke="' + item.style.stroke + '" stroke-width="2.2"' + (item.style.dash ? ' stroke-dasharray="' + item.style.dash + '"' : '') + '/>' + dots;
+                }).join("");
+                var legend = filled.map(function(item) {
+                    var nm = ((item.p["Hãng"] || "") + " " + (item.p["Tên vợt"] || "")).trim();
+                    return '<div class="u-radar-legend-item"><span class="u-radar-swatch" style="background:' + item.style.stroke + ';"></span><span>Vợt ' + (item.idx + 1) + ': ' + escapeHTML(nm) + '</span></div>';
+                }).join("");
+
+                var radarPanel = '<div class="u-cw-radar-panel">' +
+                    '<div class="u-radar-legend-title" style="margin-bottom:8px;">Biểu đồ chỉ số</div>' +
+                    '<div class="u-radar-svg-wrap"><svg viewBox="0 0 300 290" style="width:100%;height:auto;display:block;" aria-label="Biểu đồ chỉ số">' + grids + axes + polys + '</svg></div>' +
+                    '<div class="u-radar-legend" style="margin-top:10px;">' + legend + '</div>' +
+                '</div>';
+
+                // Comparison table rows
+                var headCells = filled.map(function(item) {
+                    var img = typeof getImageUrl === "function" ? getImageUrl(item.p["Ảnh"]) : "";
+                    var pIdx = list.indexOf(item.p);
+                    var nm = ((item.p["Hãng"] || "") + " " + (item.p["Tên vợt"] || "")).trim();
+                    return '<td class="u-cw-prod-head">' +
+                        (img ? '<img src="' + escapeHTML(img) + '" alt="' + escapeHTML(nm) + '">' : '') +
+                        '<div style="font-weight:700;color:var(--u-text);margin-bottom:4px;"><span class="u-cw-dot" style="background:' + item.style.stroke + ';"></span>' + escapeHTML(nm) + '</div>' +
+                        '<button type="button" class="u-cmp-swap-btn" onclick="document.body.classList.remove(\'is-compare-page\'); showDetail(products[' + pIdx + ']);">Xem &amp; Cọc</button>' +
+                    '</td>';
+                }).join("");
+
+                function rowHtml(label, getter) {
+                    return '<tr><th>' + escapeHTML(label) + '</th>' + filled.map(function(item) { return '<td>' + getter(item) + '</td>'; }).join("") + '</tr>';
+                }
+
+                var barRows = [0,1,2,3,4].map(function(bIdx) {
+                    var scores = filled.map(function(it) { return it.m.bars[bIdx].score; });
+                    var maxS = scores.length > 1 ? Math.max.apply(null, scores) : -1;
+                    var minS = scores.length > 1 ? Math.min.apply(null, scores) : -1;
+                    return rowHtml(labels[bIdx], function(it) {
+                        var sc = it.m.bars[bIdx].score;
+                        var isBest = filled.length > 1 && sc === maxS && maxS > minS;
+                        return '<span class="' + (isBest ? 'u-cw-best' : '') + '">' + sc + '/10</span>';
+                    });
+                }).join("");
+
+                var tablePanel = '<div class="u-cw-table-panel"><table class="u-cw-table">' +
+                    '<tr><th>Thông số</th>' + headCells + '</tr>' +
+                    rowHtml("Giá bán", function(it) {
+                        var pt = it.p._discount ? (it.p._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(it.p["Giá"]) : it.p["Giá"]);
+                        return '<strong style="color:var(--u-sale);">' + escapeHTML(pt) + '</strong>';
+                    }) +
+                    rowHtml("Tình trạng", function(it) { return escapeHTML(it.p["Tình trạng vợt"] || "-"); }) +
+                    rowHtml("Độ cứng thân", function(it) { var sp = parseProductTechSpecs(it.p["Lối đánh"]); return escapeHTML(sp.stiffness || "-"); }) +
+                    rowHtml("Điểm cân bằng", function(it) { return escapeHTML(it.m.balanceLabel.indexOf("mm") !== -1 ? it.m.balanceLabel : (it.m.balanceLabel + " (" + it.m.balanceMm + " mm)")); }) +
+                    rowHtml("Sức căng tối đa", function(it) { var sp = parseProductTechSpecs(it.p["Lối đánh"]); return escapeHTML(sp.tension || "-"); }) +
+                    rowHtml("Lối chơi", function(it) { var sp = parseProductTechSpecs(it.p["Lối đánh"]); return escapeHTML(sp.playStyle || "-"); }) +
+                    rowHtml("Trình độ", function(it) { var sp = parseProductTechSpecs(it.p["Lối đánh"]); return escapeHTML(sp.level || "-"); }) +
+                    barRows +
+                '</table></div>';
+
+                pageBody.innerHTML = selHtml + '<div class="u-cw-layout">' + radarPanel + tablePanel + '</div>';
+
+                document.querySelectorAll("[data-cw-sel]").forEach(function(sel) {
+                    sel.onchange = function() {
+                        var idx = Number(sel.dataset.cwSel);
+                        var code = sel.value;
+                        cSlots[idx] = code ? (racketsOnly.find(function(x) { return String(x["Mã"] || "").trim() === code; }) || null) : null;
+                        renderPage();
+                    };
+                });
+                document.querySelectorAll("[data-cw-rm]").forEach(function(btn) {
+                    btn.onclick = function() {
+                        if (cSlots.length > 2) {
+                            cSlots.splice(Number(btn.dataset.cwRm), 1);
+                            renderPage();
+                        }
+                    };
+                });
+            }
+
+            document.body.classList.remove("is-string-page", "is-detail-open");
+            document.body.classList.add("is-compare-page");
+            renderPage();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
         document.getElementById("uCmpGoBtn").onclick = function() {
             if (compareQueue.length < 2) return;
-            openSmartCompareModal.apply(null, compareQueue);
+            window.openComparePage.apply(null, compareQueue);
         };
     });
 })();
