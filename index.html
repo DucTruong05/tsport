@@ -23776,7 +23776,10 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         }
                         botEl.innerHTML = formatAiTextHtml(data.reply) + cardsHtml;
                     } else if (data && data.error) {
-                        errMsg = String(data.error);
+                        var rawErr = String(data.error);
+                        errMsg = /high demand|quota|rate limit|exceeded|503|429/i.test(rawErr)
+                            ? "Hệ thống AI miễn phí đang cao điểm tạm thời, bạn bấm Gửi lại sau vài giây nhé!"
+                            : rawErr;
                     }
                 } catch (err) {
                     errMsg = (err && err.name === "AbortError") ? "Kết nối hơi chậm (quá thời gian chờ)." : "Không thể kết nối máy chủ AI.";
