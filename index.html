@@ -11145,6 +11145,55 @@ body.is-string-page #uStringWorkspace { display: block; }
     border-radius: 3px;
     margin-right: 6px;
 }
+.u-cw-search-wrap {
+    position: relative;
+    margin-bottom: 6px;
+}
+.u-cw-search {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-2);
+    color: var(--u-text);
+    font-family: inherit;
+    font-size: 12.5px;
+    box-sizing: border-box;
+}
+.u-cw-suggest {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: 230px;
+    overflow-y: auto;
+    background: var(--u-surface);
+    border: 1px solid var(--u-border-strong);
+    border-radius: 10px;
+    box-shadow: var(--u-shadow-md);
+    z-index: 60;
+    padding: 4px;
+}
+.u-cw-suggest.is-open { display: block; }
+.u-cw-suggest-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--u-text);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+.u-cw-suggest-item:hover { background: var(--u-surface-2); color: var(--u-accent); }
 .u-cw-layout {
     display: grid;
     grid-template-columns: 330px 1fr;
@@ -24264,6 +24313,10 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     return '<div class="u-cw-slot-box">' +
                         '<div class="u-cw-slot-lbl"><span><i class="u-cw-dot" style="background:' + st.stroke + ';"></i>Vợt ' + (i + 1) + '</span>' +
                         (cSlots.length > 2 ? '<button type="button" class="u-cmp-swap-btn" data-cw-rm="' + i + '">Bỏ</button>' : '') + '</div>' +
+                        '<div class="u-cw-search-wrap">' +
+                            '<input type="search" class="u-cw-search" data-cw-search="' + i + '" placeholder="🔍 Tìm tên hoặc mã vợt (VD: 77 pro, YN019)..." autocomplete="off">' +
+                            '<div class="u-cw-suggest" data-cw-suggest="' + i + '"></div>' +
+                        '</div>' +
                         '<select class="u-chat-input" style="width:100%;height:38px;font-size:13px;" data-cw-sel="' + i + '">' + optsHtml + '</select>' +
                     '</div>';
                 }).join("") + '</div>';
@@ -24359,6 +24412,49 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         cSlots[idx] = code ? (racketsOnly.find(function(x) { return String(x["Mã"] || "").trim() === code; }) || null) : null;
                         renderPage();
                     };
+                });
+                document.querySelectorAll("[data-cw-search]").forEach(function(inp) {
+                    var idx = Number(inp.dataset.cwSearch);
+                    var sugBox = document.querySelector('[data-cw-suggest="' + idx + '"]');
+                    function updateSuggest(qStr) {
+                        if (!sugBox) return;
+                        var ql = String(qStr || "").toLowerCase().trim();
+                        if (!ql) {
+                            sugBox.classList.remove("is-open");
+                            sugBox.innerHTML = "";
+                            return;
+                        }
+                        var toks = ql.split(/\s+/).filter(Boolean);
+                        var matches = racketsOnly.filter(function(rp) {
+                            var hay = ((rp["Hãng"] || "") + " " + (rp["Tên vợt"] || "") + " " + (rp["Mã"] || "")).toLowerCase();
+                            return toks.every(function(t) { return hay.indexOf(t) !== -1; });
+                        }).slice(0, 12);
+                        if (!matches.length) {
+                            sugBox.innerHTML = '<div style="padding:8px 10px;font-size:12px;color:var(--u-text-3);">Không tìm thấy cây vợt khớp "' + escapeHTML(qStr) + '"</div>';
+                        } else {
+                            sugBox.innerHTML = matches.map(function(rp) {
+                                var rCode = String(rp["Mã"] || "").trim();
+                                var label = ((rp["Hãng"] || "") + " " + (rp["Tên vợt"] || "")).trim();
+                                var priceTxt = rp._discount ? (rp._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(rp["Giá"]) : (rp["Giá"] || ""));
+                                return '<button type="button" class="u-cw-suggest-item" data-pick-code="' + escapeHTML(rCode) + '">' +
+                                    '<span><strong>' + escapeHTML(label) + '</strong> <small style="color:var(--u-text-3);">(#' + escapeHTML(rCode) + ')</small></span>' +
+                                    '<span style="font-weight:700;color:var(--u-accent);flex-shrink:0;">' + escapeHTML(priceTxt) + '</span>' +
+                                '</button>';
+                            }).join("");
+                            sugBox.querySelectorAll("[data-pick-code]").forEach(function(btn) {
+                                btn.onmousedown = function(ev) {
+                                    ev.preventDefault();
+                                    var code = btn.dataset.pickCode;
+                                    cSlots[idx] = racketsOnly.find(function(x) { return String(x["Mã"] || "").trim() === code; }) || null;
+                                    renderPage();
+                                };
+                            });
+                        }
+                        sugBox.classList.add("is-open");
+                    }
+                    inp.oninput = function() { updateSuggest(inp.value); };
+                    inp.onfocus = function() { if (inp.value.trim()) updateSuggest(inp.value); };
+                    inp.onblur = function() { setTimeout(function() { if (sugBox) sugBox.classList.remove("is-open"); }, 150); };
                 });
                 document.querySelectorAll("[data-cw-rm]").forEach(function(btn) {
                     btn.onclick = function() {
