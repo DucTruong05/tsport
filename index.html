@@ -10566,15 +10566,28 @@ html[data-theme="dark"] .subtitle {
     cursor: grab !important;
     user-select: none !important;
     -webkit-user-select: none !important;
-    transition: transform 120ms ease !important;
+    z-index: 880 !important;
+    opacity: 0.88 !important;
+    transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), top 160ms ease, opacity 180ms ease, transform 120ms ease !important;
+}
+#tiktokFloat:hover,
+#zaloFloat:hover {
+    opacity: 1 !important;
 }
 
 #tiktokFloat.is-dragging,
 #zaloFloat.is-dragging {
     cursor: grabbing !important;
     transition: none !important;
+    opacity: 1 !important;
     transform: scale(1.08) !important;
-    z-index: 1100 !important;
+    z-index: 890 !important;
+}
+@media (max-width: 640px) {
+    #tiktokFloat, #zaloFloat {
+        width: 44px !important;
+        height: 44px !important;
+    }
 }
 
 /* =====================================================
@@ -22188,10 +22201,17 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 el.classList.remove("is-dragging");
                 if (moved) {
                     var rect = el.getBoundingClientRect();
+                    // Snap smoothly to nearest left/right screen edge like iPhone AssistiveTouch
+                    var snapLeft = (rect.left + rect.width / 2 < window.innerWidth / 2)
+                        ? 8
+                        : Math.max(8, window.innerWidth - rect.width - 8);
+                    var snapTop = Math.max(54, Math.min(window.innerHeight - rect.height - 10, rect.top));
+                    el.style.left = snapLeft + "px";
+                    el.style.top = snapTop + "px";
                     try {
                         localStorage.setItem(storageKey, JSON.stringify({
-                            left: Math.round(rect.left),
-                            top: Math.round(rect.top)
+                            left: Math.round(snapLeft),
+                            top: Math.round(snapTop)
                         }));
                     } catch (_) {}
                 }
@@ -22710,7 +22730,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 log.scrollTop = log.scrollHeight;
                 try {
                     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-                    var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 7000) : null;
+                    var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 4500) : null;
                     var resp = await fetch(endpoint, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
