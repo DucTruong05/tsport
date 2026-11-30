@@ -11528,11 +11528,34 @@ html[data-theme="dark"] .u-card-cmp-btn {
 }
 .u-cmp-go:disabled { opacity: 0.45; cursor: not-allowed; }
 
+#uCmpBackdrop .u-ai-dialog {
+    max-width: 1120px !important;
+}
 .u-cmp-modal-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
 }
+.u-cmp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.u-cmp-add-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px dashed var(--u-accent);
+    background: var(--u-accent-soft);
+    color: var(--u-accent);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.u-cmp-add-btn:hover { background: var(--u-accent); color: #ffffff; }
 
 .u-cmp-col {
     background: var(--u-surface-2);
@@ -14590,8 +14613,8 @@ function computeRacketVisualMetrics(specs) {
     const styleText = String(specs.playStyle || "").toLowerCase();
     const levelText = String(specs.level || "").toLowerCase();
 
-    // 1. Balance point (mm & percent 0..100 on 280..310mm scale)
-    let balanceMm = 295;
+    // 1. Balance point (mm & percent 0..100 centered at 290mm = 50% Cân bằng)
+    let balanceMm = 290;
     let isEstimatedMm = true;
     let balanceLabel = specs.balance ? String(specs.balance).trim() : "Cân bằng";
 
@@ -14603,28 +14626,29 @@ function computeRacketVisualMetrics(specs) {
             isEstimatedMm = false;
         }
     } else if (/rất\s*nhẹ\s*đầu|siêu\s*nhẹ\s*đầu/.test(balText)) {
-        balanceMm = 283;
+        balanceMm = 280;
     } else if (/hơi\s*nhẹ\s*đầu/.test(balText)) {
-        balanceMm = 290;
+        balanceMm = 287;
     } else if (/nhẹ\s*đầu/.test(balText)) {
-        balanceMm = 286;
+        balanceMm = 283;
     } else if (/hơi\s*nặng\s*đầu/.test(balText)) {
-        balanceMm = 299;
+        balanceMm = 296;
     } else if (/rất\s*nặng\s*đầu|siêu\s*nặng\s*đầu/.test(balText)) {
-        balanceMm = 306;
+        balanceMm = 305;
     } else if (/nặng\s*đầu/.test(balText)) {
-        balanceMm = 303;
+        balanceMm = 302;
     } else if (/cân\s*bằng/.test(balText)) {
-        balanceMm = 295;
+        balanceMm = 290;
     } else if (/tấn\s*công|thiên\s*công/.test(styleText)) {
-        balanceMm = 301;
+        balanceMm = 300;
         balanceLabel = "Hơi nặng đầu";
     } else if (/phản\s*tạt|phòng\s*thủ|thiên\s*thủ/.test(styleText)) {
-        balanceMm = 288;
+        balanceMm = 284;
         balanceLabel = "Nhẹ đầu";
     }
 
-    const balancePercent = Math.max(6, Math.min(94, Math.round(((balanceMm - 280) / 30) * 100)));
+    // Center 290mm -> 50% (Cân bằng), 275mm -> ~6% (Nhẹ đầu), 305mm -> ~94% (Nặng đầu)
+    const balancePercent = Math.max(6, Math.min(94, Math.round(50 + (balanceMm - 290) * 2.9)));
 
     // 2. Stiffness factor (-2: very flex .. +2: extra stiff)
     let stiffScore = 0;
@@ -14640,7 +14664,7 @@ function computeRacketVisualMetrics(specs) {
         stiffScore = -1.6;
     }
 
-    const balBias = (balanceMm - 295) / 5; // -2..+2
+    const balBias = (balanceMm - 290) / 5; // 290mm = 0 (Cân bằng), 300mm = +2 (Nặng đầu), 280mm = -2 (Nhẹ đầu)
 
     let smash = 7 + balBias * 1.1 + stiffScore * 0.6;
     let speed = 7 - balBias * 1.1 - stiffScore * 0.2;
@@ -22154,31 +22178,39 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         // Make TikTok & Zalo floating logos freely draggable anywhere on screen (Touch + Mouse!)
         function makeFreeDraggable(el, storageKey) {
             if (!el) return;
+            el.setAttribute("draggable", "false");
+            el.querySelectorAll("img, svg, span").forEach(function(ch) { ch.setAttribute("draggable", "false"); });
+            el.addEventListener("dragstart", function(e) { e.preventDefault(); });
+
             try {
                 var saved = JSON.parse(localStorage.getItem(storageKey) || "null");
                 if (saved && typeof saved.left === "number" && typeof saved.top === "number") {
-                    el.style.bottom = "auto";
-                    el.style.right = "auto";
-                    el.style.left = Math.max(6, Math.min(window.innerWidth - 64, saved.left)) + "px";
-                    el.style.top = Math.max(54, Math.min(window.innerHeight - 64, saved.top)) + "px";
+                    el.style.setProperty("bottom", "auto", "important");
+                    el.style.setProperty("right", "auto", "important");
+                    el.style.setProperty("left", Math.max(8, Math.min(window.innerWidth - 52, saved.left)) + "px", "important");
+                    el.style.setProperty("top", Math.max(54, Math.min(window.innerHeight - 54, saved.top)) + "px", "important");
                 }
             } catch (_) {}
 
-            var dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+            var dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0, activePtr = null;
 
-            function onStart(clientX, clientY) {
+            function onStart(clientX, clientY, pointerId) {
                 dragging = true;
                 moved = false;
+                activePtr = pointerId;
                 var rect = el.getBoundingClientRect();
                 startX = clientX;
                 startY = clientY;
                 origLeft = rect.left;
                 origTop = rect.top;
-                el.style.bottom = "auto";
-                el.style.right = "auto";
-                el.style.left = origLeft + "px";
-                el.style.top = origTop + "px";
+                el.style.setProperty("bottom", "auto", "important");
+                el.style.setProperty("right", "auto", "important");
+                el.style.setProperty("left", origLeft + "px", "important");
+                el.style.setProperty("top", origTop + "px", "important");
                 el.classList.add("is-dragging");
+                if (pointerId !== null && typeof el.setPointerCapture === "function") {
+                    try { el.setPointerCapture(pointerId); } catch (_) {}
+                }
             }
 
             function onMove(clientX, clientY, ev) {
@@ -22191,23 +22223,27 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 var rect = el.getBoundingClientRect();
                 var nx = Math.max(6, Math.min(window.innerWidth - rect.width - 6, origLeft + dx));
                 var ny = Math.max(52, Math.min(window.innerHeight - rect.height - 6, origTop + dy));
-                el.style.left = nx + "px";
-                el.style.top = ny + "px";
+                el.style.setProperty("left", nx + "px", "important");
+                el.style.setProperty("top", ny + "px", "important");
             }
 
             function onEnd() {
                 if (!dragging) return;
                 dragging = false;
                 el.classList.remove("is-dragging");
+                if (activePtr !== null && typeof el.releasePointerCapture === "function") {
+                    try { el.releasePointerCapture(activePtr); } catch (_) {}
+                }
+                activePtr = null;
                 if (moved) {
                     var rect = el.getBoundingClientRect();
-                    // Snap smoothly to nearest left/right screen edge like iPhone AssistiveTouch
+                    // Snap smoothly to nearest left/right vertical edge like iPhone AssistiveTouch
                     var snapLeft = (rect.left + rect.width / 2 < window.innerWidth / 2)
                         ? 8
                         : Math.max(8, window.innerWidth - rect.width - 8);
                     var snapTop = Math.max(54, Math.min(window.innerHeight - rect.height - 10, rect.top));
-                    el.style.left = snapLeft + "px";
-                    el.style.top = snapTop + "px";
+                    el.style.setProperty("left", snapLeft + "px", "important");
+                    el.style.setProperty("top", snapTop + "px", "important");
                     try {
                         localStorage.setItem(storageKey, JSON.stringify({
                             left: Math.round(snapLeft),
@@ -22217,27 +22253,41 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 }
             }
 
-            // Touch events (smooth native mobile dragging)
-            el.addEventListener("touchstart", function(e) {
-                if (!e.touches || !e.touches[0]) return;
-                onStart(e.touches[0].clientX, e.touches[0].clientY);
-            }, { passive: true });
-            el.addEventListener("touchmove", function(e) {
-                if (!e.touches || !e.touches[0]) return;
-                onMove(e.touches[0].clientX, e.touches[0].clientY, e);
-            }, { passive: false });
-            el.addEventListener("touchend", onEnd);
-            el.addEventListener("touchcancel", onEnd);
+            if (typeof window.PointerEvent !== "undefined") {
+                el.addEventListener("pointerdown", function(e) {
+                    if (e.pointerType === "mouse" && e.button !== 0) return;
+                    if (e.pointerType === "mouse") e.preventDefault();
+                    onStart(e.clientX, e.clientY, e.pointerId);
+                });
+                el.addEventListener("pointermove", function(e) {
+                    if (dragging && (activePtr === null || e.pointerId === activePtr)) {
+                        onMove(e.clientX, e.clientY, e);
+                    }
+                });
+                el.addEventListener("pointerup", onEnd);
+                el.addEventListener("pointercancel", onEnd);
+            } else {
+                el.addEventListener("touchstart", function(e) {
+                    if (!e.touches || !e.touches[0]) return;
+                    onStart(e.touches[0].clientX, e.touches[0].clientY, null);
+                }, { passive: true });
+                el.addEventListener("touchmove", function(e) {
+                    if (!e.touches || !e.touches[0]) return;
+                    onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+                }, { passive: false });
+                el.addEventListener("touchend", onEnd);
+                el.addEventListener("touchcancel", onEnd);
 
-            // Mouse events (PC dragging)
-            el.addEventListener("mousedown", function(e) {
-                if (e.button !== 0) return;
-                onStart(e.clientX, e.clientY);
-            });
-            window.addEventListener("mousemove", function(e) {
-                if (dragging) onMove(e.clientX, e.clientY, e);
-            });
-            window.addEventListener("mouseup", onEnd);
+                el.addEventListener("mousedown", function(e) {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    onStart(e.clientX, e.clientY, null);
+                });
+                window.addEventListener("mousemove", function(e) {
+                    if (dragging) onMove(e.clientX, e.clientY, e);
+                });
+                window.addEventListener("mouseup", onEnd);
+            }
 
             el.addEventListener("click", function(e) {
                 if (moved) {
@@ -22256,14 +22306,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         if (mainStage && !document.getElementById("uHeroSection")) {
             var heroHtml =
                 '<section id="uHeroSection" class="u-hero">' +
-                    '<div>' +
-                        '<div class="u-hero-eyebrow"><span class="u-hero-dot"></span><span>Kho vợt lướt kiểm định thực tế tại Việt Nam</span></div>' +
-                        '<h1 class="u-hero-title">Vợt cầu lông lướt chính hãng, ảnh chụp thật từng chi tiết</h1>' +
-                        '<p class="u-hero-desc">Mỗi cây vợt đều được kiểm tra kỹ khung, gen, chụp ảnh thật từng vết xước và đối chiếu thông số chuẩn. Đặt cọc giữ vợt chỉ 35.000đ qua VietQR.</p>' +
-                        '<div class="u-hero-ctas">' +
-                            '<button type="button" class="u-hero-cta-main" id="uHeroAiBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Tư vấn &amp; Chat AI</button>' +
-                            '<a class="u-hero-cta-sub" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Nhắn Zalo 0395.364.443</a>' +
-                        '</div>' +
+                    '<div class="u-hero-ctas" style="margin-top:0;">' +
+                        '<button type="button" class="u-hero-cta-main" id="uHeroAiBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Tư vấn &amp; Chat AI</button>' +
+                        '<a class="u-hero-cta-sub" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Nhắn Zalo 0395.364.443</a>' +
                     '</div>' +
                     '<div class="u-hero-stats">' +
                         '<div class="u-stat-box"><div class="u-stat-val">160+</div><div class="u-stat-lbl">Cây vợt sẵn kho</div></div>' +
@@ -22602,7 +22647,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
         function buildLocalContextualReply(q, opts) {
             var ql = q.toLowerCase();
-            var asksForOther = /cây khác|vợt khác|mẫu khác|gợi ý khác|đổi cây|tư vấn cây khác|cây nào khác|gợi ý thêm/.test(ql);
+            var asksForOther = /cây khác|vợt khác|mẫu khác|gợi ý|đề xuất|tư vấn thêm|nên chọn cây nào|cây nào hợp|cây nào dễ|tư vấn.*khác/.test(ql) && !/cây này|mã này/.test(ql);
             if (asksForOther) {
                 var excludeCode = currentAiProduct ? String(currentAiProduct["Mã"] || "").trim().toUpperCase() : "";
                 var recs = recommendRackets(opts).filter(function(x) {
@@ -22723,14 +22768,30 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 sessionStorage.setItem("tsport_ai_sid", sid);
             } catch (_) {}
 
-            // Only call Gemini Pro proxy when an Apps Script /exec endpoint is configured
+            // 1. Trả lời TỨC THÌ (< 50ms) từ dữ liệu 3 web để khách KHÔNG phải chờ
+            var contextualReply = buildLocalContextualReply(q, opts);
+            var directHtml = "";
+            if (!contextualReply && exactRackets.length > 0 && /\b(yn|ln|vt|mz|vs|pro|tour|game|play|\d{2,3})\b/i.test(ql)) {
+                var topMatch = exactRackets[0];
+                directHtml = "<strong>Thông số đối chiếu của " + escapeHTML((topMatch["Hãng"] || "") + " " + (topMatch["Tên vợt"] || "")) + " (Mã #" + escapeHTML(topMatch["Mã"] || "-") + "):</strong>" +
+                    buildFactualSpecHtml(topMatch) + "<br>";
+            }
+            var instantHtml = contextualReply || (directHtml + (recs.length
+                ? "Các cây <strong>đang còn hàng tại TSPORT</strong> khớp yêu cầu (thông số đối chiếu từ 3 web ShopVNB, FBShop, Đức An Sport):" + '<div class="u-ai-results">' + renderResultCards(recs) + '</div>'
+                : "Chưa có cây khớp chính xác trong dữ liệu 3 web hiện có tại kho. Bạn nhắn Zalo <strong>0395364443</strong> để shop kiểm tra thực tế và tư vấn chuẩn nhất nhé."));
+
+            var botEl = document.createElement("div");
+            botEl.className = "u-chat-msg is-bot";
+            botEl.innerHTML = '<div class="u-ai-live-note" id="uAiLiveNote_' + Date.now() + '" style="font-size:12px;color:var(--u-text-2);margin-bottom:6px;">⏳ Đang phân tích thêm nhận xét chi tiết...</div>' + instantHtml;
+            log.appendChild(botEl);
+            scrollFromUserQuestion(log, userEl);
+
+            // 2. Gọi song song AI Agent (Gemini Flash) để bổ sung phân tích tự nhiên mà không chặn khách
+            var noteEl = botEl.querySelector(".u-ai-live-note");
             if (endpoint && endpoint.indexOf("/exec") !== -1) {
-                var typingId = "uChatTyping_" + Date.now();
-                log.insertAdjacentHTML("beforeend", '<div id="' + typingId + '" class="u-chat-msg is-bot" style="opacity:0.75">Đang phân tích...</div>');
-                log.scrollTop = log.scrollHeight;
                 try {
                     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-                    var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 4500) : null;
+                    var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 10000) : null;
                     var resp = await fetch(endpoint, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -22751,43 +22812,18 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     });
                     if (timer) clearTimeout(timer);
                     var data = await resp.json();
-                    if (data && data.ok && data.reply) {
-                        var tEl = document.getElementById(typingId);
-                        if (tEl) tEl.remove();
+                    if (data && data.ok && data.reply && noteEl) {
                         chatHistory.push({ role: "model", text: data.reply });
-                        log.insertAdjacentHTML("beforeend",
-                            '<div class="u-chat-msg is-bot">' +
-                                formatAiTextHtml(data.reply) +
-                                (recs.length ? '<div class="u-ai-results">' + renderResultCards(recs.slice(0, 3)) + '</div>' : '') +
-                            '</div>'
-                        );
-                        scrollFromUserQuestion(log, userEl);
+                        noteEl.style.color = "var(--u-text)";
+                        noteEl.style.fontSize = "13.5px";
+                        noteEl.style.paddingBottom = "8px";
+                        noteEl.style.borderBottom = "1px solid var(--u-border)";
+                        noteEl.innerHTML = formatAiTextHtml(data.reply);
                         return;
                     }
                 } catch (_) {}
-                var tEl2 = document.getElementById(typingId);
-                if (tEl2) tEl2.remove();
             }
-
-            var contextualReply = buildLocalContextualReply(q, opts);
-            if (contextualReply) {
-                log.insertAdjacentHTML("beforeend", '<div class="u-chat-msg is-bot">' + contextualReply + '</div>');
-                scrollFromUserQuestion(log, userEl);
-                return;
-            }
-
-            var directHtml = "";
-            if (exactRackets.length > 0 && /\b(yn|ln|vt|mz|vs|pro|tour|game|play|\d{2,3})\b/i.test(ql)) {
-                var topMatch = exactRackets[0];
-                directHtml = "<strong>Thông số đối chiếu của " + escapeHTML((topMatch["Hãng"] || "") + " " + (topMatch["Tên vợt"] || "")) + " (Mã #" + escapeHTML(topMatch["Mã"] || "-") + "):</strong>" +
-                    buildFactualSpecHtml(topMatch) + "<br>";
-            }
-
-            var reply = directHtml + (recs.length
-                ? "Các cây <strong>đang còn hàng tại TSPORT</strong> khớp yêu cầu (thông số đối chiếu từ 3 web ShopVNB, FBShop, Đức An Sport):" + '<div class="u-ai-results">' + renderResultCards(recs) + '</div>'
-                : "Chưa có cây khớp chính xác trong dữ liệu 3 web hiện có tại kho. Bạn nhắn Zalo <strong>0395364443</strong> để shop kiểm tra thực tế và tư vấn chuẩn nhất nhé.");
-            log.insertAdjacentHTML("beforeend", '<div class="u-chat-msg is-bot">' + reply + '</div>');
-            scrollFromUserQuestion(log, userEl);
+            if (noteEl) noteEl.remove();
         }
 
         document.querySelectorAll(".u-chat-prompt-btn").forEach(function(b) { b.onclick = function() { handleChatQuery(b.textContent); }; });
@@ -22913,7 +22949,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 };
             });
             goBtn.disabled = compareQueue.length < 2;
-            goBtn.textContent = compareQueue.length === 2 ? "So sánh ngay (2/2)" : "Chọn thêm 1 cây (1/2)";
+            goBtn.textContent = compareQueue.length >= 2
+                ? ("So sánh ngay (" + compareQueue.length + "/4)")
+                : "Chọn thêm 1 cây (" + compareQueue.length + "/4)";
         }
 
         function refreshCardButtons() {
@@ -22952,7 +22990,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     if (existingIdx !== -1) {
                         compareQueue.splice(existingIdx, 1);
                     } else {
-                        if (compareQueue.length >= 2) compareQueue.shift();
+                        if (compareQueue.length >= 4) compareQueue.shift();
                         compareQueue.push(p);
                     }
                     refreshCardButtons();
@@ -23015,33 +23053,43 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             return results.slice(0, 12).map(function(x) { return x.p; });
         }
 
-        function openSmartCompareModal(racketA, racketB) {
-            var slots = [racketA || null, racketB || null];
+        function openSmartCompareModal() {
+            var args = Array.prototype.slice.call(arguments).filter(Boolean);
+            var slots = [args[0] || null, args[1] || null, args[2] || null];
+            if (args[3]) slots.push(args[3]);
 
             function renderModal() {
-                var a = slots[0], b = slots[1];
-                var ma = a ? computeRacketVisualMetrics(parseProductTechSpecs(a["Lối đánh"])) : null;
-                var mb = b ? computeRacketVisualMetrics(parseProductTechSpecs(b["Lối đánh"])) : null;
+                var metricsList = slots.map(function(p) {
+                    return p ? computeRacketVisualMetrics(parseProductTechSpecs(p["Lối đánh"])) : null;
+                });
+                var filledMetrics = metricsList.filter(Boolean);
+
+                function getExcludedCodes(skipIdx) {
+                    return slots.map(function(p, i) {
+                        return (i !== skipIdx && p) ? String(p["Mã"] || "").trim().toUpperCase() : "";
+                    }).filter(Boolean);
+                }
 
                 function buildPicker(slotIdx) {
-                    var other = slots[slotIdx === 0 ? 1 : 0];
-                    var excludeCode = other ? String(other["Mã"] || "").trim() : "";
-                    var otherPrice = other ? (other._effectivePriceNum || getPriceNumber(other["Giá"])) : 0;
-
                     return '<div class="u-cmp-col">' +
-                        '<div class="u-cmp-col-head"><strong>Chọn cây vợt ' + (slotIdx + 1) + '</strong></div>' +
+                        '<div class="u-cmp-col-head"><strong>Chọn cây vợt ' + (slotIdx + 1) + '</strong>' +
+                        (slots.length > 2 ? '<button type="button" class="u-cmp-swap-btn" data-remove-slot="' + slotIdx + '">Bỏ ô</button>' : '') +
+                        '</div>' +
                         '<div class="u-cmp-picker">' +
-                            '<input type="text" class="u-cmp-search" data-slot="' + slotIdx + '" placeholder="Gõ tên đầy đủ hoặc viết tắt (VD: astrox 77, halbertec, YN026)...">' +
+                            '<input type="text" class="u-cmp-search" data-slot="' + slotIdx + '" placeholder="Gõ tên hoặc viết tắt (VD: astrox 77, halbertec, YN026)...">' +
                             '<div class="u-cmp-pick-list" id="uCmpPickList' + slotIdx + '"></div>' +
                         '</div>' +
                     '</div>';
                 }
 
-                function buildFilledCol(slotIdx, p, m, otherM) {
+                function buildFilledCol(slotIdx, p, m) {
                     var img = typeof getImageUrl === "function" ? getImageUrl(p["Ảnh"]) : "";
                     var priceTxt = p._discount ? (p._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
                     var bars = m.bars.map(function(bar, idx) {
-                        var win = otherM ? (bar.score > (otherM.bars[idx] ? otherM.bars[idx].score : 0)) : false;
+                        var scores = filledMetrics.map(function(fm) { return fm.bars[idx] ? fm.bars[idx].score : 0; });
+                        var maxScore = scores.length > 1 ? Math.max.apply(null, scores) : -1;
+                        var minScore = scores.length > 1 ? Math.min.apply(null, scores) : -1;
+                        var win = filledMetrics.length > 1 && bar.score === maxScore && maxScore > minScore;
                         return '<div class="u-cmp-bar-item">' +
                             '<div class="u-cmp-bar-top"><span>' + escapeHTML(bar.label) + '</span><strong>' + bar.score + '/10</strong></div>' +
                             '<div class="u-cmp-track"><div class="u-cmp-fill' + (win ? ' is-win' : '') + '" style="width:' + (bar.score * 10) + '%"></div></div>' +
@@ -23059,30 +23107,56 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     '</div>';
                 }
 
-                var col0 = a ? buildFilledCol(0, a, ma, mb) : buildPicker(0);
-                var col1 = b ? buildFilledCol(1, b, mb, ma) : buildPicker(1);
-                document.getElementById("uCmpModalBody").innerHTML = '<div class="u-cmp-modal-grid">' + col0 + col1 + '</div>';
+                var toolbarHtml = '<div class="u-cmp-toolbar">' +
+                    '<span style="font-size:12.5px;color:var(--u-text-2);">Đang so sánh <strong>' + slots.length + ' ô</strong> (tối đa 4 cây)</span>' +
+                    (slots.length < 4 ? '<button type="button" id="uCmpAddSlotBtn" class="u-cmp-add-btn">+ Thêm ô vợt thứ 4</button>' : '') +
+                '</div>';
 
-                // Wire clear/swap buttons
+                var colsHtml = slots.map(function(p, i) {
+                    return p ? buildFilledCol(i, p, metricsList[i]) : buildPicker(i);
+                }).join("");
+
+                document.getElementById("uCmpModalBody").innerHTML = toolbarHtml + '<div class="u-cmp-modal-grid">' + colsHtml + '</div>';
+
+                var addSlotBtn = document.getElementById("uCmpAddSlotBtn");
+                if (addSlotBtn) {
+                    addSlotBtn.onclick = function() {
+                        if (slots.length < 4) {
+                            slots.push(null);
+                            renderModal();
+                        }
+                    };
+                }
+
+                // Wire clear/swap & remove-slot buttons
                 document.querySelectorAll("[data-clear-slot]").forEach(function(btn) {
                     btn.onclick = function() {
                         slots[Number(btn.dataset.clearSlot)] = null;
                         renderModal();
                     };
                 });
+                document.querySelectorAll("[data-remove-slot]").forEach(function(btn) {
+                    btn.onclick = function() {
+                        if (slots.length > 2) {
+                            slots.splice(Number(btn.dataset.removeSlot), 1);
+                            renderModal();
+                        }
+                    };
+                });
 
                 // Wire pickers
                 document.querySelectorAll(".u-cmp-search").forEach(function(inp) {
                     var slotIdx = Number(inp.dataset.slot);
-                    var other = slots[slotIdx === 0 ? 1 : 0];
-                    var excludeCode = other ? String(other["Mã"] || "").trim() : "";
-                    var otherPrice = other ? (other._effectivePriceNum || getPriceNumber(other["Giá"])) : 0;
+                    var firstFilled = slots.find(function(x) { return !!x; });
+                    var otherPrice = firstFilled ? (firstFilled._effectivePriceNum || getPriceNumber(firstFilled["Giá"])) : 0;
 
                     function populate(q) {
                         var listEl = document.getElementById("uCmpPickList" + slotIdx);
                         if (!listEl) return;
-                        var matches = smartFindRacketsForCompare(q, excludeCode);
-                        // When query empty and other racket exists, sort closest in price first!
+                        var excluded = getExcludedCodes(slotIdx);
+                        var matches = smartFindRacketsForCompare(q, "").filter(function(item) {
+                            return excluded.indexOf(String(item["Mã"] || "").trim().toUpperCase()) === -1;
+                        });
                         if (!q && otherPrice > 0) {
                             matches.sort(function(x, y) {
                                 var px = x._effectivePriceNum || getPriceNumber(x["Giá"]);
@@ -23168,7 +23242,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
         document.getElementById("uCmpGoBtn").onclick = function() {
             if (compareQueue.length < 2) return;
-            openSmartCompareModal(compareQueue[0], compareQueue[1]);
+            openSmartCompareModal.apply(null, compareQueue);
         };
     });
 })();
