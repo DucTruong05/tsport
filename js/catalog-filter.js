@@ -656,16 +656,19 @@ function displayProducts(list) {
                 (nowTime - postTime) <= 7 * 86400000;
 
 
+            const isDeposited = typeof isProductDeposited === "function" && isProductDeposited(product);
+            const isDepositPending = !isDeposited && typeof isProductDepositPending === "function" && isProductDepositPending(product);
+
+            if (isDeposited) {
+                card.classList.add("is-deposited");
+            }
+
             const newBadgeHTML =
-                isRecent
-                ?
-                `
-                    <div class="card-badge-new">
-                        Mới về
-                    </div>
-                `
-                :
-                "";
+                isDeposited
+                ? `<div class="card-badge-deposited">🔒 Đã đặt cọc</div>`
+                : isDepositPending
+                    ? `<div class="card-badge-pending">⏳ Chờ duyệt cọc</div>`
+                    : (isRecent ? `<div class="card-badge-new">Mới về</div>` : "");
 
 
             const codeHTML =
@@ -682,8 +685,12 @@ function displayProducts(list) {
                 "";
 
 
+            const hideOldDate =
+                postTime > 0 &&
+                (nowTime - postTime) > 60 * 86400000;
+
             const dateHTML =
-                product["Ngày đăng"]
+                (product["Ngày đăng"] && !hideOldDate)
                 ?
                 `
                     <div class="post-date">
@@ -1513,4 +1520,154 @@ console.log(
    LOAD
 ===================================================== */
 
+async function loadDepositStatuses() {
+    if (typeof getLocalPendingDeposits === "function") {
+        getLocalPendingDeposits().forEach(item => {
+            tsportPendingDepositCodes.add(normalizeDepositCode(item.code));
+        });
+    }
+
+    const CONFIRMED_CACHE_KEY = "tsport_confirmed_deposits_v1";
+
+    const applyDepositSets = (nextConfirmed, nextPending, isAuthoritativeServerSync) => {
+        tsportConfirmedDepositCodes = nextConfirmed;
+        try {
+            localStorage.setItem(CONFIRMED_CACHE_KEY, JSON.stringify(Array.from(nextConfirmed)));
+        } catch (_) {}
+
+        const mergedPending = new Set();
+        if (nextPending && typeof nextPending.forEach === "function") {
+            nextPending.forEach(c => {
+                const norm = normalizeDepositCode(c);
+                if (norm && !nextConfirmed.has(norm)) mergedPending.add(norm);
+            });
+        }
+        if (typeof getLocalPendingDeposits === "function") {
+            const nowMs = Date.now();
+            const keptLocal = [];
+            getLocalPendingDeposits().forEach(item => {
+                const norm = normalizeDepositCode(item.code);
+                if (!norm || nextConfirmed.has(norm)) return;
+                // Nếu đã đồng bộ từ Google Sheet deposits mà mã này không còn trong PENDING trên Sheet
+                // (trừ đơn vừa bấm < 15s để tránh lệch mạng), coi như admin đã xóa khỏi Excel -> xóa luôn cache
+                if (isAuthoritativeServerSync && !mergedPending.has(norm) && (nowMs - Number(item.ts || 0)) > 15000) {
+                    return;
+                }
+                keptLocal.push(item);
+                mergedPending.add(norm);
+            });
+            if (isAuthoritativeServerSync && typeof TSPORT_DEPOSIT_CONFIG !== "undefined" && TSPORT_DEPOSIT_CONFIG.localPendingKey) {
+                try {
+                    localStorage.setItem(TSPORT_DEPOSIT_CONFIG.localPendingKey, JSON.stringify(keptLocal));
+                } catch (_) {}
+            }
+        }
+        tsportPendingDepositCodes = mergedPending;
+
+        if (products && products.length > 0 && !isDetailOpen) {
+            filterProducts();
+        }
+
+        const detailBtn = document.getElementById("detailDepositBtn");
+        if (isDetailOpen && detailBtn && typeof currentDepositProduct !== "undefined" && currentDepositProduct) {
+            const code = normalizeDepositCode(currentDepositProduct["Mã"]);
+            if (code && tsportConfirmedDepositCodes.has(code)) {
+                detailBtn.disabled = true;
+                detailBtn.className = "detail-deposit-btn is-deposited";
+                detailBtn.textContent = "🔒 ĐÃ ĐẶT CỌC";
+            } else if (code && tsportPendingDepositCodes.has(code)) {
+                detailBtn.disabled = false;
+                detailBtn.className = "detail-deposit-btn is-pending";
+                detailBtn.textContent = "⏳ Đang chờ xác nhận cọc";
+            } else {
+                detailBtn.disabled = false;
+                detailBtn.className = "detail-deposit-btn";
+                detailBtn.textContent = "💳 Thanh toán";
+            }
+        }
+    };
+
+    // Khôi phục ngay trạng thái đã cọc từ cache khi F5 để không bị mất / chớp giao diện
+    try {
+        const cachedConfirmed = JSON.parse(localStorage.getItem(CONFIRMED_CACHE_KEY) || "[]");
+        if (Array.isArray(cachedConfirmed) && cachedConfirmed.length > 0) {
+            applyDepositSets(new Set(cachedConfirmed.map(normalizeDepositCode).filter(Boolean)));
+        }
+    } catch (_) {}
+
+    const webhookUrl =
+        typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl
+            ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim()
+            : "";
+
+    if (webhookUrl) {
+        try {
+            const sep = webhookUrl.includes("?") ? "&" : "?";
+            const res = await fetch(`${webhookUrl}${sep}action=deposits&t=${Date.now()}`, {
+                cache: "no-store"
+            });
+            if (res.ok) {
+                const json = await res.json();
+                if (json && json.ok) {
+                    const nextConfirmed = new Set((json.confirmed || []).map(normalizeDepositCode).filter(Boolean));
+                    const nextPending = new Set((json.pending || []).map(normalizeDepositCode).filter(Boolean));
+                    applyDepositSets(nextConfirmed, nextPending, true);
+                    return;
+                }
+            }
+        } catch (errApi) {
+            // Fallback sang CSV ben duoi neu Apps Script chua cap nhat doGet
+        }
+    }
+
+    if (typeof TSPORT_DEPOSIT_CONFIG === "undefined" || !TSPORT_DEPOSIT_CONFIG.sheetCsvUrl) {
+        return;
+    }
+
+    try {
+        const csvText = await fetchCSVWithTimeout(TSPORT_DEPOSIT_CONFIG.sheetCsvUrl, 5000);
+        if (!csvText || typeof csvText !== "string") return;
+
+        const rows = parseCSV(csvText);
+        const nextConfirmed = new Set();
+        const nextPending = new Set();
+
+        rows.forEach(row => {
+            const code = normalizeDepositCode(
+                row["racket_code"] || row["Mã vợt"] || row["Mã"] || ""
+            );
+            if (!code) return;
+            const status = String(
+                row["status"] || row["Trạng thái"] || ""
+            ).trim().toUpperCase();
+
+            if (status === "CONFIRMED" || status === "ĐÃ ĐẶT CỌC" || status === "DA DAT COC" || status === "TRUE") {
+                nextConfirmed.add(code);
+            } else if (status === "PENDING" || status === "CHỜ DUYỆT" || status === "CHO DUYET") {
+                nextPending.add(code);
+            }
+        });
+
+        applyDepositSets(nextConfirmed, nextPending, true);
+    } catch (err) {
+        // Tab Deposits chưa được tạo trên Google Sheet -> bỏ qua êm ái, không ảnh hưởng web
+        console.log("TSPORT: Chưa có dữ liệu tab Deposits hoặc mạng chậm.");
+    }
+}
+
 loadProducts();
+window.addEventListener("DOMContentLoaded", function() {
+    loadDepositStatuses();
+});
+
+setInterval(() => {
+    if (!document.hidden) {
+        loadDepositStatuses();
+    }
+}, 15000);
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        loadDepositStatuses();
+    }
+});

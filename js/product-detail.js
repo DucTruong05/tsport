@@ -289,7 +289,208 @@ function fallbackCopyText(text, callback) {
 
 let isDetailOpen = false;
 
+function renderVotproVerdictHTML(product) {
+    if (!product) return "";
+    const name = String(product["Tên vợt"] || "Vợt cầu lông").trim();
+    const kb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(product) : null;
+    const specs = typeof parseTechSpecs === "function" ? parseTechSpecs(product["Lối đánh"] || "") : {};
+
+    const lvMap = { beginner: "mới chơi / phong trào", intermediate: "trung bình", advanced: "khá", pro: "khá tốt / bán chuyên" };
+    const psMap = { attack: "tấn công", "all-round": "công thủ toàn diện", control: "kiểm soát / điều cầu", speed: "tốc độ / phản tạt", defense: "phòng thủ" };
+    const stMap = { "extra-stiff": "đũa siêu cứng", stiff: "đũa cứng", medium: "đũa trung bình", flexible: "đũa dẻo" };
+    const balMap = { "head-heavy": "nặng đầu", "slightly-head-heavy": "hơi nặng đầu", even: "cân bằng", "head-light": "nhẹ đầu" };
+
+    const levels = (kb && Array.isArray(kb.lv) && kb.lv.length)
+        ? kb.lv.map(l => lvMap[l] || l).join(", ")
+        : (specs.level || "");
+    const styles = (kb && Array.isArray(kb.ps) && kb.ps.length)
+        ? kb.ps.map(s => psMap[s] || s).join(", ")
+        : (specs.style || "");
+    const shaftText = (kb && kb.st && stMap[kb.st]) ? stMap[kb.st] : (specs.stiffness || "");
+    const balText = (kb && kb.bal && balMap[kb.bal]) ? balMap[kb.bal] : (specs.balance || "");
+
+    if (!kb && !levels && !styles && !shaftText && !balText) return "";
+
+    const strengths = [];
+    const cautions = [];
+    if (kb && kb.rt) {
+        if (kb.rt.pw >= 8) strengths.push("Lực đập: " + kb.rt.pw + "/10");
+        if (kb.rt.ct >= 8) strengths.push("Kiểm soát: " + kb.rt.ct + "/10");
+        if (kb.rt.sp >= 8) strengths.push("Tốc độ vung vợt: " + kb.rt.sp + "/10");
+        if (kb.rt.df >= 7) strengths.push("Phòng thủ linh hoạt: " + kb.rt.df + "/10");
+        if (kb.rt.fg >= 7) strengths.push("Dễ đánh, trợ lực tốt: " + kb.rt.fg + "/10");
+
+        if (kb.rt.fg <= 4) cautions.push("Không hợp người mới hoặc lực tay yếu (" + (shaftText || "vợt khó đánh") + ")");
+        if (kb.rt.pw <= 5) cautions.push("Không thiên về đập uy lực cuối sân (" + kb.rt.pw + "/10)");
+        if (kb.rt.sp <= 5) cautions.push("Tốc độ xoay trở ở mức vừa (" + kb.rt.sp + "/10)");
+    }
+    if (!strengths.length && styles) strengths.push("Phù hợp lối chơi: " + styles);
+    if (!strengths.length && balText) strengths.push("Điểm cân bằng: " + balText);
+    if (!cautions.length) {
+        if (shaftText && /cứng|siêu cứng/i.test(shaftText)) {
+            cautions.push("Thân vợt " + shaftText + ", cần cổ tay khá trở lên");
+        } else if (balText && /nặng đầu/i.test(balText)) {
+            cautions.push("Đầu vợt " + balText + ", cần làm quen nhịp vung");
+        } else if (levels) {
+            cautions.push("Phù hợp nhất ở trình độ: " + levels);
+        }
+    }
+
+    const summaryParts = [];
+    if (levels || styles) {
+        summaryParts.push(`Phù hợp nếu bạn ở trình độ ${levels || "trung bình trở lên"}${styles ? ` và thích lối đánh ${styles}` : ""}.`);
+    }
+    if (shaftText || balText) {
+        summaryParts.push(`Đặc tính nổi bật: ${[balText, shaftText].filter(Boolean).join(", ")}.`);
+    }
+    if (kb && Array.isArray(kb.eb) && kb.eb.length) {
+        summaryParts.push(`Được VĐV tin dùng: ${kb.eb.slice(0, 3).join(", ")}.`);
+    }
+
+    return `
+        <div class="vp-verdict-card">
+            <div class="vp-verdict-head">
+                <h3 class="vp-verdict-title">${escapeHTML(name)} có tốt không?</h3>
+            </div>
+            <p class="vp-verdict-desc">${escapeHTML(summaryParts.join(" "))}</p>
+            <div class="vp-verdict-cols">
+                <div class="vp-verdict-col">
+                    <div class="vp-verdict-sub is-pro">Điểm mạnh</div>
+                    ${strengths.slice(0, 3).map(s => `<div class="vp-verdict-item is-pro">✓ ${escapeHTML(s)}</div>`).join("")}
+                </div>
+                <div class="vp-verdict-col">
+                    <div class="vp-verdict-sub is-con">Cần cân nhắc</div>
+                    ${cautions.slice(0, 3).map(c => `<div class="vp-verdict-item is-con">ⓘ ${escapeHTML(c)}</div>`).join("")}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderSimilarRacketsHTML(product) {
+    if (!product || typeof products === "undefined" || !Array.isArray(products) || products.length < 2) return "";
+    const curCode = String(product["Mã"] || "").trim().toUpperCase();
+    const curSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(product["Lối đánh"] || "") : {};
+    const curKb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(product) : null;
+    const curPrice = getProductWebPriceVnd_(product);
+
+    const norm = (v) => String(v || "").toLowerCase().trim();
+    const curBal = curKb && curKb.bal ? curKb.bal : norm(curSpecs.balance);
+    const curSt = curKb && curKb.st ? curKb.st : norm(curSpecs.stiffness);
+    const curStyle = norm(curSpecs.style);
+
+    const scored = [];
+    for (let i = 0; i < products.length; i++) {
+        const cand = products[i];
+        if (!cand) continue;
+        if (typeof window.enrichProductWith3Web === "function" && !cand._specSource3Web) {
+            window.enrichProductWith3Web(cand);
+        }
+        const cCode = String(cand["Mã"] || "").trim().toUpperCase();
+        if (!cCode || cCode === curCode) continue;
+        if (typeof isProductDeposited === "function" && isProductDeposited(cand)) continue;
+        if (typeof isProductDepositPending === "function" && isProductDepositPending(cand)) continue;
+        const cPrice = getProductWebPriceVnd_(cand);
+        if (!cPrice || cPrice <= 0) continue;
+
+        const cSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(cand["Lối đánh"] || "") : {};
+        const cKb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(cand) : null;
+        const cBal = cKb && cKb.bal ? cKb.bal : norm(cSpecs.balance);
+        const cSt = cKb && cKb.st ? cKb.st : norm(cSpecs.stiffness);
+        const cStyle = norm(cSpecs.style);
+
+        let score = 0;
+        const reasons = [];
+        if (curBal && cBal && (curBal === cBal || cBal.includes(curBal) || curBal.includes(cBal))) {
+            score += 35;
+            if (cSpecs.balance) reasons.push(cSpecs.balance.split("(")[0].trim());
+        }
+        if (curSt && cSt && (curSt === cSt || cSt.includes(curSt) || curSt.includes(cSt))) {
+            score += 25;
+            if (cSpecs.stiffness) reasons.push("Đũa " + cSpecs.stiffness.toLowerCase());
+        }
+        if (curStyle && cStyle) {
+            const words = curStyle.split(/[,/–-]+/).map(w => w.trim()).filter(w => w.length >= 4);
+            if (words.some(w => cStyle.includes(w))) {
+                score += 20;
+            }
+        }
+        if (curKb && curKb.rt && cKb && cKb.rt) {
+            const diff = Math.abs((curKb.rt.pw || 6) - (cKb.rt.pw || 6))
+                + Math.abs((curKb.rt.sp || 6) - (cKb.rt.sp || 6))
+                + Math.abs((curKb.rt.ct || 6) - (cKb.rt.ct || 6));
+            score += Math.max(0, 20 - diff * 3);
+        }
+        if (curPrice > 0 && Math.abs(cPrice - curPrice) / curPrice <= 0.35) {
+            score += 10;
+            if (!reasons.length) reasons.push("Cùng tầm giá");
+        }
+        if (String(cand["Hãng"] || "").toLowerCase() === String(product["Hãng"] || "").toLowerCase()) {
+            score += 8;
+        }
+        if (score >= 8) {
+            scored.push({ product: cand, score: score, reasons: reasons.slice(0, 2), price: cPrice });
+        }
+    }
+
+    scored.sort((a, b) => b.score - a.score || Math.abs(a.price - curPrice) - Math.abs(b.price - curPrice));
+    const topItems = scored.slice(0, 4);
+    if (!topItems.length) return "";
+    const curNameShort = String(product["Tên vợt"] || "").trim();
+    const curIdx = products.indexOf(product);
+
+    return `
+        <div class="vp-similar-section" id="detailSimilarSection">
+            <div class="vp-similar-head">
+                <h3 class="vp-similar-title">🎯 Vợt cảm giác tương tự ĐANG CÒN HÀNG tại TSPORT</h3>
+                <span class="vp-similar-sub">Dựa trên điểm cân bằng, độ cứng và thông số thực tế đang sẵn kho</span>
+            </div>
+            <div class="vp-similar-list">
+                ${topItems.map((item) => {
+                    const p = item.product;
+                    const idx = products.indexOf(p);
+                    const img = p["Ảnh"] || "";
+                    const pSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(p["Lối đánh"] || "") : {};
+                    const priceStr = p._discount ? `${p._discount.salePriceK}k` : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
+                    const vndStr = item.price > 0 ? (item.price.toLocaleString("vi-VN") + " đ") : priceStr;
+                    const pills = [];
+                    if (pSpecs.balance) pills.push(pSpecs.balance.split("(")[0].trim());
+                    if (pSpecs.stiffness) pills.push("Đũa " + pSpecs.stiffness.toLowerCase());
+                    if (pSpecs.tension) pills.push(pSpecs.tension.split("(")[0].trim());
+                    if (p["Tình trạng cước"]) pills.push(p["Tình trạng cước"]);
+                    return `
+                        <div class="vp-sim-row" role="button" tabindex="0" onclick="if(products[${idx}]) showDetail(products[${idx}]);">
+                            <img class="vp-sim-row-img" src="${escapeHTML(img)}" alt="${escapeHTML(p["Tên vợt"] || "")}" loading="lazy">
+                            <div class="vp-sim-row-body">
+                                <div class="vp-sim-row-top">
+                                    <span class="vp-sim-row-name">${escapeHTML(p["Tên vợt"] || "")}</span>
+                                    <span class="vp-sim-row-code">#${escapeHTML(p["Mã"] || "")}</span>
+                                </div>
+                                <div class="vp-sim-row-brand">${escapeHTML(p["Hãng"] || "")}</div>
+                                <div class="vp-sim-row-pills">
+                                    ${pills.slice(0, 3).map(t => `<span class="vp-sim-pill">${escapeHTML(t)}</span>`).join("")}
+                                    ${(curIdx >= 0 && typeof window.openComparePage === "function")
+                                        ? `<button type="button" class="vp-sim-pill is-cmp" onclick="event.stopPropagation(); window._tsportCompareReturnProduct=products[${curIdx}]; window.openComparePage(products[${curIdx}], products[${idx}]);">So sánh với ${escapeHTML(curNameShort)}</button>`
+                                        : ""}
+                                </div>
+                            </div>
+                            <div class="vp-sim-row-price">
+                                <div class="vp-sim-price-main">${escapeHTML(priceStr)}</div>
+                                <div class="vp-sim-price-sub">${escapeHTML(vndStr)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        </div>
+    `;
+}
+
 async function showDetail(product) {
+
+    if (typeof window.enrichProductWith3Web === "function") {
+        window.enrichProductWith3Web(product);
+    }
 
     isDetailOpen = true;
     scrollHintHidden = false;
@@ -321,6 +522,9 @@ async function showDetail(product) {
 
     productsContainer.style.display =
         "none";
+
+    const countBarEl = document.querySelector(".count-bar");
+    if (countBarEl) countBarEl.style.display = "none";
 
 
     document.getElementById(
@@ -378,8 +582,9 @@ async function showDetail(product) {
         `;
 
 
+    const hideOldDate = typeof isPostDateOlderThan60Days === "function" && isPostDateOlderThan60Days(product);
     const dateHTML =
-        product["Ngày đăng"]
+        (product["Ngày đăng"] && !hideOldDate)
         ?
         `
             <div class="detail-date">
@@ -397,20 +602,27 @@ async function showDetail(product) {
         String(product["Mã"] ?? "").trim();
 
     const copyCodeBtnHTML =
-        racketCode
-        ?
         `
             <button
                 type="button"
-                id="detailCopyCodeBtn"
+                id="detailFeedbackBtn"
                 class="copy-code-btn"
-                title="Copy mã vợt"
+                title="Gửi góp ý cho TSPORT"
+                style="display:inline-flex;align-items:center;gap:6px;min-height:38px;"
             >
-                📋 Copy mã
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>Góp ý</span>
             </button>
-        `
-        :
-        "";
+        `;
+
+    const isDeposited = typeof isProductDeposited === "function" && isProductDeposited(product);
+    const isDepositPending = !isDeposited && typeof isProductDepositPending === "function" && isProductDepositPending(product);
+
+    const depositBtnHTML = isDeposited
+        ? `<button type="button" class="detail-deposit-btn is-deposited" disabled>🔒 ĐÃ ĐẶT CỌC</button>`
+        : isDepositPending
+            ? `<button type="button" id="detailDepositBtn" class="detail-deposit-btn is-pending">⏳ Đang chờ xác nhận cọc</button>`
+            : `<button type="button" id="detailDepositBtn" class="detail-deposit-btn">💳 Thanh toán</button>`;
 
 
     detail.innerHTML = `
@@ -426,32 +638,41 @@ async function showDetail(product) {
         </div>
 
 
-        <div class="detail-image-box">
+        <div class="detail-left-col">
+            <div class="detail-image-box">
 
-            ${imageHTML}
+                ${imageHTML}
 
 
-            <!-- MŨI TÊN HƯỚNG DẪN -->
+                <!-- MŨI TÊN HƯỚNG DẪN -->
 
-            <div
-                id="detailScrollHint"
-                class="detail-scroll-hint"
-                onclick="document.querySelector('.detail-content')?.scrollIntoView({ behavior: 'smooth' })"
-                role="button"
-                tabindex="0"
-                title="Nhấn để cuộn xem chi tiết sản phẩm"
-            >
+                <div
+                    id="detailScrollHint"
+                    class="detail-scroll-hint"
+                    onclick="document.querySelector('.detail-content')?.scrollIntoView({ behavior: 'smooth' })"
+                    role="button"
+                    tabindex="0"
+                    title="Nhấn để cuộn xem chi tiết sản phẩm"
+                >
 
-                <div class="detail-scroll-arrow">
-                    ↓
-                </div>
+                    <div class="detail-scroll-arrow">
+                        ↓
+                    </div>
 
-                <div class="detail-scroll-text">
-                    Kéo xuống xem chi tiết
+                    <div class="detail-scroll-text">
+                        Kéo xuống xem chi tiết
+                    </div>
+
                 </div>
 
             </div>
 
+            <div class="detail-tech-col">
+                ${renderTechSpecsSectionHTML(
+                    product["Lối đánh"],
+                    product["Tên vợt"]
+                )}
+            </div>
         </div>
 
 
@@ -485,6 +706,7 @@ async function showDetail(product) {
                 >
                     💬 Nhắn Zalo tư vấn / Chốt vợt
                 </a>
+                ${depositBtnHTML}
                 ${copyCodeBtnHTML}
             </div>
 
@@ -550,11 +772,7 @@ async function showDetail(product) {
 
             </div>
 
-            ${renderTechSpecsSectionHTML(
-                product["Lối đánh"],
-                product["Tên vợt"]
-            )}
-
+            ${renderVotproVerdictHTML(product)}
 
             <div
                 id="detailGallery"
@@ -571,41 +789,51 @@ async function showDetail(product) {
 
             </div>
 
+        </div>
 
-            <div class="detail-bottom-actions">
-                <button
-                    type="button"
-                    class="detail-bottom-back"
-                    onclick="closeDetail()"
-                >
-                    ← Quay lại danh sách
-                </button>
+        ${renderSimilarRacketsHTML(product)}
 
-                <a
-                    class="detail-cta-btn"
-                    href="https://zalo.me/0395364443"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    💬 Nhắn Zalo tư vấn / Chốt vợt
-                </a>
-            </div>
+        <div class="detail-bottom-actions">
+            <button
+                type="button"
+                class="detail-bottom-back"
+                onclick="closeDetail()"
+            >
+                ← Quay lại danh sách
+            </button>
 
+            <a
+                class="detail-cta-btn"
+                href="https://zalo.me/0395364443"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                💬 Nhắn Zalo tư vấn / Chốt vợt
+            </a>
         </div>
 
     `;
 
 
-    const copyBtn =
-        document.getElementById(
-            "detailCopyCodeBtn"
-        );
+    const feedbackBtn = document.getElementById("detailFeedbackBtn");
+    if (feedbackBtn) {
+        feedbackBtn.addEventListener("click", () => {
+            const navFb = document.getElementById("uOpenFeedbackBtn");
+            if (navFb) navFb.click();
+            else {
+                const fbModal = document.getElementById("uFeedbackBackdrop");
+                if (fbModal) fbModal.classList.add("is-open");
+            }
+        });
+    }
 
-    if (copyBtn && racketCode) {
-        copyBtn.addEventListener(
-            "click",
-            () => copyRacketCode(racketCode, copyBtn)
-        );
+    const depositBtn = document.getElementById("detailDepositBtn");
+    if (depositBtn && !isDeposited) {
+        depositBtn.addEventListener("click", () => {
+            if (typeof openDepositModal === "function") {
+                openDepositModal(product);
+            }
+        });
     }
 
 
@@ -807,6 +1035,9 @@ function closeDetail() {
     ).style.display =
         "block";
 
+    const countBarEl = document.querySelector(".count-bar");
+    if (countBarEl) countBarEl.style.display = "flex";
+
 
     document.querySelector(
         ".filters"
@@ -902,3 +1133,466 @@ window.addEventListener(
         passive: true
     }
 );
+
+
+/* =====================================================
+   TSPORT DEPOSIT MODAL CONTROLLER (VIETQR + APPS SCRIPT)
+===================================================== */
+
+let currentDepositProduct = null;
+let currentPaymentMode = "deposit";
+
+function getProductWebPriceVnd_(product) {
+    if (!product) return 0;
+    if (product._discount && product._discount.salePriceK) {
+        return Number(product._discount.salePriceK) * 1000;
+    }
+    const rawP = String(product["Giá"] || "").toLowerCase().replace(/[^0-9.,]/g, "").replace(",", ".");
+    const pNum = parseFloat(rawP);
+    if (isFinite(pNum) && pNum > 0) {
+        return pNum > 10000 ? Math.round(pNum) : Math.round(pNum * 1000);
+    }
+    return 0;
+}
+
+function updateQrBlurState_() {
+    const overlay = document.getElementById("tsdQrBlurOverlay");
+    const nameEl = document.getElementById("tsdInputName");
+    const phoneEl = document.getElementById("tsdInputPhone");
+    const addrEl = document.getElementById("tsdInputAddress");
+    if (!overlay) return;
+    const nameOk = (nameEl ? nameEl.value.trim().length : 0) >= 2;
+    const phoneDigits = phoneEl ? phoneEl.value.replace(/\D/g, "") : "";
+    const phoneOk = phoneDigits.length >= 9;
+    const addrOk = (addrEl ? addrEl.value.trim().length : 0) >= 6;
+    if (nameOk && phoneOk && addrOk) {
+        overlay.classList.add("is-unlocked");
+    } else {
+        overlay.classList.remove("is-unlocked");
+    }
+}
+
+function updatePayModeAndQr_() {
+    if (!currentDepositProduct) return;
+    const qrImg = document.getElementById("tsdQrImg");
+    const transferNoteEl = document.getElementById("tsdTransferNote");
+    const phoneInput = document.getElementById("tsdInputPhone");
+    const amountLabelEl = document.getElementById("tsdAmountLabel");
+    const amountHighlightEl = document.getElementById("tsdAmountHighlight");
+    const submitBtn = document.getElementById("tsdSubmitBtn");
+    const fullSubEl = document.getElementById("tsdFullPaySub");
+
+    const fullVnd = getProductWebPriceVnd_(currentDepositProduct);
+    const depositAmt = Number((typeof TSPORT_DEPOSIT_CONFIG !== "undefined" && TSPORT_DEPOSIT_CONFIG.depositAmount) || 35000);
+    const payAmt = (currentPaymentMode === "full" && fullVnd > 0) ? fullVnd : depositAmt;
+    const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+
+    if (fullSubEl) {
+        fullSubEl.textContent = fullVnd > 0
+            ? ("CK đủ " + fullVnd.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
+            : "Chuyển khoản 100% giá trị vợt";
+    }
+    if (amountLabelEl) {
+        amountLabelEl.textContent = currentPaymentMode === "full" ? "Số tiền thanh toán" : "Số tiền cọc";
+    }
+    if (amountHighlightEl) {
+        amountHighlightEl.textContent = currentPaymentMode === "full"
+            ? (payAmt.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
+            : "35.000đ (Tiền ship)";
+    }
+    if (submitBtn && !submitBtn.disabled) {
+        submitBtn.textContent = currentPaymentMode === "full"
+            ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
+            : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+    }
+
+    const noteStr = buildDepositTransferContent(currentDepositProduct, phoneVal, currentPaymentMode);
+    if (transferNoteEl) transferNoteEl.textContent = noteStr;
+    if (qrImg) qrImg.src = buildVietQRImageUrl(currentDepositProduct, phoneVal, payAmt, currentPaymentMode);
+}
+
+function openDepositModal(product) {
+    const modal = document.getElementById("tsportDepositModal");
+    if (!modal || !product) return;
+
+    currentDepositProduct = product;
+    currentPaymentMode = "deposit";
+
+    const summaryEl = document.getElementById("tsdProductSummary");
+    const phoneInput = document.getElementById("tsdInputPhone");
+    const nameInput = document.getElementById("tsdInputName");
+    const noteInput = document.getElementById("tsdInputNote");
+    const feedbackEl = document.getElementById("tsdFeedbackMsg");
+    const successActionsEl = document.getElementById("tsdSuccessActions");
+    const submitBtn = document.getElementById("tsdSubmitBtn");
+
+    document.querySelectorAll("#tsdPayModeGroup .tsd-pay-mode").forEach((btn) => {
+        const active = btn.dataset.mode === "deposit";
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    const name = String(product["Tên vợt"] || "Vợt cầu lông").trim();
+    const code = String(product["Mã"] || "").trim();
+    const price = product._discount
+        ? `${product._discount.salePriceK}k`
+        : (typeof formatPrice === "function" ? formatPrice(product["Giá"]) : (product["Giá"] || ""));
+
+    if (summaryEl) {
+        summaryEl.innerHTML = `
+            <div class="tsd-summary-name">${escapeHTML(name)}</div>
+            <div class="tsd-summary-meta">
+                ${code ? `<span>Mã: <strong>#${escapeHTML(code)}</strong></span>` : ""}
+                ${price ? `<span>Giá vợt: <strong>${escapeHTML(price)}</strong></span>` : ""}
+            </div>
+        `;
+    }
+
+    if (feedbackEl) {
+        feedbackEl.textContent = "";
+        feedbackEl.className = "tsd-feedback-msg";
+    }
+    if (successActionsEl) successActionsEl.style.display = "none";
+    if (submitBtn) {
+        submitBtn.disabled = false;
+    }
+    if (noteInput) noteInput.value = "";
+
+    updatePayModeAndQr_();
+    updateQrBlurState_();
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    if (nameInput && !nameInput.value) {
+        setTimeout(() => nameInput.focus(), 60);
+    }
+}
+
+function closeDepositModal() {
+    const modal = document.getElementById("tsportDepositModal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+}
+
+(function initTsportDepositModal() {
+    const modal = document.getElementById("tsportDepositModal");
+    if (!modal) return;
+
+    const closeBtn = document.getElementById("tsdCloseModalBtn");
+    const copyStkBtn = document.getElementById("tsdCopyStkBtn");
+    const copyNoteBtn = document.getElementById("tsdCopyNoteBtn");
+    const phoneInput = document.getElementById("tsdInputPhone");
+    const form = document.getElementById("tsdDepositForm");
+
+    if (closeBtn) {
+        closeBtn.addEventListener("click", closeDepositModal);
+    }
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+            closeDepositModal();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) {
+            closeDepositModal();
+        }
+    });
+
+    const payModeGroup = document.getElementById("tsdPayModeGroup");
+    if (payModeGroup) {
+        payModeGroup.addEventListener("click", (e) => {
+            const btn = e.target.closest(".tsd-pay-mode");
+            if (!btn) return;
+            currentPaymentMode = btn.dataset.mode === "full" ? "full" : "deposit";
+            payModeGroup.querySelectorAll(".tsd-pay-mode").forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle("is-active", active);
+                b.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            updatePayModeAndQr_();
+        });
+    }
+
+    const nameInputEl = document.getElementById("tsdInputName");
+    const addrInputEl = document.getElementById("tsdInputAddress");
+    if (nameInputEl) nameInputEl.addEventListener("input", updateQrBlurState_);
+    if (addrInputEl) {
+        addrInputEl.addEventListener("input", updateQrBlurState_);
+        addrInputEl.addEventListener("change", updateQrBlurState_);
+    }
+
+    if (phoneInput) {
+        phoneInput.addEventListener("input", () => {
+            updateQrBlurState_();
+            if (!currentDepositProduct) return;
+            updatePayModeAndQr_();
+        });
+    }
+
+    if (copyStkBtn) {
+        copyStkBtn.addEventListener("click", () => {
+            copyTextToClipboard(TSPORT_DEPOSIT_CONFIG.accountNo, () => {
+                if (typeof showCopyToast === "function") {
+                    showCopyToast("✓ Đã copy số tài khoản MBBank: " + TSPORT_DEPOSIT_CONFIG.accountNo);
+                }
+            });
+        });
+    }
+
+    if (copyNoteBtn) {
+        copyNoteBtn.addEventListener("click", () => {
+            const noteEl = document.getElementById("tsdTransferNote");
+            const text = noteEl ? noteEl.textContent.trim() : "";
+            copyTextToClipboard(text, () => {
+                if (typeof showCopyToast === "function") {
+                    showCopyToast("✓ Đã copy nội dung CK: " + text);
+                }
+            });
+        });
+    }
+
+    const addrEl = document.getElementById("tsdInputAddress");
+    const mapUrlEl = document.getElementById("tsdMapUrl");
+    const geoBtn = document.getElementById("tsdGeoBtn");
+    const addrSuggestEl = document.getElementById("tsdAddressSuggest");
+
+    if (geoBtn && addrEl) {
+        geoBtn.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                alert("Trình duyệt không hỗ trợ lấy vị trí. Bạn vui lòng nhập địa chỉ tay nhé!");
+                return;
+            }
+            const origText = geoBtn.textContent;
+            geoBtn.disabled = true;
+            geoBtn.textContent = "⏳ Đang định vị...";
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    const gmapLink = `https://maps.google.com/?q=${lat},${lng}`;
+                    if (mapUrlEl) mapUrlEl.value = gmapLink;
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=vi`);
+                        const data = await res.json();
+                        if (data && data.display_name) {
+                            addrEl.value = data.display_name;
+                        } else {
+                            addrEl.value = `Tọa độ: ${lat}, ${lng}`;
+                        }
+                    } catch (_) {
+                        addrEl.value = `Tọa độ: ${lat}, ${lng}`;
+                    }
+                    updateQrBlurState_();
+                    geoBtn.disabled = false;
+                    geoBtn.textContent = "✓ Đã lấy vị trí";
+                    setTimeout(() => { geoBtn.textContent = origText; }, 2200);
+                },
+                () => {
+                    geoBtn.disabled = false;
+                    geoBtn.textContent = origText;
+                    alert("Không lấy được vị trí (có thể bạn chưa cấp quyền GPS). Bạn nhập địa chỉ trực tiếp giúp shop nhé!");
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+    }
+
+    if (addrEl && addrSuggestEl) {
+        let addrTimer = null;
+        addrEl.addEventListener("input", () => {
+            if (mapUrlEl) mapUrlEl.value = "";
+            const q = addrEl.value.trim();
+            clearTimeout(addrTimer);
+            if (q.length < 4) {
+                addrSuggestEl.style.display = "none";
+                addrSuggestEl.innerHTML = "";
+                return;
+            }
+            addrTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=vn&limit=5&accept-language=vi&q=${encodeURIComponent(q)}`);
+                    const items = await res.json();
+                    if (!Array.isArray(items) || !items.length) {
+                        addrSuggestEl.style.display = "none";
+                        return;
+                    }
+                    addrSuggestEl.innerHTML = items.map((it) => {
+                        const safeName = String(it.display_name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                        const gLink = `https://maps.google.com/?q=${it.lat},${it.lon}`;
+                        return `<button type="button" class="tsd-addr-opt" data-addr="${safeName.replace(/"/g, "&quot;")}" data-map="${gLink}">📍 ${safeName}</button>`;
+                    }).join("");
+                    addrSuggestEl.style.display = "block";
+                    addrSuggestEl.querySelectorAll(".tsd-addr-opt").forEach((btn) => {
+                        btn.addEventListener("mousedown", (ev) => {
+                            ev.preventDefault();
+                            addrEl.value = btn.getAttribute("data-addr") || "";
+                            if (mapUrlEl) mapUrlEl.value = btn.getAttribute("data-map") || "";
+                            addrSuggestEl.style.display = "none";
+                            updateQrBlurState_();
+                        });
+                    });
+                } catch (_) {
+                    addrSuggestEl.style.display = "none";
+                }
+            }, 420);
+        });
+        addrEl.addEventListener("blur", () => {
+            setTimeout(() => { addrSuggestEl.style.display = "none"; }, 180);
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentDepositProduct) return;
+
+            const nameEl = document.getElementById("tsdInputName");
+            const noteEl = document.getElementById("tsdInputNote");
+            const feedbackEl = document.getElementById("tsdFeedbackMsg");
+            const submitBtn = document.getElementById("tsdSubmitBtn");
+            const successActionsEl = document.getElementById("tsdSuccessActions");
+
+            const customerName = nameEl ? nameEl.value.trim() : "";
+            const customerPhone = phoneInput ? phoneInput.value.trim() : "";
+            const customerAddress = addrEl ? addrEl.value.trim() : "";
+            const customerMapUrl = mapUrlEl ? mapUrlEl.value.trim() : "";
+            const customerNote = noteEl ? noteEl.value.trim() : "";
+
+            if (!customerName || customerPhone.replace(/\D/g, "").length < 8 || customerAddress.length < 5) {
+                if (feedbackEl) {
+                    feedbackEl.textContent = "⚠️ Vui lòng nhập đầy đủ Tên, Số điện thoại và Địa chỉ nhận hàng!";
+                    feedbackEl.className = "tsd-feedback-msg is-error";
+                }
+                return;
+            }
+
+            const code = String(currentDepositProduct["Mã"] || "").trim();
+
+            if (typeof canSubmitNewDeposit === "function") {
+                const check = canSubmitNewDeposit(code);
+                if (!check.ok) {
+                    if (feedbackEl) {
+                        feedbackEl.textContent = check.reason;
+                        feedbackEl.className = "tsd-feedback-msg is-error";
+                    }
+                    if (successActionsEl) {
+                        successActionsEl.style.display = "block";
+                    }
+                    return;
+                }
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "⏳ Đang gửi thông báo cho shop...";
+            }
+
+            const racketName = String(currentDepositProduct["Tên vợt"] || "").trim();
+            const transferContent = buildDepositTransferContent(currentDepositProduct, customerPhone, currentPaymentMode);
+
+            const webPriceNum = getProductWebPriceVnd_(currentDepositProduct);
+            const depositAmt = Number(TSPORT_DEPOSIT_CONFIG.depositAmount || 35000);
+            const payAmt = (currentPaymentMode === "full" && webPriceNum > 0) ? webPriceNum : depositAmt;
+            const webPriceStr = webPriceNum > 0 ? (webPriceNum.toLocaleString("vi-VN") + "đ") : String(currentDepositProduct["Giá"] || "");
+            const codPriceStr = currentPaymentMode === "full"
+                ? "0đ (Đã TT 100%)"
+                : (webPriceNum > depositAmt ? ((webPriceNum - depositAmt).toLocaleString("vi-VN") + "đ") : webPriceStr);
+            const modeTag = currentPaymentMode === "full" ? "[Thanh toán 100%]" : "[Cọc ship 35k]";
+
+            const fullNote = [
+                modeTag,
+                customerAddress ? ("Địa chỉ: " + customerAddress) : "",
+                customerMapUrl ? ("Maps: " + customerMapUrl) : "",
+                customerNote ? ("Ghi chú: " + customerNote) : ""
+            ].filter(Boolean).join(" | ");
+
+            const payload = {
+                action: "create_deposit",
+                racket_code: code,
+                racket_name: racketName,
+                amount: payAmt,
+                customer_name: customerName,
+                customer_phone: customerPhone,
+                address: customerAddress,
+                map_url: customerMapUrl,
+                web_price: webPriceStr,
+                cod_price: codPriceStr,
+                transfer_content: transferContent,
+                note: customerNote ? (modeTag + " " + customerNote) : fullNote
+            };
+
+            const webhookUrl =
+                typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl
+                    ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim()
+                    : "";
+
+            try {
+                if (webhookUrl) {
+                    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+                    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+                    try {
+                        await fetch(webhookUrl, {
+                            method: "POST",
+                            mode: "no-cors",
+                            headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify(payload),
+                            signal: controller ? controller.signal : undefined
+                        });
+                    } finally {
+                        if (timer) clearTimeout(timer);
+                    }
+                }
+
+                markLocalPendingDeposit(code);
+
+                const detailDepositBtn = document.getElementById("detailDepositBtn");
+                if (detailDepositBtn) {
+                    detailDepositBtn.classList.add("is-pending");
+                    detailDepositBtn.textContent = "⏳ Đang chờ xác nhận cọc";
+                }
+
+                if (typeof filterProducts === "function") {
+                    filterProducts();
+                }
+
+                if (feedbackEl) {
+                    feedbackEl.textContent = "✅ Đã gửi yêu cầu xác nhận cọc tới điện thoại chủ shop! Shop sẽ xác nhận trong ít phút.";
+                    feedbackEl.className = "tsd-feedback-msg is-success";
+                }
+
+                if (submitBtn) {
+                    submitBtn.textContent = "✓ Đã gửi xác nhận";
+                }
+
+                if (successActionsEl) {
+                    successActionsEl.style.display = "block";
+                }
+
+                const zaloMsg = `Mình vừa cọc 35k cây ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`;
+                copyTextToClipboard(zaloMsg);
+
+                if (typeof window.showDepositSubmittedSuccess === "function") {
+                    window.showDepositSubmittedSuccess(code, racketName);
+                }
+            } catch (err) {
+                if (feedbackEl) {
+                    feedbackEl.textContent = "❌ Gửi thất bại, bạn vui lòng bấm nút Zalo bên dưới để gửi bill trực tiếp nhé!";
+                    feedbackEl.className = "tsd-feedback-msg is-error";
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+                }
+                if (successActionsEl) {
+                    successActionsEl.style.display = "block";
+                }
+            }
+        });
+    }
+})();

@@ -380,7 +380,7 @@ function parseProductTechSpecs(rawStyle) {
     if (hasFieldLabels || text.includes("|")) {
 
         const parts = text
-            .split(/\s*\|\s*|\r?\n|\s+–\s+|\s+-\s+(?=(?:Độ cứng|Điểm cân bằng|Sức căng|Mức căng|Lối chơi|Trình độ))/i)
+            .split(/\s*\|\s*|\s*·\s*|\r?\n|\s+–\s+|\s+-\s+(?=(?:Độ cứng|Điểm cân bằng|Sức căng|Mức căng|Lối chơi|Trình độ))/i)
             .map(s => s.replace(/^[–\-•*]+\s*/, "").trim())
             .filter(Boolean);
 
@@ -596,6 +596,112 @@ function getCompactStyleForCard(rawStyle, productName) {
 }
 
 
+function computeRacketVisualMetrics(specs) {
+    const balText = String(specs.balance || "").toLowerCase();
+    const stifText = String(specs.stiffness || "").toLowerCase();
+    const styleText = String(specs.playStyle || "").toLowerCase();
+    const levelText = String(specs.level || "").toLowerCase();
+
+    // 1. Balance point (mm & percent 0..100 centered at 290mm = 50% Cân bằng)
+    let balanceMm = 290;
+    let isEstimatedMm = true;
+    let balanceLabel = specs.balance ? String(specs.balance).trim() : "Cân bằng";
+
+    const mmMatch = balText.match(/(\d{3})\s*(?:mm)?/);
+    if (mmMatch) {
+        const parsedMm = Number(mmMatch[1]);
+        if (parsedMm >= 270 && parsedMm <= 325) {
+            balanceMm = parsedMm;
+            isEstimatedMm = false;
+        }
+    } else if (/rất\s*nhẹ\s*đầu|siêu\s*nhẹ\s*đầu/.test(balText)) {
+        balanceMm = 280;
+    } else if (/hơi\s*nhẹ\s*đầu/.test(balText)) {
+        balanceMm = 287;
+    } else if (/nhẹ\s*đầu/.test(balText)) {
+        balanceMm = 283;
+    } else if (/hơi\s*nặng\s*đầu/.test(balText)) {
+        balanceMm = 296;
+    } else if (/rất\s*nặng\s*đầu|siêu\s*nặng\s*đầu/.test(balText)) {
+        balanceMm = 305;
+    } else if (/nặng\s*đầu/.test(balText)) {
+        balanceMm = 302;
+    } else if (/cân\s*bằng/.test(balText)) {
+        balanceMm = 290;
+    } else if (/tấn\s*công|thiên\s*công/.test(styleText)) {
+        balanceMm = 300;
+        balanceLabel = "Hơi nặng đầu";
+    } else if (/phản\s*tạt|phòng\s*thủ|thiên\s*thủ/.test(styleText)) {
+        balanceMm = 284;
+        balanceLabel = "Nhẹ đầu";
+    }
+
+    // Center 290mm -> 50% (Cân bằng), 275mm -> ~6% (Nhẹ đầu), 305mm -> ~94% (Nặng đầu)
+    const balancePercent = Math.max(6, Math.min(94, Math.round(50 + (balanceMm - 290) * 2.9)));
+
+    // 2. Stiffness factor (-2: very flex .. +2: extra stiff)
+    let stiffScore = 0;
+    if (/siêu\s*cứng|rất\s*cứng|extra\s*stiff/.test(stifText)) {
+        stiffScore = 2;
+    } else if (/hơi\s*cứng|trung\s*bình\s*cứng/.test(stifText)) {
+        stiffScore = 1;
+    } else if (/cứng/.test(stifText)) {
+        stiffScore = 1.6;
+    } else if (/hơi\s*dẻo|trung\s*bình\s*dẻo/.test(stifText)) {
+        stiffScore = -1;
+    } else if (/dẻo/.test(stifText)) {
+        stiffScore = -1.6;
+    }
+
+    const balBias = (balanceMm - 290) / 5; // 290mm = 0 (Cân bằng), 300mm = +2 (Nặng đầu), 280mm = -2 (Nhẹ đầu)
+
+    let smash = 7 + balBias * 1.1 + stiffScore * 0.6;
+    let speed = 7 - balBias * 1.1 - stiffScore * 0.2;
+    let control = 7.5 + stiffScore * 0.7 - Math.abs(balBias) * 0.15;
+    let defense = 7 - balBias * 1.0 - stiffScore * 0.25;
+    let ease = 7 - stiffScore * 1.4 - Math.max(0, balBias) * 0.7;
+
+    if (/tấn\s*công|thiên\s*công|smash/.test(styleText)) {
+        smash += 0.8;
+        control += 0.3;
+    }
+    if (/toàn\s*diện|công\s*thủ/.test(styleText)) {
+        control += 0.8;
+        speed += 0.4;
+        defense += 0.4;
+    }
+    if (/phản\s*tạt|phòng\s*thủ|tốc\s*độ/.test(styleText)) {
+        speed += 1.0;
+        defense += 1.0;
+        ease += 0.4;
+    }
+    if (/kiểm\s*soát|điều\s*cầu/.test(styleText)) {
+        control += 1.1;
+    }
+    if (/mới\s*chơi|phong\s*trào/.test(levelText)) {
+        ease = Math.max(ease, 8);
+    } else if (/chuyên\s*nghiệp|nâng\s*cao|khá\s*tốt/.test(levelText)) {
+        ease = Math.min(ease, 5);
+    }
+
+    const clamp10 = (v) => Math.max(3, Math.min(10, Math.round(v)));
+
+    return {
+        balanceLabel: balanceLabel,
+        balanceMm: balanceMm,
+        isEstimatedMm: isEstimatedMm,
+        balancePercent: balancePercent,
+        bars: [
+            { label: "Lực đập", score: clamp10(smash) },
+            { label: "Tốc độ", score: clamp10(speed) },
+            { label: "Kiểm soát", score: clamp10(control) },
+            { label: "Phòng thủ", score: clamp10(defense) },
+            { label: "Dễ đánh", score: clamp10(ease) }
+        ]
+    };
+}
+
+
 function renderTechSpecsSectionHTML(rawStyle, productName) {
 
     if (detectProductAccessoryType(rawStyle, productName)) {
@@ -664,6 +770,23 @@ function renderTechSpecsSectionHTML(rawStyle, productName) {
         return "";
     }
 
+    const metrics = computeRacketVisualMetrics(specs);
+
+    const balanceCleanLabel = metrics.balanceLabel.replace(/\s*\(?\d{3}\s*mm\)?/i, "").trim() || "Cân bằng";
+    const mmSuffix = metrics.isEstimatedMm
+        ? `, ${metrics.balanceMm} mm ước tính`
+        : `, ${metrics.balanceMm} mm`;
+
+    const barsHTML = metrics.bars.map(bar => `
+        <div class="vp-bar-row">
+            <div class="vp-bar-label">${escapeHTML(bar.label)}</div>
+            <div class="vp-bar-track" aria-label="${escapeHTML(bar.label)}: ${bar.score}/10">
+                <div class="vp-bar-fill" style="width: ${bar.score * 10}%;"></div>
+            </div>
+            <div class="vp-bar-score">${bar.score}</div>
+        </div>
+    `).join("");
+
     const cardsHTML = items
         .map(item => `
             <div class="tech-spec-item${item.wide ? " tech-spec-wide" : ""}">
@@ -686,6 +809,30 @@ function renderTechSpecsSectionHTML(rawStyle, productName) {
                     thông số tham khảo
                 </span>
             </div>
+
+            <div class="vp-visual-panel">
+                <div class="vp-balance-block">
+                    <div class="vp-balance-head">
+                        Điểm cân bằng: <strong>${escapeHTML(balanceCleanLabel)}</strong>${escapeHTML(mmSuffix)}
+                    </div>
+                    <div class="vp-balance-track" aria-hidden="true">
+                        <span class="vp-balance-tick" style="left: 36%;"></span>
+                        <span class="vp-balance-tick" style="left: 50%;"></span>
+                        <span class="vp-balance-tick" style="left: 64%;"></span>
+                        <span class="vp-balance-dot" style="left: ${metrics.balancePercent}%;"></span>
+                    </div>
+                    <div class="vp-balance-labels">
+                        <span>Nhẹ đầu</span>
+                        <span>Cân bằng</span>
+                        <span>Nặng đầu</span>
+                    </div>
+                </div>
+
+                <div class="vp-bars-list">
+                    ${barsHTML}
+                </div>
+            </div>
+
             <div class="tech-specs-grid">
                 ${cardsHTML}
             </div>
@@ -849,11 +996,12 @@ function renderDetailPriceHTML(product) {
     const discount = product._discount;
 
     if (!discount) {
-        return `<div class="detail-price">${formatPrice(product["Giá"])}</div>`;
+        return `<div class="detail-price"><span class="detail-price-label">Giá:</span> ${formatPrice(product["Giá"])}</div>`;
     }
 
     return `
         <div class="detail-price detail-price-discounted">
+            <span class="detail-price-label">Giá:</span>
             <span class="detail-price-sale">${discount.salePriceK}k</span>
             <span class="detail-price-old">${discount.originalPriceK}k</span>
             <span class="detail-badge-discount">🔥 Giảm ${discount.discountPercent}%</span>
@@ -1534,3 +1682,122 @@ const SearchAnalytics = {
         } catch (_) {}
     }
 };
+
+
+/* =====================================================
+   DEPOSIT / VIETQR CONFIGURATION & STATUS HELPERS
+===================================================== */
+
+const TSPORT_DEPOSIT_CONFIG = {
+    bankId: "MB",
+    bankName: "MBBank",
+    accountNo: "0395364443338",
+    accountName: "",
+    depositAmount: 35000,
+    sheetCsvUrl: "", // Đã tắt link CSV công khai để bảo mật thông tin khách hàng; web chỉ đọc mã vợt qua Apps Script ?action=deposits
+    localPendingKey: "tsport_pending_deposits_v1"
+};
+
+let tsportConfirmedDepositCodes = new Set();
+let tsportPendingDepositCodes = new Set();
+
+function normalizeDepositCode(rawCode) {
+    return String(rawCode || "").trim().toUpperCase();
+}
+
+function isPostDateOlderThan60Days(product) {
+    if (!product || !product["Ngày đăng"]) return false;
+    const postTime = product._postTime ?? (typeof parseProductDate === "function" ? parseProductDate(product["Ngày đăng"]) : 0);
+    if (!postTime || postTime <= 0) return false;
+    return (Date.now() - postTime) > 60 * 86400000;
+}
+
+function getLocalPendingDeposits() {
+    try {
+        const raw = localStorage.getItem(TSPORT_DEPOSIT_CONFIG.localPendingKey);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const cutoff = Date.now() - 15 * 60 * 1000;
+        return parsed.filter(item => item && item.code && item.ts > cutoff);
+    } catch (_) {
+        return [];
+    }
+}
+
+function canSubmitNewDeposit(code) {
+    const norm = normalizeDepositCode(code);
+    const activePending = getLocalPendingDeposits().filter(
+        item => !tsportConfirmedDepositCodes.has(normalizeDepositCode(item.code))
+    );
+    if (norm && activePending.some(item => normalizeDepositCode(item.code) === norm)) {
+        return { ok: false, reason: "⏳ Bạn vừa gửi yêu cầu cọc cho cây vợt này rồi. Vui lòng đợi shop xác nhận hoặc nhắn Zalo!" };
+    }
+    if (activePending.length >= 2) {
+        return { ok: false, reason: "⚠️ Bạn đang có 2 yêu cầu đặt cọc chờ duyệt. Nếu cần cọc nhiều cây cùng lúc, vui lòng nhắn Zalo 0395364443!" };
+    }
+    return { ok: true };
+}
+
+function markLocalPendingDeposit(code) {
+    const norm = normalizeDepositCode(code);
+    if (!norm) return;
+    tsportPendingDepositCodes.add(norm);
+    try {
+        const list = getLocalPendingDeposits().filter(item => item.code !== norm);
+        list.push({ code: norm, ts: Date.now() });
+        localStorage.setItem(TSPORT_DEPOSIT_CONFIG.localPendingKey, JSON.stringify(list));
+    } catch (_) {}
+}
+
+function isProductDeposited(product) {
+    if (!product) return false;
+    const code = normalizeDepositCode(product["Mã"]);
+    if (code && tsportConfirmedDepositCodes.has(code)) {
+        return true;
+    }
+    const statusText = `${product["Tình trạng vợt"] || ""} ${product["Ghi chú"] || ""}`.toLowerCase();
+    return /đã\s*(đặt\s*)?cọc|da\s*(dat\s*)?coc/.test(statusText);
+}
+
+function isProductDepositPending(product) {
+    if (!product || isProductDeposited(product)) return false;
+    const code = normalizeDepositCode(product["Mã"]);
+    return Boolean(code && tsportPendingDepositCodes.has(code));
+}
+
+function buildDepositTransferContent(product, customerPhone, paymentMode) {
+    const code = normalizeDepositCode(product && product["Mã"]) || "VOT";
+    const phoneDigits = String(customerPhone || "").replace(/\D/g, "").slice(-10);
+    const prefix = paymentMode === "full" ? "TT" : "COC";
+    return phoneDigits ? `${prefix} ${code} ${phoneDigits}` : `${prefix} ${code}`;
+}
+
+function buildVietQRImageUrl(product, customerPhone, amountOverride, paymentMode) {
+    const cfg = TSPORT_DEPOSIT_CONFIG;
+    const addInfo = buildDepositTransferContent(product, customerPhone, paymentMode);
+    const amt = Number(amountOverride) > 0 ? Math.round(Number(amountOverride)) : cfg.depositAmount;
+    let url = `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(cfg.accountNo)}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent(addInfo)}`;
+    if (cfg.accountName) {
+        url += `&accountName=${encodeURIComponent(cfg.accountName)}`;
+    }
+    return url;
+}
+
+function copyTextToClipboard(text, onSuccess) {
+    const str = String(text ?? "");
+    if (!str) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(str).then(() => {
+            if (onSuccess) onSuccess();
+        }).catch(() => {
+            if (typeof fallbackCopyText === "function") {
+                fallbackCopyText(str, onSuccess);
+            }
+        });
+    } else if (typeof fallbackCopyText === "function") {
+        fallbackCopyText(str, onSuccess);
+    }
+}
+
+

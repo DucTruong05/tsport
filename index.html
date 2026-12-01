@@ -1506,8 +1506,14 @@ select.is-active,
 
     margin-bottom: 12px;
 
-    padding: 0 2px;
+    padding: 0 76px 0 2px;
 
+}
+
+@media (max-width: 640px) {
+    .count-bar {
+        padding-right: 60px;
+    }
 }
 
 
@@ -10653,8 +10659,8 @@ html[data-theme="dark"] #tsportAllReviewsModal .tsr-meta-tag {
 
 .tsw-title {
     color: var(--u-text) !important;
-    padding: 0 36px !important;
-    font-size: 17px !important;
+    padding: 0 34px !important;
+    font-size: 15.5px !important;
     font-weight: 700 !important;
     line-height: 1.35 !important;
     text-align: center !important;
@@ -10710,7 +10716,16 @@ html[data-theme="dark"] #tsportAllReviewsModal .tsr-meta-tag {
     -webkit-user-select: none !important;
     z-index: 880 !important;
     opacity: 0.88 !important;
+    right: 14px !important;
+    width: 52px !important;
+    height: 52px !important;
     transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), top 160ms ease, opacity 180ms ease, transform 120ms ease !important;
+}
+#zaloFloat {
+    bottom: 14px !important;
+}
+#tiktokFloat {
+    bottom: 74px !important;
 }
 #tiktokFloat:hover,
 #zaloFloat:hover {
@@ -10736,7 +10751,7 @@ html[data-theme="dark"] #tsportAllReviewsModal .tsr-meta-tag {
    2. HERO STOREFRONT BANNER (SOLVES "TRỐNG TRẢI")
 ===================================================== */
 .u-hero {
-    max-width: 1220px;
+    max-width: 1420px;
     margin: 18px auto 20px;
     padding: 26px 28px;
     border-radius: 16px;
@@ -10898,7 +10913,7 @@ html[data-theme="dark"] #tsportAllReviewsModal .tsr-meta-tag {
 
 .controls-wrapper,
 .search-box {
-    max-width: 1220px !important;
+    max-width: 1420px !important;
     margin-left: auto !important;
     margin-right: auto !important;
 }
@@ -10959,7 +10974,7 @@ html[data-theme="dark"] .theme-toggle-btn {
    4. PRODUCT CARDS — FULL-FRAME RACKET PHOTOS
 ===================================================== */
 .products {
-    max-width: 1220px !important;
+    max-width: 1420px !important;
     margin: 0 auto !important;
     gap: 16px !important;
 }
@@ -12140,7 +12155,8 @@ html[data-theme="dark"] .detail-scroll-hint {
     }
     .vp-bar-row { grid-template-columns: 98px 1fr 48px !important; gap: 8px !important; }
     .vp-bar-label { font-size: 12.5px !important; }
-    body.is-detail-open #detailScrollHint { right: 12px !important; bottom: 12px !important; }
+    body.is-detail-open #detailScrollHint { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: 10px !important; white-space: nowrap !important; }
+    body.is-detail-open .detail-price-box { width: 100% !important; justify-content: space-between !important; box-sizing: border-box !important; }
 }
 
 #unslopPreviewBanner {
@@ -12387,6 +12403,946 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
     .u-cmp-modal-grid { gap: 8px; }
     .u-cmp-col { padding: 10px; }
     .u-cmp-col img { height: 120px; }
+}
+
+/* =====================================================
+   8. WIDE DESKTOP BALANCE (1420PX) + PAYMENT MODES + QR BLUR OVERLAY
+===================================================== */
+.u-nav-inner,
+.u-quick-strip,
+.filters,
+.count-bar,
+.count-row,
+.detail-box {
+    max-width: 1420px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.tsd-pay-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.tsd-pay-mode {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--u-border-strong, #cbd5e1);
+    background: var(--u-surface-2, #f8fafc);
+    color: var(--u-text, #0f172a);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 150ms ease;
+}
+
+.tsd-pay-mode:hover {
+    border-color: var(--u-accent, #10b981);
+}
+
+.tsd-pay-mode.is-active {
+    border-color: #059669;
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+}
+
+.tsd-pay-mode-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--u-text, #0f172a);
+}
+
+.tsd-pay-mode-sub {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--u-text-2, #64748b);
+}
+
+.tsd-qr-card {
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.tsd-qr-blur-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 220ms ease, visibility 220ms ease;
+}
+
+html[data-theme="dark"] .tsd-qr-blur-overlay {
+    background: rgba(15, 23, 42, 0.78);
+}
+
+.tsd-qr-blur-overlay.is-unlocked {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.tsd-qr-blur-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--u-surface, #ffffff);
+    border: 1px solid var(--u-border-strong, #cbd5e1);
+    color: var(--u-text, #0f172a);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.4;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+@media (max-width: 520px) {
+    .tsd-pay-modes {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =====================================================
+   9. COMPACT SPACING + BUTTON GRADIENTS/EFFECTS + 5-STAR HIGHLIGHT
+===================================================== */
+.u-hero {
+    padding: 18px 22px !important;
+    margin: 12px auto 12px !important;
+    gap: 18px !important;
+}
+.u-hero-title {
+    font-size: 23px !important;
+    margin-bottom: 6px !important;
+}
+.u-hero-desc {
+    font-size: 13.5px !important;
+    margin-bottom: 12px !important;
+}
+.u-stat-box {
+    padding: 10px 12px !important;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+.u-stat-box.is-rating-highlight {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.12) 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.6) !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2) !important;
+    cursor: pointer !important;
+}
+.u-stat-box.is-rating-highlight .u-stat-val {
+    color: #fbbf24 !important;
+    text-shadow: 0 1px 10px rgba(251, 191, 36, 0.35);
+}
+.u-stat-box.is-rating-highlight .u-stat-lbl {
+    color: #fef3c7 !important;
+    font-weight: 600;
+}
+.u-stat-box.is-rating-highlight:hover {
+    transform: translateY(-2px);
+    border-color: #fbbf24 !important;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.32) !important;
+}
+
+.u-feature-pair {
+    max-width: 1420px !important;
+    margin: 0 auto 10px !important;
+    gap: 10px !important;
+}
+.u-feature-tab {
+    padding: 10px 14px !important;
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease !important;
+}
+.u-feature-tab:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+}
+
+.controls-wrapper {
+    margin-bottom: 8px !important;
+}
+.search-box {
+    margin-bottom: 8px !important;
+}
+.filters {
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+}
+
+.u-hero-cta-main {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32) !important;
+    transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease !important;
+}
+.u-hero-cta-main:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.42) !important;
+    filter: brightness(1.05);
+}
+.u-hero-cta-main:active { transform: scale(0.98); }
+
+.u-hero-cta-sub {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.25) 0%, rgba(37, 99, 235, 0.38) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.5) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.2) !important;
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease !important;
+}
+.u-hero-cta-sub:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.36) 0%, rgba(37, 99, 235, 0.5) 100%) !important;
+    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3) !important;
+}
+.u-hero-cta-sub:active { transform: scale(0.98); }
+
+.card-deposit-btn,
+.detail-deposit-btn,
+.tsd-submit-btn {
+    background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28) !important;
+    transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease !important;
+}
+.card-deposit-btn:hover,
+.detail-deposit-btn:hover,
+.tsd-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.38) !important;
+    filter: brightness(1.06);
+}
+.card-deposit-btn:active,
+.detail-deposit-btn:active,
+.tsd-submit-btn:active { transform: scale(0.98); }
+
+#uOpenAllReviewsBtn {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border-color: #f59e0b !important;
+    color: #92400e !important;
+}
+#uOpenFeedbackBtn {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border-color: #93c5fd !important;
+    color: #1e40af !important;
+}
+html[data-theme="dark"] #uOpenAllReviewsBtn {
+    background: rgba(245, 158, 11, 0.16) !important;
+    border-color: rgba(251, 191, 36, 0.5) !important;
+    color: #fde68a !important;
+}
+html[data-theme="dark"] #uOpenFeedbackBtn {
+    background: rgba(59, 130, 246, 0.18) !important;
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    color: #bfdbfe !important;
+}
+
+@media (max-width: 640px) {
+    .u-hero {
+        padding: 14px 12px !important;
+        margin: 10px 10px 10px !important;
+        gap: 10px !important;
+    }
+    .u-hero-title { font-size: 17px !important; }
+    .u-hero-desc { font-size: 12.5px !important; margin-bottom: 10px !important; }
+    .u-hero-ctas {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+    .u-hero-cta-main,
+    .u-hero-cta-sub {
+        min-height: 40px !important;
+        padding: 0 8px !important;
+        font-size: 13px !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+    }
+    .u-feature-pair {
+        margin: 0 10px 10px !important;
+    }
+}
+
+/* =====================================================
+   10. DETAIL ROW ALIGNMENT (BRAND + NAME INLINE, PRICE CENTERED) + VIBRANT DARK MODE
+===================================================== */
+.detail-title-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 10px !important;
+}
+.detail-title-row .detail-brand {
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+}
+.detail-title-row .detail-name {
+    margin: 0 !important;
+    line-height: 1.25 !important;
+}
+.detail-price-row {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin-bottom: 14px !important;
+}
+.detail-price-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #64748b;
+    margin-right: 4px;
+}
+html[data-theme="dark"] .detail-price-label {
+    color: #9ca3af;
+}
+.detail-price-row .detail-price-box {
+    margin: 0 auto !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: min(100%, 290px) !important;
+}
+
+html[data-theme="dark"] body {
+    background: #0e1013 !important;
+    color: #f3f4f6 !important;
+}
+html[data-theme="dark"] .u-nav {
+    background: #121419 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .u-hero {
+    background: #141c19 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-theme="dark"] .u-stat-box {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .u-feature-tab {
+    background: #16191f !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+}
+html[data-theme="dark"] .search,
+html[data-theme="dark"] select,
+html[data-theme="dark"] .filter-reset-btn {
+    background-color: #16191f !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #f3f4f6 !important;
+    box-shadow: none !important;
+}
+html[data-theme="dark"] .card {
+    background: #16191f !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="dark"] .card:hover {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+}
+html[data-theme="dark"] .card .brand {
+    color: #9ca3af !important;
+}
+html[data-theme="dark"] .card .code-tag {
+    background: #22262f !important;
+    color: #d1d5db !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .card .price,
+html[data-theme="dark"] .detail-price {
+    color: #f87171 !important;
+}
+html[data-theme="dark"] .discount-badge {
+    background: rgba(248, 113, 113, 0.14) !important;
+    color: #fca5a5 !important;
+    border: 1px solid rgba(248, 113, 113, 0.28) !important;
+}
+html[data-theme="dark"] .card-style-badge {
+    background: #1d2129 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #d1d5db !important;
+}
+
+/* =====================================================
+   11. CLEAN COMPARE/STRING WORKSPACE + HIGHLIGHT BACK BTN + COMPACT COUNT BAR
+===================================================== */
+body.is-compare-page .controls-wrapper,
+body.is-compare-page .search-box,
+body.is-compare-page .filters,
+body.is-compare-page .count-bar,
+body.is-string-page .controls-wrapper,
+body.is-string-page .search-box,
+body.is-string-page .filters,
+body.is-string-page .count-bar {
+    display: none !important;
+}
+
+.count-bar {
+    padding: 0 2px !important;
+    margin: 2px auto 8px !important;
+}
+
+.u-ws-back {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+    font-weight: 700 !important;
+    transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease !important;
+}
+.u-ws-back:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(5, 150, 105, 0.4) !important;
+    filter: brightness(1.06);
+}
+
+.u-cmp-add-btn {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border: 1.5px solid #3b82f6 !important;
+    color: #1d4ed8 !important;
+    font-weight: 700 !important;
+}
+html[data-theme="dark"] .u-cmp-add-btn {
+    background: rgba(59, 130, 246, 0.18) !important;
+    border-color: rgba(96, 165, 250, 0.55) !important;
+    color: #bfdbfe !important;
+}
+
+.u-cw-slot {
+    border-top-width: 3px !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+.u-cw-slot:nth-child(1) { border-top-color: #10b981 !important; }
+.u-cw-slot:nth-child(2) { border-top-color: #3b82f6 !important; }
+.u-cw-slot:nth-child(3) { border-top-color: #f59e0b !important; }
+.u-cw-slot:nth-child(4) { border-top-color: #8b5cf6 !important; }
+
+/* =====================================================
+   12. 3-COL DESKTOP DETAIL + VOTPRO VERDICT + SIMILAR IN-STOCK + STICKY SEARCH
+===================================================== */
+html,
+body {
+    overflow-x: clip !important;
+}
+header,
+.u-nav {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 950 !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+@media (min-width: 1080px) {
+    #detail {
+        max-width: 1320px !important;
+        width: 96% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+    .detail-box {
+        max-width: 1320px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        display: grid !important;
+        grid-template-columns: 420px minmax(0, 1fr) !important;
+        gap: 24px !important;
+        align-items: start !important;
+    }
+    .detail-sticky-bar {
+        grid-column: 1 / -1 !important;
+    }
+    .detail-left-col {
+        grid-column: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
+        min-width: 0 !important;
+    }
+    .detail-image-box {
+        width: 100% !important;
+        max-width: 420px !important;
+        min-width: 0 !important;
+        position: static !important;
+    }
+    .detail-tech-col {
+        width: 100% !important;
+        min-width: 0 !important;
+        position: static !important;
+    }
+    .detail-content {
+        grid-column: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .vp-similar-section,
+    .detail-bottom-actions {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    #detailGallery .detail-gallery-grid,
+    #detailGallery .gallery-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+    #detailGallery .gallery-item,
+    #detailGallery .detail-gallery-item {
+        aspect-ratio: 1 / 1 !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+    #detailGallery .gallery-item img,
+    #detailGallery .detail-gallery-item img {
+        height: 100% !important;
+        object-fit: cover !important;
+    }
+    .detail-tech-col .tech-specs-section {
+        margin-top: 0 !important;
+    }
+}
+
+.ts-quick-sticky {
+    position: sticky;
+    top: 57px;
+    z-index: 940;
+    background: var(--bg, #f8fafc);
+    padding: 8px 14px 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+html[data-theme="dark"] .ts-quick-sticky {
+    background: #0e1013;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.ts-quick-sticky .search-box {
+    margin-bottom: 8px !important;
+}
+.ts-quick-sticky .filters {
+    margin-bottom: 0 !important;
+}
+body.is-detail-open .ts-quick-sticky,
+body.is-compare-page .ts-quick-sticky,
+body.is-string-page .ts-quick-sticky {
+    display: none !important;
+}
+.u-nav-theme-btn {
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    flex-shrink: 0 !important;
+}
+@media (max-width: 640px) {
+    header,
+    .u-nav {
+        padding: 6px 10px !important;
+        gap: 6px !important;
+    }
+    .u-nav-left {
+        flex-shrink: 0 !important;
+    }
+    .u-nav-left .logo {
+        font-size: 16px !important;
+        margin-right: 0 !important;
+    }
+    .u-nav-actions {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        flex-wrap: nowrap !important;
+        min-width: 0 !important;
+    }
+    .u-nav-btn {
+        min-height: 30px !important;
+        padding: 0 7px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+    }
+    .u-nav-zalo-num {
+        display: none !important;
+    }
+    .u-nav-theme-btn .theme-toggle-text { display: none !important; }
+    .u-nav-theme-btn { padding: 3px 6px !important; min-height: 30px !important; gap: 4px !important; }
+    .ts-quick-sticky {
+        position: sticky !important;
+        top: 45px !important;
+        z-index: 940 !important;
+        padding: 6px 10px !important;
+    }
+    .ts-quick-sticky .search-box {
+        margin-bottom: 0 !important;
+    }
+}
+
+@media (max-width: 1079px) {
+    #detail,
+    .detail-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+    .detail-left-col,
+    .detail-content {
+        display: contents !important;
+    }
+    .detail-sticky-bar { order: 1 !important; }
+    .detail-image-box { order: 2 !important; }
+    .detail-title-row,
+    .detail-price-row,
+    .detail-cta-wrap,
+    .detail-date,
+    .detail-ai-box,
+    .detail-section-label,
+    .info-grid { order: 3 !important; }
+    .detail-tech-col { order: 4 !important; }
+    .vp-verdict-card { order: 5 !important; margin-bottom: 4px !important; }
+    #uDetailAiCard,
+    .u-detail-ai-card {
+        order: 6 !important;
+        margin: 4px 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    #detailGallery { order: 7 !important; margin-top: 6px !important; }
+    #detailSimilarSection { order: 8 !important; }
+    .detail-bottom-actions { order: 9 !important; }
+    .detail-image-box,
+    .detail-tech-col,
+    .vp-verdict-card,
+    #detailGallery,
+    .vp-similar-section,
+    .detail-bottom-actions {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .detail-price-row .detail-price-box {
+        min-width: 0 !important;
+        width: fit-content !important;
+        max-width: 100% !important;
+    }
+    .detail-cta-wrap {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .detail-cta-btn,
+    .detail-deposit-btn {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+
+.vp-verdict-card {
+    margin: 14px 0 18px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: #faf7f2;
+    border: 1px solid #ece5d8;
+    color: #1f2937;
+}
+html[data-theme="dark"] .vp-verdict-card {
+    background: #16191f;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f3f4f6;
+}
+.vp-verdict-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.vp-verdict-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+.vp-verdict-src {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+}
+html[data-theme="dark"] .vp-verdict-src {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+}
+.vp-verdict-desc {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #4b5563;
+}
+html[data-theme="dark"] .vp-verdict-desc {
+    color: #d1d5db;
+}
+.vp-verdict-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+@media (max-width: 600px) {
+    .vp-verdict-cols { grid-template-columns: 1fr; }
+}
+.vp-verdict-sub {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+.vp-verdict-sub.is-pro { color: #059669; }
+.vp-verdict-sub.is-con { color: #b45309; }
+html[data-theme="dark"] .vp-verdict-sub.is-pro { color: #34d399; }
+html[data-theme="dark"] .vp-verdict-sub.is-con { color: #fbbf24; }
+.vp-verdict-item {
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-bottom: 4px;
+    color: #374151;
+}
+html[data-theme="dark"] .vp-verdict-item {
+    color: #d1d5db;
+}
+
+.vp-similar-section {
+    margin: 22px 0 14px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--u-surface-2, #f8fafc);
+    border: 1px solid var(--u-border, #e2e8f0);
+}
+html[data-theme="dark"] .vp-similar-section {
+    background: #14171d;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.vp-similar-head {
+    margin-bottom: 12px;
+}
+.vp-similar-title {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--u-text, #0f172a);
+}
+.vp-similar-sub {
+    font-size: 12px;
+    color: var(--u-text-2, #64748b);
+}
+.vp-similar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.vp-sim-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--u-surface, #ffffff);
+    border: 1px solid var(--u-border, #e2e8f0);
+    cursor: pointer;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.vp-sim-row:hover {
+    transform: translateY(-1px);
+    border-color: #10b981;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="dark"] .vp-sim-row {
+    background: #1b1f27;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.vp-sim-row-img {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+    background: #e2e8f0;
+}
+.vp-sim-row-body {
+    flex: 1;
+    min-width: 0;
+}
+.vp-sim-row-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.vp-sim-row-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--u-text, #0f172a);
+}
+.vp-sim-row-code {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #047857;
+}
+html[data-theme="dark"] .vp-sim-row-code {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+}
+.vp-sim-row-brand {
+    font-size: 12.5px;
+    color: var(--u-text-2, #64748b);
+    margin: 2px 0 6px;
+}
+.vp-sim-row-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.vp-sim-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+html[data-theme="dark"] .vp-sim-pill {
+    background: #232834;
+    color: #d1d5db;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.vp-sim-pill.is-cmp {
+    cursor: pointer;
+    font-family: inherit;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+.vp-sim-pill.is-cmp:hover {
+    background: #dbeafe;
+}
+html[data-theme="dark"] .vp-sim-pill.is-cmp {
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    border-color: rgba(96, 165, 250, 0.35);
+}
+.vp-sim-row-price {
+    text-align: right;
+    flex-shrink: 0;
+}
+.vp-sim-price-main {
+    font-size: 16px;
+    font-weight: 800;
+    color: #dc2626;
+}
+html[data-theme="dark"] .vp-sim-price-main {
+    color: #f87171;
+}
+.vp-sim-price-sub {
+    font-size: 11.5px;
+    color: var(--u-text-2, #64748b);
+    margin-top: 2px;
+}
+@media (max-width: 560px) {
+    .vp-sim-row {
+        align-items: flex-start;
+        padding: 10px;
+        gap: 10px;
+    }
+    .vp-sim-row-img {
+        width: 56px;
+        height: 56px;
+    }
+    .vp-sim-price-main {
+        font-size: 14px;
+    }
+}
+.vp-sim-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--u-surface, #ffffff);
+    border: 1px solid var(--u-border, #e2e8f0);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.vp-sim-card:hover {
+    transform: translateY(-2px);
+    border-color: #10b981;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="dark"] .vp-sim-card {
+    background: #1b1f27;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.vp-sim-img {
+    width: 62px;
+    height: 62px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background: #e2e8f0;
+}
+.vp-sim-info { min-width: 0; flex: 1; }
+.vp-sim-brand {
+    font-size: 11px;
+    font-weight: 700;
+    color: #059669;
+    margin-bottom: 2px;
+}
+html[data-theme="dark"] .vp-sim-brand { color: #34d399; }
+.vp-sim-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--u-text, #0f172a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.vp-sim-price {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #dc2626;
+    margin: 2px 0;
+}
+html[data-theme="dark"] .vp-sim-price { color: #f87171; }
+.vp-sim-tag {
+    font-size: 11px;
+    color: var(--u-text-2, #64748b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 /* === TSPORT_UNSLOP_REDESIGN_END === */
 
@@ -14637,7 +15593,7 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
         <div class="tsd-modal-head">
             <h3 id="tsdModalTitle" class="tsd-modal-title">
                 <span>💳</span>
-                <span>ĐẶT CỌC GIỮ VỢT (35.000đ)</span>
+                <span>THANH TOÁN ĐƠN VỢT</span>
             </h3>
             <button
                 type="button"
@@ -14653,6 +15609,17 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
         <div id="tsdProductSummary" class="tsd-product-summary"></div>
 
         <form id="tsdDepositForm" class="tsd-form" novalidate>
+            <div class="tsd-pay-modes" id="tsdPayModeGroup" role="radiogroup" aria-label="Chọn hình thức thanh toán">
+                <button type="button" class="tsd-pay-mode is-active" data-mode="deposit" aria-pressed="true">
+                    <span class="tsd-pay-mode-title">📦 Cọc ship 35.000đ</span>
+                    <span class="tsd-pay-mode-sub">Đến nơi kiểm tra rồi CK nốt tiền vợt</span>
+                </button>
+                <button type="button" class="tsd-pay-mode" data-mode="full" aria-pressed="false">
+                    <span class="tsd-pay-mode-title">💎 Thanh toán tiền vợt</span>
+                    <span class="tsd-pay-mode-sub" id="tsdFullPaySub">Chuyển khoản 100% giá trị vợt</span>
+                </button>
+            </div>
+
             <div class="tsd-field-row">
                 <div>
                     <label class="tsd-label" for="tsdInputName">Tên của bạn <span style="color:#f87171;">*</span></label>
@@ -14710,7 +15677,13 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
                 >
             </div>
 
-            <div class="tsd-qr-card" style="margin-top:4px;margin-bottom:4px;">
+            <div class="tsd-qr-card" id="tsdQrCard" style="margin-top:4px;margin-bottom:4px;">
+                <div class="tsd-qr-blur-overlay" id="tsdQrBlurOverlay">
+                    <div class="tsd-qr-blur-pill">
+                        <span style="font-size:18px;">🔒</span>
+                        <span>Điền đủ <strong>Tên, SĐT &amp; Địa chỉ</strong> ở trên để mở mã QR</span>
+                    </div>
+                </div>
                 <div class="tsd-qr-img-wrap">
                     <img id="tsdQrImg" class="tsd-qr-img" src="" alt="Mã QR VietQR đặt cọc MBBank">
                 </div>
@@ -14727,8 +15700,8 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
                         </div>
                     </div>
                     <div class="tsd-bank-row">
-                        <span class="tsd-bank-label">Số tiền cọc</span>
-                        <strong class="tsd-bank-val tsd-amount-highlight">35.000đ (Tiền ship)</strong>
+                        <span class="tsd-bank-label" id="tsdAmountLabel">Số tiền cọc</span>
+                        <strong class="tsd-bank-val tsd-amount-highlight" id="tsdAmountHighlight">35.000đ (Tiền ship)</strong>
                     </div>
                     <div class="tsd-bank-row">
                         <span class="tsd-bank-label">Nội dung CK</span>
@@ -15762,11 +16735,12 @@ function renderDetailPriceHTML(product) {
     const discount = product._discount;
 
     if (!discount) {
-        return `<div class="detail-price">${formatPrice(product["Giá"])}</div>`;
+        return `<div class="detail-price"><span class="detail-price-label">Giá:</span> ${formatPrice(product["Giá"])}</div>`;
     }
 
     return `
         <div class="detail-price detail-price-discounted">
+            <span class="detail-price-label">Giá:</span>
             <span class="detail-price-sale">${discount.salePriceK}k</span>
             <span class="detail-price-old">${discount.originalPriceK}k</span>
             <span class="detail-badge-discount">🔥 Giảm ${discount.discountPercent}%</span>
@@ -16531,16 +17505,18 @@ function isProductDepositPending(product) {
     return Boolean(code && tsportPendingDepositCodes.has(code));
 }
 
-function buildDepositTransferContent(product, customerPhone) {
+function buildDepositTransferContent(product, customerPhone, paymentMode) {
     const code = normalizeDepositCode(product && product["Mã"]) || "VOT";
     const phoneDigits = String(customerPhone || "").replace(/\D/g, "").slice(-10);
-    return phoneDigits ? `COC ${code} ${phoneDigits}` : `COC ${code}`;
+    const prefix = paymentMode === "full" ? "TT" : "COC";
+    return phoneDigits ? `${prefix} ${code} ${phoneDigits}` : `${prefix} ${code}`;
 }
 
-function buildVietQRImageUrl(product, customerPhone) {
+function buildVietQRImageUrl(product, customerPhone, amountOverride, paymentMode) {
     const cfg = TSPORT_DEPOSIT_CONFIG;
-    const addInfo = buildDepositTransferContent(product, customerPhone);
-    let url = `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(cfg.accountNo)}-compact2.png?amount=${cfg.depositAmount}&addInfo=${encodeURIComponent(addInfo)}`;
+    const addInfo = buildDepositTransferContent(product, customerPhone, paymentMode);
+    const amt = Number(amountOverride) > 0 ? Math.round(Number(amountOverride)) : cfg.depositAmount;
+    let url = `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(cfg.accountNo)}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent(addInfo)}`;
     if (cfg.accountName) {
         url += `&accountName=${encodeURIComponent(cfg.accountName)}`;
     }
@@ -17895,7 +18871,208 @@ function fallbackCopyText(text, callback) {
 
 let isDetailOpen = false;
 
+function renderVotproVerdictHTML(product) {
+    if (!product) return "";
+    const name = String(product["Tên vợt"] || "Vợt cầu lông").trim();
+    const kb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(product) : null;
+    const specs = typeof parseTechSpecs === "function" ? parseTechSpecs(product["Lối đánh"] || "") : {};
+
+    const lvMap = { beginner: "mới chơi / phong trào", intermediate: "trung bình", advanced: "khá", pro: "khá tốt / bán chuyên" };
+    const psMap = { attack: "tấn công", "all-round": "công thủ toàn diện", control: "kiểm soát / điều cầu", speed: "tốc độ / phản tạt", defense: "phòng thủ" };
+    const stMap = { "extra-stiff": "đũa siêu cứng", stiff: "đũa cứng", medium: "đũa trung bình", flexible: "đũa dẻo" };
+    const balMap = { "head-heavy": "nặng đầu", "slightly-head-heavy": "hơi nặng đầu", even: "cân bằng", "head-light": "nhẹ đầu" };
+
+    const levels = (kb && Array.isArray(kb.lv) && kb.lv.length)
+        ? kb.lv.map(l => lvMap[l] || l).join(", ")
+        : (specs.level || "");
+    const styles = (kb && Array.isArray(kb.ps) && kb.ps.length)
+        ? kb.ps.map(s => psMap[s] || s).join(", ")
+        : (specs.style || "");
+    const shaftText = (kb && kb.st && stMap[kb.st]) ? stMap[kb.st] : (specs.stiffness || "");
+    const balText = (kb && kb.bal && balMap[kb.bal]) ? balMap[kb.bal] : (specs.balance || "");
+
+    if (!kb && !levels && !styles && !shaftText && !balText) return "";
+
+    const strengths = [];
+    const cautions = [];
+    if (kb && kb.rt) {
+        if (kb.rt.pw >= 8) strengths.push("Lực đập: " + kb.rt.pw + "/10");
+        if (kb.rt.ct >= 8) strengths.push("Kiểm soát: " + kb.rt.ct + "/10");
+        if (kb.rt.sp >= 8) strengths.push("Tốc độ vung vợt: " + kb.rt.sp + "/10");
+        if (kb.rt.df >= 7) strengths.push("Phòng thủ linh hoạt: " + kb.rt.df + "/10");
+        if (kb.rt.fg >= 7) strengths.push("Dễ đánh, trợ lực tốt: " + kb.rt.fg + "/10");
+
+        if (kb.rt.fg <= 4) cautions.push("Không hợp người mới hoặc lực tay yếu (" + (shaftText || "vợt khó đánh") + ")");
+        if (kb.rt.pw <= 5) cautions.push("Không thiên về đập uy lực cuối sân (" + kb.rt.pw + "/10)");
+        if (kb.rt.sp <= 5) cautions.push("Tốc độ xoay trở ở mức vừa (" + kb.rt.sp + "/10)");
+    }
+    if (!strengths.length && styles) strengths.push("Phù hợp lối chơi: " + styles);
+    if (!strengths.length && balText) strengths.push("Điểm cân bằng: " + balText);
+    if (!cautions.length) {
+        if (shaftText && /cứng|siêu cứng/i.test(shaftText)) {
+            cautions.push("Thân vợt " + shaftText + ", cần cổ tay khá trở lên");
+        } else if (balText && /nặng đầu/i.test(balText)) {
+            cautions.push("Đầu vợt " + balText + ", cần làm quen nhịp vung");
+        } else if (levels) {
+            cautions.push("Phù hợp nhất ở trình độ: " + levels);
+        }
+    }
+
+    const summaryParts = [];
+    if (levels || styles) {
+        summaryParts.push(`Phù hợp nếu bạn ở trình độ ${levels || "trung bình trở lên"}${styles ? ` và thích lối đánh ${styles}` : ""}.`);
+    }
+    if (shaftText || balText) {
+        summaryParts.push(`Đặc tính nổi bật: ${[balText, shaftText].filter(Boolean).join(", ")}.`);
+    }
+    if (kb && Array.isArray(kb.eb) && kb.eb.length) {
+        summaryParts.push(`Được VĐV tin dùng: ${kb.eb.slice(0, 3).join(", ")}.`);
+    }
+
+    return `
+        <div class="vp-verdict-card">
+            <div class="vp-verdict-head">
+                <h3 class="vp-verdict-title">${escapeHTML(name)} có tốt không?</h3>
+            </div>
+            <p class="vp-verdict-desc">${escapeHTML(summaryParts.join(" "))}</p>
+            <div class="vp-verdict-cols">
+                <div class="vp-verdict-col">
+                    <div class="vp-verdict-sub is-pro">Điểm mạnh</div>
+                    ${strengths.slice(0, 3).map(s => `<div class="vp-verdict-item is-pro">✓ ${escapeHTML(s)}</div>`).join("")}
+                </div>
+                <div class="vp-verdict-col">
+                    <div class="vp-verdict-sub is-con">Cần cân nhắc</div>
+                    ${cautions.slice(0, 3).map(c => `<div class="vp-verdict-item is-con">ⓘ ${escapeHTML(c)}</div>`).join("")}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderSimilarRacketsHTML(product) {
+    if (!product || typeof products === "undefined" || !Array.isArray(products) || products.length < 2) return "";
+    const curCode = String(product["Mã"] || "").trim().toUpperCase();
+    const curSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(product["Lối đánh"] || "") : {};
+    const curKb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(product) : null;
+    const curPrice = getProductWebPriceVnd_(product);
+
+    const norm = (v) => String(v || "").toLowerCase().trim();
+    const curBal = curKb && curKb.bal ? curKb.bal : norm(curSpecs.balance);
+    const curSt = curKb && curKb.st ? curKb.st : norm(curSpecs.stiffness);
+    const curStyle = norm(curSpecs.style);
+
+    const scored = [];
+    for (let i = 0; i < products.length; i++) {
+        const cand = products[i];
+        if (!cand) continue;
+        if (typeof window.enrichProductWith3Web === "function" && !cand._specSource3Web) {
+            window.enrichProductWith3Web(cand);
+        }
+        const cCode = String(cand["Mã"] || "").trim().toUpperCase();
+        if (!cCode || cCode === curCode) continue;
+        if (typeof isProductDeposited === "function" && isProductDeposited(cand)) continue;
+        if (typeof isProductDepositPending === "function" && isProductDepositPending(cand)) continue;
+        const cPrice = getProductWebPriceVnd_(cand);
+        if (!cPrice || cPrice <= 0) continue;
+
+        const cSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(cand["Lối đánh"] || "") : {};
+        const cKb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(cand) : null;
+        const cBal = cKb && cKb.bal ? cKb.bal : norm(cSpecs.balance);
+        const cSt = cKb && cKb.st ? cKb.st : norm(cSpecs.stiffness);
+        const cStyle = norm(cSpecs.style);
+
+        let score = 0;
+        const reasons = [];
+        if (curBal && cBal && (curBal === cBal || cBal.includes(curBal) || curBal.includes(cBal))) {
+            score += 35;
+            if (cSpecs.balance) reasons.push(cSpecs.balance.split("(")[0].trim());
+        }
+        if (curSt && cSt && (curSt === cSt || cSt.includes(curSt) || curSt.includes(cSt))) {
+            score += 25;
+            if (cSpecs.stiffness) reasons.push("Đũa " + cSpecs.stiffness.toLowerCase());
+        }
+        if (curStyle && cStyle) {
+            const words = curStyle.split(/[,/–-]+/).map(w => w.trim()).filter(w => w.length >= 4);
+            if (words.some(w => cStyle.includes(w))) {
+                score += 20;
+            }
+        }
+        if (curKb && curKb.rt && cKb && cKb.rt) {
+            const diff = Math.abs((curKb.rt.pw || 6) - (cKb.rt.pw || 6))
+                + Math.abs((curKb.rt.sp || 6) - (cKb.rt.sp || 6))
+                + Math.abs((curKb.rt.ct || 6) - (cKb.rt.ct || 6));
+            score += Math.max(0, 20 - diff * 3);
+        }
+        if (curPrice > 0 && Math.abs(cPrice - curPrice) / curPrice <= 0.35) {
+            score += 10;
+            if (!reasons.length) reasons.push("Cùng tầm giá");
+        }
+        if (String(cand["Hãng"] || "").toLowerCase() === String(product["Hãng"] || "").toLowerCase()) {
+            score += 8;
+        }
+        if (score >= 8) {
+            scored.push({ product: cand, score: score, reasons: reasons.slice(0, 2), price: cPrice });
+        }
+    }
+
+    scored.sort((a, b) => b.score - a.score || Math.abs(a.price - curPrice) - Math.abs(b.price - curPrice));
+    const topItems = scored.slice(0, 4);
+    if (!topItems.length) return "";
+    const curNameShort = String(product["Tên vợt"] || "").trim();
+    const curIdx = products.indexOf(product);
+
+    return `
+        <div class="vp-similar-section" id="detailSimilarSection">
+            <div class="vp-similar-head">
+                <h3 class="vp-similar-title">🎯 Vợt cảm giác tương tự ĐANG CÒN HÀNG tại TSPORT</h3>
+                <span class="vp-similar-sub">Dựa trên điểm cân bằng, độ cứng và thông số thực tế đang sẵn kho</span>
+            </div>
+            <div class="vp-similar-list">
+                ${topItems.map((item) => {
+                    const p = item.product;
+                    const idx = products.indexOf(p);
+                    const img = p["Ảnh"] || "";
+                    const pSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(p["Lối đánh"] || "") : {};
+                    const priceStr = p._discount ? `${p._discount.salePriceK}k` : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
+                    const vndStr = item.price > 0 ? (item.price.toLocaleString("vi-VN") + " đ") : priceStr;
+                    const pills = [];
+                    if (pSpecs.balance) pills.push(pSpecs.balance.split("(")[0].trim());
+                    if (pSpecs.stiffness) pills.push("Đũa " + pSpecs.stiffness.toLowerCase());
+                    if (pSpecs.tension) pills.push(pSpecs.tension.split("(")[0].trim());
+                    if (p["Tình trạng cước"]) pills.push(p["Tình trạng cước"]);
+                    return `
+                        <div class="vp-sim-row" role="button" tabindex="0" onclick="if(products[${idx}]) showDetail(products[${idx}]);">
+                            <img class="vp-sim-row-img" src="${escapeHTML(img)}" alt="${escapeHTML(p["Tên vợt"] || "")}" loading="lazy">
+                            <div class="vp-sim-row-body">
+                                <div class="vp-sim-row-top">
+                                    <span class="vp-sim-row-name">${escapeHTML(p["Tên vợt"] || "")}</span>
+                                    <span class="vp-sim-row-code">#${escapeHTML(p["Mã"] || "")}</span>
+                                </div>
+                                <div class="vp-sim-row-brand">${escapeHTML(p["Hãng"] || "")}</div>
+                                <div class="vp-sim-row-pills">
+                                    ${pills.slice(0, 3).map(t => `<span class="vp-sim-pill">${escapeHTML(t)}</span>`).join("")}
+                                    ${(curIdx >= 0 && typeof window.openComparePage === "function")
+                                        ? `<button type="button" class="vp-sim-pill is-cmp" onclick="event.stopPropagation(); window._tsportCompareReturnProduct=products[${curIdx}]; window.openComparePage(products[${curIdx}], products[${idx}]);">So sánh với ${escapeHTML(curNameShort)}</button>`
+                                        : ""}
+                                </div>
+                            </div>
+                            <div class="vp-sim-row-price">
+                                <div class="vp-sim-price-main">${escapeHTML(priceStr)}</div>
+                                <div class="vp-sim-price-sub">${escapeHTML(vndStr)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        </div>
+    `;
+}
+
 async function showDetail(product) {
+
+    if (typeof window.enrichProductWith3Web === "function") {
+        window.enrichProductWith3Web(product);
+    }
 
     isDetailOpen = true;
     scrollHintHidden = false;
@@ -17927,6 +19104,9 @@ async function showDetail(product) {
 
     productsContainer.style.display =
         "none";
+
+    const countBarEl = document.querySelector(".count-bar");
+    if (countBarEl) countBarEl.style.display = "none";
 
 
     document.getElementById(
@@ -18024,7 +19204,7 @@ async function showDetail(product) {
         ? `<button type="button" class="detail-deposit-btn is-deposited" disabled>🔒 ĐÃ ĐẶT CỌC</button>`
         : isDepositPending
             ? `<button type="button" id="detailDepositBtn" class="detail-deposit-btn is-pending">⏳ Đang chờ xác nhận cọc</button>`
-            : `<button type="button" id="detailDepositBtn" class="detail-deposit-btn">💳 Đặt cọc giữ vợt (35k)</button>`;
+            : `<button type="button" id="detailDepositBtn" class="detail-deposit-btn">💳 Thanh toán</button>`;
 
 
     detail.innerHTML = `
@@ -18040,32 +19220,41 @@ async function showDetail(product) {
         </div>
 
 
-        <div class="detail-image-box">
+        <div class="detail-left-col">
+            <div class="detail-image-box">
 
-            ${imageHTML}
+                ${imageHTML}
 
 
-            <!-- MŨI TÊN HƯỚNG DẪN -->
+                <!-- MŨI TÊN HƯỚNG DẪN -->
 
-            <div
-                id="detailScrollHint"
-                class="detail-scroll-hint"
-                onclick="document.querySelector('.detail-content')?.scrollIntoView({ behavior: 'smooth' })"
-                role="button"
-                tabindex="0"
-                title="Nhấn để cuộn xem chi tiết sản phẩm"
-            >
+                <div
+                    id="detailScrollHint"
+                    class="detail-scroll-hint"
+                    onclick="document.querySelector('.detail-content')?.scrollIntoView({ behavior: 'smooth' })"
+                    role="button"
+                    tabindex="0"
+                    title="Nhấn để cuộn xem chi tiết sản phẩm"
+                >
 
-                <div class="detail-scroll-arrow">
-                    ↓
-                </div>
+                    <div class="detail-scroll-arrow">
+                        ↓
+                    </div>
 
-                <div class="detail-scroll-text">
-                    Kéo xuống xem chi tiết
+                    <div class="detail-scroll-text">
+                        Kéo xuống xem chi tiết
+                    </div>
+
                 </div>
 
             </div>
 
+            <div class="detail-tech-col">
+                ${renderTechSpecsSectionHTML(
+                    product["Lối đánh"],
+                    product["Tên vợt"]
+                )}
+            </div>
         </div>
 
 
@@ -18165,11 +19354,7 @@ async function showDetail(product) {
 
             </div>
 
-            ${renderTechSpecsSectionHTML(
-                product["Lối đánh"],
-                product["Tên vợt"]
-            )}
-
+            ${renderVotproVerdictHTML(product)}
 
             <div
                 id="detailGallery"
@@ -18186,26 +19371,27 @@ async function showDetail(product) {
 
             </div>
 
+        </div>
 
-            <div class="detail-bottom-actions">
-                <button
-                    type="button"
-                    class="detail-bottom-back"
-                    onclick="closeDetail()"
-                >
-                    ← Quay lại danh sách
-                </button>
+        ${renderSimilarRacketsHTML(product)}
 
-                <a
-                    class="detail-cta-btn"
-                    href="https://zalo.me/0395364443"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    💬 Nhắn Zalo tư vấn / Chốt vợt
-                </a>
-            </div>
+        <div class="detail-bottom-actions">
+            <button
+                type="button"
+                class="detail-bottom-back"
+                onclick="closeDetail()"
+            >
+                ← Quay lại danh sách
+            </button>
 
+            <a
+                class="detail-cta-btn"
+                href="https://zalo.me/0395364443"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                💬 Nhắn Zalo tư vấn / Chốt vợt
+            </a>
         </div>
 
     `;
@@ -18431,6 +19617,9 @@ function closeDetail() {
     ).style.display =
         "block";
 
+    const countBarEl = document.querySelector(".count-bar");
+    if (countBarEl) countBarEl.style.display = "flex";
+
 
     document.querySelector(
         ".filters"
@@ -18533,22 +19722,97 @@ window.addEventListener(
 ===================================================== */
 
 let currentDepositProduct = null;
+let currentPaymentMode = "deposit";
+
+function getProductWebPriceVnd_(product) {
+    if (!product) return 0;
+    if (product._discount && product._discount.salePriceK) {
+        return Number(product._discount.salePriceK) * 1000;
+    }
+    const rawP = String(product["Giá"] || "").toLowerCase().replace(/[^0-9.,]/g, "").replace(",", ".");
+    const pNum = parseFloat(rawP);
+    if (isFinite(pNum) && pNum > 0) {
+        return pNum > 10000 ? Math.round(pNum) : Math.round(pNum * 1000);
+    }
+    return 0;
+}
+
+function updateQrBlurState_() {
+    const overlay = document.getElementById("tsdQrBlurOverlay");
+    const nameEl = document.getElementById("tsdInputName");
+    const phoneEl = document.getElementById("tsdInputPhone");
+    const addrEl = document.getElementById("tsdInputAddress");
+    if (!overlay) return;
+    const nameOk = (nameEl ? nameEl.value.trim().length : 0) >= 2;
+    const phoneDigits = phoneEl ? phoneEl.value.replace(/\D/g, "") : "";
+    const phoneOk = phoneDigits.length >= 9;
+    const addrOk = (addrEl ? addrEl.value.trim().length : 0) >= 6;
+    if (nameOk && phoneOk && addrOk) {
+        overlay.classList.add("is-unlocked");
+    } else {
+        overlay.classList.remove("is-unlocked");
+    }
+}
+
+function updatePayModeAndQr_() {
+    if (!currentDepositProduct) return;
+    const qrImg = document.getElementById("tsdQrImg");
+    const transferNoteEl = document.getElementById("tsdTransferNote");
+    const phoneInput = document.getElementById("tsdInputPhone");
+    const amountLabelEl = document.getElementById("tsdAmountLabel");
+    const amountHighlightEl = document.getElementById("tsdAmountHighlight");
+    const submitBtn = document.getElementById("tsdSubmitBtn");
+    const fullSubEl = document.getElementById("tsdFullPaySub");
+
+    const fullVnd = getProductWebPriceVnd_(currentDepositProduct);
+    const depositAmt = Number((typeof TSPORT_DEPOSIT_CONFIG !== "undefined" && TSPORT_DEPOSIT_CONFIG.depositAmount) || 35000);
+    const payAmt = (currentPaymentMode === "full" && fullVnd > 0) ? fullVnd : depositAmt;
+    const phoneVal = phoneInput ? phoneInput.value.trim() : "";
+
+    if (fullSubEl) {
+        fullSubEl.textContent = fullVnd > 0
+            ? ("CK đủ " + fullVnd.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
+            : "Chuyển khoản 100% giá trị vợt";
+    }
+    if (amountLabelEl) {
+        amountLabelEl.textContent = currentPaymentMode === "full" ? "Số tiền thanh toán" : "Số tiền cọc";
+    }
+    if (amountHighlightEl) {
+        amountHighlightEl.textContent = currentPaymentMode === "full"
+            ? (payAmt.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
+            : "35.000đ (Tiền ship)";
+    }
+    if (submitBtn && !submitBtn.disabled) {
+        submitBtn.textContent = currentPaymentMode === "full"
+            ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
+            : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+    }
+
+    const noteStr = buildDepositTransferContent(currentDepositProduct, phoneVal, currentPaymentMode);
+    if (transferNoteEl) transferNoteEl.textContent = noteStr;
+    if (qrImg) qrImg.src = buildVietQRImageUrl(currentDepositProduct, phoneVal, payAmt, currentPaymentMode);
+}
 
 function openDepositModal(product) {
     const modal = document.getElementById("tsportDepositModal");
     if (!modal || !product) return;
 
     currentDepositProduct = product;
+    currentPaymentMode = "deposit";
 
     const summaryEl = document.getElementById("tsdProductSummary");
-    const qrImg = document.getElementById("tsdQrImg");
-    const transferNoteEl = document.getElementById("tsdTransferNote");
     const phoneInput = document.getElementById("tsdInputPhone");
     const nameInput = document.getElementById("tsdInputName");
     const noteInput = document.getElementById("tsdInputNote");
     const feedbackEl = document.getElementById("tsdFeedbackMsg");
     const successActionsEl = document.getElementById("tsdSuccessActions");
     const submitBtn = document.getElementById("tsdSubmitBtn");
+
+    document.querySelectorAll("#tsdPayModeGroup .tsd-pay-mode").forEach((btn) => {
+        const active = btn.dataset.mode === "deposit";
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
 
     const name = String(product["Tên vợt"] || "Vợt cầu lông").trim();
     const code = String(product["Mã"] || "").trim();
@@ -18573,18 +19837,11 @@ function openDepositModal(product) {
     if (successActionsEl) successActionsEl.style.display = "none";
     if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
     }
     if (noteInput) noteInput.value = "";
 
-    const updateQrAndNote = () => {
-        const phoneVal = phoneInput ? phoneInput.value.trim() : "";
-        const noteStr = buildDepositTransferContent(product, phoneVal);
-        if (transferNoteEl) transferNoteEl.textContent = noteStr;
-        if (qrImg) qrImg.src = buildVietQRImageUrl(product, phoneVal);
-    };
-
-    updateQrAndNote();
+    updatePayModeAndQr_();
+    updateQrBlurState_();
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -18629,18 +19886,34 @@ function closeDepositModal() {
         }
     });
 
+    const payModeGroup = document.getElementById("tsdPayModeGroup");
+    if (payModeGroup) {
+        payModeGroup.addEventListener("click", (e) => {
+            const btn = e.target.closest(".tsd-pay-mode");
+            if (!btn) return;
+            currentPaymentMode = btn.dataset.mode === "full" ? "full" : "deposit";
+            payModeGroup.querySelectorAll(".tsd-pay-mode").forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle("is-active", active);
+                b.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            updatePayModeAndQr_();
+        });
+    }
+
+    const nameInputEl = document.getElementById("tsdInputName");
+    const addrInputEl = document.getElementById("tsdInputAddress");
+    if (nameInputEl) nameInputEl.addEventListener("input", updateQrBlurState_);
+    if (addrInputEl) {
+        addrInputEl.addEventListener("input", updateQrBlurState_);
+        addrInputEl.addEventListener("change", updateQrBlurState_);
+    }
+
     if (phoneInput) {
         phoneInput.addEventListener("input", () => {
+            updateQrBlurState_();
             if (!currentDepositProduct) return;
-            const qrImg = document.getElementById("tsdQrImg");
-            const transferNoteEl = document.getElementById("tsdTransferNote");
-            const phoneVal = phoneInput.value.trim();
-            if (transferNoteEl) {
-                transferNoteEl.textContent = buildDepositTransferContent(currentDepositProduct, phoneVal);
-            }
-            if (qrImg) {
-                qrImg.src = buildVietQRImageUrl(currentDepositProduct, phoneVal);
-            }
+            updatePayModeAndQr_();
         });
     }
 
@@ -18697,6 +19970,7 @@ function closeDepositModal() {
                     } catch (_) {
                         addrEl.value = `Tọa độ: ${lat}, ${lng}`;
                     }
+                    updateQrBlurState_();
                     geoBtn.disabled = false;
                     geoBtn.textContent = "✓ Đã lấy vị trí";
                     setTimeout(() => { geoBtn.textContent = origText; }, 2200);
@@ -18742,6 +20016,7 @@ function closeDepositModal() {
                             addrEl.value = btn.getAttribute("data-addr") || "";
                             if (mapUrlEl) mapUrlEl.value = btn.getAttribute("data-map") || "";
                             addrSuggestEl.style.display = "none";
+                            updateQrBlurState_();
                         });
                     });
                 } catch (_) {
@@ -18801,23 +20076,19 @@ function closeDepositModal() {
             }
 
             const racketName = String(currentDepositProduct["Tên vợt"] || "").trim();
-            const transferContent = buildDepositTransferContent(currentDepositProduct, customerPhone);
+            const transferContent = buildDepositTransferContent(currentDepositProduct, customerPhone, currentPaymentMode);
 
-            let webPriceNum = 0;
-            if (currentDepositProduct._discount && currentDepositProduct._discount.salePriceK) {
-                webPriceNum = Number(currentDepositProduct._discount.salePriceK) * 1000;
-            } else {
-                const rawP = String(currentDepositProduct["Giá"] || "").toLowerCase().replace(/[^0-9.,]/g, "").replace(",", ".");
-                const pNum = parseFloat(rawP);
-                if (isFinite(pNum) && pNum > 0) {
-                    webPriceNum = pNum > 10000 ? Math.round(pNum) : Math.round(pNum * 1000);
-                }
-            }
+            const webPriceNum = getProductWebPriceVnd_(currentDepositProduct);
             const depositAmt = Number(TSPORT_DEPOSIT_CONFIG.depositAmount || 35000);
+            const payAmt = (currentPaymentMode === "full" && webPriceNum > 0) ? webPriceNum : depositAmt;
             const webPriceStr = webPriceNum > 0 ? (webPriceNum.toLocaleString("vi-VN") + "đ") : String(currentDepositProduct["Giá"] || "");
-            const codPriceStr = webPriceNum > depositAmt ? ((webPriceNum - depositAmt).toLocaleString("vi-VN") + "đ") : webPriceStr;
+            const codPriceStr = currentPaymentMode === "full"
+                ? "0đ (Đã TT 100%)"
+                : (webPriceNum > depositAmt ? ((webPriceNum - depositAmt).toLocaleString("vi-VN") + "đ") : webPriceStr);
+            const modeTag = currentPaymentMode === "full" ? "[Thanh toán 100%]" : "[Cọc ship 35k]";
 
             const fullNote = [
+                modeTag,
                 customerAddress ? ("Địa chỉ: " + customerAddress) : "",
                 customerMapUrl ? ("Maps: " + customerMapUrl) : "",
                 customerNote ? ("Ghi chú: " + customerNote) : ""
@@ -18827,7 +20098,7 @@ function closeDepositModal() {
                 action: "create_deposit",
                 racket_code: code,
                 racket_name: racketName,
-                amount: depositAmt,
+                amount: payAmt,
                 customer_name: customerName,
                 customer_phone: customerPhone,
                 address: customerAddress,
@@ -18835,7 +20106,7 @@ function closeDepositModal() {
                 web_price: webPriceStr,
                 cod_price: codPriceStr,
                 transfer_content: transferContent,
-                note: customerNote || fullNote
+                note: customerNote ? (modeTag + " " + customerNote) : fullNote
             };
 
             const webhookUrl =
@@ -20493,7 +21764,7 @@ async function loadDepositStatuses() {
             } else {
                 detailBtn.disabled = false;
                 detailBtn.className = "detail-deposit-btn";
-                detailBtn.textContent = "💸 Đặt cọc giữ vợt 35k";
+                detailBtn.textContent = "💳 Thanh toán";
             }
         }
     };
@@ -21046,7 +22317,7 @@ var TSPORT_REVIEWS_CONFIG = {
         "https://docs.google.com/spreadsheets/d/1PqbleAOXsLtT1h8emp1zepyovsBOINSPNu8JTWPgm7Y/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("Đánh giá"),
 
     // URL Web App Google Apps Script của bạn:
-    appsScriptWebhookUrl: "https://script.google.com/macros/s/AKfycbx4KSuuuOmBeR6Y-juAe5_NXyzZ_pCn7wL7UmjCOuBoIs7m4ZLbO_Z1kXi568yyfTOAPA/exec"
+    appsScriptWebhookUrl: "https://script.google.com/macros/s/AKfycbzc7EUXOQe7qjklfPvoaYSMba5rj1-y8uefVfBbIXW8ys9IofjeJQ9bLDVVJ4n9l_TDPQ/exec"
 };
 
 // Đã xóa toàn bộ dữ liệu chạy test. Hệ thống chỉ hiển thị dữ liệu thật từ Google Sheet.
@@ -23098,7 +24369,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         if (!p || !window.VOTPRO_KB || !Array.isArray(window.VOTPRO_KB.rackets)) return null;
         var brand = String(p["Hãng"] || "").toLowerCase().trim();
         var rawName = String(p["Tên vợt"] || "").toLowerCase()
-            .replace(/\b(3u|4u|5u|2u|jp|sp|tw|cn|kr|new|nguyên seal|likenew|lướt|trắng|đen|đỏ|xanh|vàng)\b/g, " ")
+            .replace(/(\d+)([a-z]+)/gi, "$1 $2")
+            .replace(/([a-z]+)(\d+)/gi, "$1 $2")
+            .replace(/\b(3u|4u|5u|2u|jp|sp|tw|cn|kr|new|nguyên seal|likenew|lướt|trắng|đen|đỏ|xanh|vàng|xước)\b/g, " ")
             .replace(/[^a-z0-9\s-]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
@@ -23149,6 +24422,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
     }
 
     window.enrichProductWith3Web = enrichProductWith3Web;
+    window.findLocalVotproMatch = findLocalVotproMatch;
     window.enrichAllProductsWith3Web = enrichAllProductsWith3Web;
 
     function parseSpecFields(specText) {
@@ -23223,7 +24497,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 left.appendChild(logo);
                 var tag = document.createElement("span");
                 tag.className = "u-nav-tag";
-                tag.textContent = "Vợt lướt";
+                tag.textContent = "Cầu Lông Cũ";
                 left.appendChild(tag);
             }
 
@@ -23233,12 +24507,27 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 actions.innerHTML =
                     '<button type="button" class="u-nav-btn" id="uNavReviewsBtn">⭐ Đánh giá</button>' +
                     '<button type="button" class="u-nav-btn" id="uOpenFeedbackBtn">📩 Góp ý</button>' +
-                    '<a class="u-nav-btn" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Zalo 0395.364.443</a>';
+                    '<a class="u-nav-btn" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Zalo<span class="u-nav-zalo-num"> 0395.364.443</span></a>';
                 header.appendChild(actions);
+                var themeBtn = document.getElementById("themeToggleBtn");
+                if (themeBtn) {
+                    themeBtn.classList.add("u-nav-theme-btn");
+                    actions.appendChild(themeBtn);
+                }
                 document.getElementById("uNavReviewsBtn").onclick = function() {
                     var openAll = document.getElementById("tsrOpenAllBtn");
                     if (openAll) openAll.click();
                 };
+            }
+
+            // Pin Quick Search right below sticky header (keep filters visible below in normal flow)
+            var searchBox = document.querySelector(".search-box");
+            if (searchBox && !document.getElementById("tsQuickSearchSticky")) {
+                var stickyWrap = document.createElement("div");
+                stickyWrap.id = "tsQuickSearchSticky";
+                stickyWrap.className = "ts-quick-sticky";
+                header.parentNode.insertBefore(stickyWrap, header.nextSibling);
+                stickyWrap.appendChild(searchBox);
             }
         }
 
@@ -23528,13 +24817,17 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         if (mainStage && !document.getElementById("uHeroSection")) {
             var heroHtml =
                 '<section id="uHeroSection" class="u-hero">' +
-                    '<div class="u-hero-ctas" style="margin-top:0;">' +
-                        '<button type="button" class="u-hero-cta-main" id="uHeroAiBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Tư vấn &amp; Chat AI</button>' +
-                        '<a class="u-hero-cta-sub" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Nhắn Zalo 0395.364.443</a>' +
+                    '<div class="u-hero-left">' +
+                        '<h2 class="u-hero-title">Vợt Cầu Lông Lướt — Tuyển Chọn Từng Cây</h2>' +
+                        '<p class="u-hero-desc">Ảnh thật 100% không chỉnh sửa. Cọc giữ vợt 35k hoặc thanh toán trực tiếp, kiểm tra hàng trước khi nhận.</p>' +
+                        '<div class="u-hero-ctas" style="margin-top:0;">' +
+                            '<button type="button" class="u-hero-cta-main" id="uHeroAiBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Tư vấn &amp; Chat AI</button>' +
+                            '<a class="u-hero-cta-sub" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">💬 Nhắn Zalo</a>' +
+                        '</div>' +
                     '</div>' +
                     '<div class="u-hero-stats">' +
                         '<div class="u-stat-box"><div class="u-stat-val">160+</div><div class="u-stat-lbl">Cây vợt sẵn kho</div></div>' +
-                        '<div class="u-stat-box is-clickable" id="uHeroReviewsStat" title="Bấm để xem đánh giá khách hàng"><div class="u-stat-val">5.0 ★</div><div class="u-stat-lbl">Xem đánh giá thật →</div></div>' +
+                        '<div class="u-stat-box is-clickable is-rating-highlight" id="uHeroReviewsStat" title="Bấm để xem đánh giá khách hàng"><div class="u-stat-val">5.0 ★</div><div class="u-stat-lbl">Xem đánh giá thật →</div></div>' +
                         '<div class="u-stat-box"><div class="u-stat-val">35.000đ</div><div class="u-stat-lbl">Cọc giữ vợt nhanh</div></div>' +
                         '<div class="u-stat-box"><div class="u-stat-val">100%</div><div class="u-stat-lbl">Ảnh thật không chỉnh sửa</div></div>' +
                     '</div>' +
