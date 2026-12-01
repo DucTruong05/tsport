@@ -13042,9 +13042,26 @@ body.is-string-page .ts-quick-sticky {
         width: fit-content !important;
         max-width: 100% !important;
     }
+    .detail-box {
+        gap: 10px !important;
+        padding: 10px 12px !important;
+    }
+    .detail-title-row {
+        justify-content: center !important;
+        margin-bottom: 4px !important;
+    }
+    .detail-price-row {
+        margin: 4px 0 8px !important;
+    }
     .detail-cta-wrap {
         width: 100% !important;
         max-width: 100% !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+    }
+    .detail-date {
+        margin: 2px 0 6px !important;
+        text-align: center !important;
     }
     .detail-cta-btn,
     .detail-deposit-btn {
@@ -18928,58 +18945,102 @@ function renderVotproVerdictHTML(product) {
     if (!product) return "";
     const name = String(product["Tên vợt"] || "Vợt cầu lông").trim();
     const kb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(product) : null;
-    const specs = typeof parseTechSpecs === "function" ? parseTechSpecs(product["Lối đánh"] || "") : {};
+    const specs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(product["Lối đánh"] || "") : {};
+    const metrics = typeof computeRacketVisualMetrics === "function" ? computeRacketVisualMetrics(specs) : null;
 
     const lvMap = { beginner: "mới chơi / phong trào", intermediate: "trung bình", advanced: "khá", pro: "khá tốt / bán chuyên" };
     const psMap = { attack: "tấn công", "all-round": "công thủ toàn diện", control: "kiểm soát / điều cầu", speed: "tốc độ / phản tạt", defense: "phòng thủ" };
     const stMap = { "extra-stiff": "đũa siêu cứng", stiff: "đũa cứng", medium: "đũa trung bình", flexible: "đũa dẻo" };
     const balMap = { "head-heavy": "nặng đầu", "slightly-head-heavy": "hơi nặng đầu", even: "cân bằng", "head-light": "nhẹ đầu" };
 
-    const levels = (kb && Array.isArray(kb.lv) && kb.lv.length)
+    let levels = (kb && Array.isArray(kb.lv) && kb.lv.length)
         ? kb.lv.map(l => lvMap[l] || l).join(", ")
-        : (specs.level || "");
-    const styles = (kb && Array.isArray(kb.ps) && kb.ps.length)
+        : (specs.level ? specs.level.toLowerCase() : "");
+    let styles = (kb && Array.isArray(kb.ps) && kb.ps.length)
         ? kb.ps.map(s => psMap[s] || s).join(", ")
-        : (specs.style || "");
-    const shaftText = (kb && kb.st && stMap[kb.st]) ? stMap[kb.st] : (specs.stiffness || "");
-    const balText = (kb && kb.bal && balMap[kb.bal]) ? balMap[kb.bal] : (specs.balance || "");
+        : (specs.playStyle ? specs.playStyle.toLowerCase() : "");
+    let shaftText = (kb && kb.st && stMap[kb.st]) ? stMap[kb.st] : (specs.stiffness ? ("đũa " + specs.stiffness.toLowerCase()) : "");
+    let balText = (kb && kb.bp && kb.bal && balMap[kb.bal])
+        ? balMap[kb.bal]
+        : (specs.balance ? specs.balance.replace(/\s*\(\d+\s*mm\)/i, "").toLowerCase() : ((kb && kb.bal && balMap[kb.bal]) ? balMap[kb.bal] : ""));
 
-    if (!kb && !levels && !styles && !shaftText && !balText) return "";
+    const barScore = (lbl) => {
+        if (!metrics || !Array.isArray(metrics.bars)) return 0;
+        const b = metrics.bars.find(x => x.label === lbl);
+        return b ? Number(b.score || 0) : 0;
+    };
+    const pw = (kb && kb.rt && kb.rt.pw) ? kb.rt.pw : barScore("Lực đập");
+    const sp = (kb && kb.rt && kb.rt.sp) ? kb.rt.sp : barScore("Tốc độ");
+    const ct = (kb && kb.rt && kb.rt.ct) ? kb.rt.ct : barScore("Kiểm soát");
+    const df = (kb && kb.rt && kb.rt.df) ? kb.rt.df : barScore("Phòng thủ");
+    const fg = (kb && kb.rt && kb.rt.fg) ? kb.rt.fg : barScore("Dễ đánh");
+
+    if (!balText && metrics && metrics.balanceLabel) balText = metrics.balanceLabel.toLowerCase();
+    if (!shaftText) shaftText = fg >= 7 ? "đũa dẻo / trợ lực" : (fg <= 4 ? "đũa cứng" : "đũa trung bình");
+    if (!levels) levels = fg >= 7 ? "newbie đến trung bình yếu" : (fg <= 4 ? "khá, bán chuyên" : "trung bình, khá");
+    if (!styles) {
+        if (pw >= 8) styles = "tấn công";
+        else if (sp >= 8 || df >= 8) styles = "phòng thủ, tốc độ / phản tạt";
+        else styles = "công thủ toàn diện";
+    }
+
+    // Xác định các chỉ số nổi bật & Điểm mạnh
+    const rankedStats = [
+        { key: "pw", label: "lực đập", title: "Lực đập", score: pw },
+        { key: "ct", label: "kiểm soát", title: "Kiểm soát", score: ct },
+        { key: "sp", label: "tốc độ vung vợt", title: "Tốc độ vung vợt", score: sp },
+        { key: "df", label: "phòng thủ", title: "Phòng thủ linh hoạt", score: df },
+        { key: "fg", label: "dễ đánh, trợ lực", title: "Dễ đánh, trợ lực tốt", score: fg }
+    ].sort((a, b) => b.score - a.score);
 
     const strengths = [];
     const cautions = [];
-    if (kb && kb.rt) {
-        if (kb.rt.pw >= 8) strengths.push("Lực đập: " + kb.rt.pw + "/10");
-        if (kb.rt.ct >= 8) strengths.push("Kiểm soát: " + kb.rt.ct + "/10");
-        if (kb.rt.sp >= 8) strengths.push("Tốc độ vung vợt: " + kb.rt.sp + "/10");
-        if (kb.rt.df >= 7) strengths.push("Phòng thủ linh hoạt: " + kb.rt.df + "/10");
-        if (kb.rt.fg >= 7) strengths.push("Dễ đánh, trợ lực tốt: " + kb.rt.fg + "/10");
+    rankedStats.forEach(st => {
+        if (st.score >= 7 && strengths.length < 3) {
+            strengths.push(`${st.title}: ${st.score}/10`);
+        }
+    });
+    if (!strengths.length) strengths.push("Cân bằng đều, phù hợp lối chơi: " + styles);
 
-        if (kb.rt.fg <= 4) cautions.push("Không hợp người mới hoặc lực tay yếu (" + (shaftText || "vợt khó đánh") + ")");
-        if (kb.rt.pw <= 5) cautions.push("Không thiên về đập uy lực cuối sân (" + kb.rt.pw + "/10)");
-        if (kb.rt.sp <= 5) cautions.push("Tốc độ xoay trở ở mức vừa (" + kb.rt.sp + "/10)");
+    // THUẬT TOÁN ĐÁNH ĐỔI (Mỗi điểm mạnh luôn kéo theo điểm yếu đối lập vật lý)
+    const isStiff = /cứng|siêu cứng/i.test(shaftText) || (fg > 0 && fg <= 4);
+    const isFlex = /dẻo/i.test(shaftText) || fg >= 7;
+    const isHeadHeavy = /nặng đầu/i.test(balText) && !/hơi nặng đầu|nhẹ đầu/i.test(balText);
+    const isHeadLight = /nhẹ đầu/i.test(balText);
+
+    if (pw >= 8 || (isHeadHeavy && sp <= 6)) {
+        cautions.push(sp > 0 && sp <= 5
+            ? `Xoay trở & phòng thủ chậm hơn (${sp}/10), dễ hụt nhịp khi đánh đôi tốc độ cao`
+            : "Đầu vợt nặng nên xoay trở chậm hơn, dễ mỏi cổ tay khi đánh lâu");
     }
-    if (!strengths.length && styles) strengths.push("Phù hợp lối chơi: " + styles);
-    if (!strengths.length && balText) strengths.push("Điểm cân bằng: " + balText);
-    if (!cautions.length) {
-        if (shaftText && /cứng|siêu cứng/i.test(shaftText)) {
-            cautions.push("Thân vợt " + shaftText + ", cần cổ tay khá trở lên");
-        } else if (balText && /nặng đầu/i.test(balText)) {
-            cautions.push("Đầu vợt " + balText + ", cần làm quen nhịp vung");
-        } else if (levels) {
-            cautions.push("Phù hợp nhất ở trình độ: " + levels);
+    if (isStiff) {
+        cautions.push(`Kén lực tay & ít trợ lực (Dễ đánh: ${fg || 3}/10), không hợp người mới`);
+    }
+    if (isFlex) {
+        cautions.push("Vì đũa dẻo dễ đánh nên độ ổn định khi đập gắt / đè cầu tốc độ cao sẽ kém hơn đũa cứng");
+    }
+    if (sp >= 8 || df >= 8 || isHeadLight) {
+        if (pw > 0 && pw <= 6) {
+            cautions.push(`Lực đập cuối sân không quá uy lực (${pw}/10), cần tự dùng thêm lực tay`);
+        } else {
+            cautions.push("Không đầm cầu bằng các dòng chuyên công nặng đầu");
         }
     }
+    if (!cautions.length) {
+        cautions.push("Thông số đều ở mức cân bằng, không quá bùng nổ ở một điểm cực đoan nào");
+    }
 
+    const topStat = rankedStats[0];
     const summaryParts = [];
-    if (levels || styles) {
-        summaryParts.push(`Phù hợp nếu bạn ở trình độ ${levels || "trung bình trở lên"}${styles ? ` và thích lối đánh ${styles}` : ""}.`);
+    summaryParts.push(`Có, nếu bạn ở trình độ ${levels}${styles ? ` và thích lối đánh ${styles}` : ""}.`);
+    if (topStat && topStat.score > 0) {
+        summaryParts.push(`Điểm mạnh nhất là ${topStat.label} (${topStat.score}/10).`);
     }
     if (shaftText || balText) {
         summaryParts.push(`Đặc tính nổi bật: ${[balText, shaftText].filter(Boolean).join(", ")}.`);
     }
     if (kb && Array.isArray(kb.eb) && kb.eb.length) {
-        summaryParts.push(`Được VĐV tin dùng: ${kb.eb.slice(0, 3).join(", ")}.`);
+        summaryParts.push(`VĐV tin dùng: ${kb.eb.slice(0, 3).join(", ")}.`);
     }
 
     return `
@@ -19005,14 +19066,14 @@ function renderVotproVerdictHTML(product) {
 function renderSimilarRacketsHTML(product) {
     if (!product || typeof products === "undefined" || !Array.isArray(products) || products.length < 2) return "";
     const curCode = String(product["Mã"] || "").trim().toUpperCase();
-    const curSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(product["Lối đánh"] || "") : {};
+    const curSpecs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(product["Lối đánh"] || "") : {};
     const curKb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(product) : null;
     const curPrice = getProductWebPriceVnd_(product);
 
     const norm = (v) => String(v || "").toLowerCase().trim();
     const curBal = curKb && curKb.bal ? curKb.bal : norm(curSpecs.balance);
     const curSt = curKb && curKb.st ? curKb.st : norm(curSpecs.stiffness);
-    const curStyle = norm(curSpecs.style);
+    const curStyle = norm(curSpecs.playStyle);
 
     const scored = [];
     for (let i = 0; i < products.length; i++) {
@@ -19028,11 +19089,11 @@ function renderSimilarRacketsHTML(product) {
         const cPrice = getProductWebPriceVnd_(cand);
         if (!cPrice || cPrice <= 0) continue;
 
-        const cSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(cand["Lối đánh"] || "") : {};
+        const cSpecs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(cand["Lối đánh"] || "") : {};
         const cKb = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch(cand) : null;
         const cBal = cKb && cKb.bal ? cKb.bal : norm(cSpecs.balance);
         const cSt = cKb && cKb.st ? cKb.st : norm(cSpecs.stiffness);
-        const cStyle = norm(cSpecs.style);
+        const cStyle = norm(cSpecs.playStyle);
 
         let score = 0;
         const reasons = [];
@@ -19085,7 +19146,7 @@ function renderSimilarRacketsHTML(product) {
                     const p = item.product;
                     const idx = products.indexOf(p);
                     const img = p["Ảnh"] || "";
-                    const pSpecs = typeof parseTechSpecs === "function" ? parseTechSpecs(p["Lối đánh"] || "") : {};
+                    const pSpecs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(p["Lối đánh"] || "") : {};
                     const priceStr = p._discount ? `${p._discount.salePriceK}k` : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
                     const vndStr = item.price > 0 ? (item.price.toLocaleString("vi-VN") + " đ") : priceStr;
                     const pills = [];
@@ -24356,14 +24417,34 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         return "";
     }
     var specs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(rawStyle) : { stiffness: "", balance: "", tension: "", playStyle: "", level: "", extra: [] };
-    if (!specs.stiffness && !specs.balance && !specs.tension && !specs.playStyle && !specs.level && (!specs.extra || !specs.extra.length)) {
+    var kbMatch = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch({ "Tên vợt": productName || "", "Lối đánh": rawStyle || "" }) : null;
+    if (!kbMatch && !specs.stiffness && !specs.balance && !specs.tension && !specs.playStyle && !specs.level && (!specs.extra || !specs.extra.length)) {
         return "";
     }
     var metrics = typeof computeRacketVisualMetrics === "function" ? computeRacketVisualMetrics(specs) : { balanceLabel: "Cân bằng", balanceMm: 295, isEstimatedMm: true, balancePercent: 50, bars: [] };
+    if (kbMatch) {
+        var kbBalMap = { "head-heavy": "Nặng đầu", "slightly-head-heavy": "Hơi nặng đầu", "even": "Cân bằng", "head-light": "Nhẹ đầu" };
+        if (kbMatch.bp) {
+            metrics.balanceMm = kbMatch.bp;
+            metrics.balancePercent = Math.max(8, Math.min(92, Math.round(((kbMatch.bp - 280) / 30) * 100)));
+            if (kbMatch.bal && kbBalMap[kbMatch.bal]) metrics.balanceLabel = kbBalMap[kbMatch.bal];
+        } else if (!specs.balance && kbMatch.bal && kbBalMap[kbMatch.bal]) {
+            metrics.balanceLabel = kbBalMap[kbMatch.bal];
+        }
+        if (kbMatch.rt) {
+            metrics.bars = [
+                { label: "Lực đập", score: kbMatch.rt.pw || 6 },
+                { label: "Tốc độ", score: kbMatch.rt.sp || 6 },
+                { label: "Kiểm soát", score: kbMatch.rt.ct || 6 },
+                { label: "Phòng thủ", score: kbMatch.rt.df || 6 },
+                { label: "Dễ đánh", score: kbMatch.rt.fg || 6 }
+            ];
+        }
+    }
     var balanceCleanLabel = String(metrics.balanceLabel || "Cân bằng").replace(/\s*\(?\d{3}\s*mm\)?/i, "").trim() || "Cân bằng";
     var mmSuffix = ", " + metrics.balanceMm + " mm";
 
-    var rawTension = String(specs.tension || "").trim();
+    var rawTension = String(specs.tension || (kbMatch && kbMatch.ten ? kbMatch.ten + " lbs" : "")).trim();
     var lbsNum = 28;
     var tensionDisplay = rawTension || "28 lbs";
     if (rawTension) {
@@ -24424,30 +24505,75 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
     function findLocalVotproMatch(p) {
         if (!p || !window.VOTPRO_KB || !Array.isArray(window.VOTPRO_KB.rackets)) return null;
-        var brand = String(p["Hãng"] || "").toLowerCase().trim();
+        var normBrand = function(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
+        var rawBrand = String(p["Hãng"] || "").toLowerCase().trim();
+        var bNorm = normBrand(rawBrand);
+        var isAnyBrand = !rawBrand || rawBrand === "khác" || rawBrand === "khac" || !bNorm;
+
         var rawName = String(p["Tên vợt"] || "").toLowerCase()
-            .replace(/(\d+)([a-z]+)/gi, "$1 $2")
-            .replace(/([a-z]+)(\d+)/gi, "$1 $2")
-            .replace(/\b(3u|4u|5u|2u|jp|sp|tw|cn|kr|new|nguyên seal|likenew|lướt|trắng|đen|đỏ|xanh|vàng|xước)\b/g, " ")
-            .replace(/[^a-z0-9\s-]/g, " ")
+            .replace(/\b(vỡ sơn|xước dăm|xước|nguyên seal|likenew|lướt|thường|full\s*box|nội địa|chính hãng|trắng|đen|đỏ|xanh|vàng|tím|hồng|hàn)\b/gi, " ")
+            .replace(/\bhbt\s*(\d+)?/g, "halbertec $1")
+            .replace(/\baxf\s*(\d+)?/g, "axforce $1")
+            .replace(/\bax(\d+|cannon|bigbang|jr|warrior)/g, "axforce $1")
+            .replace(/\bax\b/g, "axforce")
+            .replace(/\bbld\s*(\d+|sonar|assassin|spiral)?/g, "bladex $1")
+            .replace(/\bblx\b/g, "bladex")
+            .replace(/\bclb\s*(\d+)?/g, "3d calibar $1")
+            .replace(/\btec\s*(\d+[a-z]*)?/g, "tectonic $1")
+            .replace(/\bwin\s*(\d+)/g, "windstorm $1")
+            .replace(/\barsp\b/g, "auraspeed")
+            .replace(/\bmetalic\b|\bmtl\b/g, "metallic")
+            .replace(/\bwowen\b/g, "woven")
+            .replace(/\beighty8\b/g, "eighty 8")
+            .replace(/\bgen\s*3\b|\bgen3\b/g, "3rd gen")
+            .replace(/\bgen\s*2\b|\bgen2\b/g, "2nd gen")
+            .replace(/\bpro21\b/g, "pro 2021")
+            .replace(/\b21\b/g, "2021")
+            .replace(/\b24\b/g, "2024")
+            .replace(/(\d+)(play|tour|game|pro)\b/g, "$1 $2")
+            .replace(/\b(2u|3u|4u|5u|3u5|4u5|4u6|5u5|jp|sp|tw|cn|kr|new|lmt|krn|lky|qc|bản)\b/g, " ")
+            .replace(/[^a-z0-9\u00C0-\u024F\u1E00-\u1EFF\s-]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
         if (!rawName) return null;
-        var toks = rawName.split(" ").filter(function(t) { return t.length >= 2; });
-        if (!toks.length) return null;
-        var best = null, bestScore = 0;
+        var allToks = rawName.split(" ").filter(Boolean);
+        var toks = allToks.filter(function(t) { return t.length >= 2 || /^\d$/.test(t) || (allToks.length >= 2 && /^[a-z]$/.test(t)); });
+        var brandTokSet = { yonex: 1, lining: 1, "li-ning": 1, victor: 1, mizuno: 1, felet: 1, vs: 1, kumpoo: 1, kawasaki: 1, apacs: 1, proace: 1, kamito: 1, bubadu: 1, flypower: 1 };
+        var modelToks = toks.filter(function(t) { return !brandTokSet[t]; });
+        if (!modelToks.length) return null;
+
+        var best = null, bestScore = -1;
         var rList = window.VOTPRO_KB.rackets;
         for (var i = 0; i < rList.length; i++) {
             var r = rList[i];
-            var rb = String(r.b || "").toLowerCase();
-            if (brand && brand !== "khác" && rb.indexOf(brand) === -1 && brand.indexOf(rb) === -1) continue;
+            var rbNorm = normBrand(r.b);
+            if (!isAnyBrand && rbNorm.indexOf(bNorm) === -1 && bNorm.indexOf(rbNorm) === -1) continue;
+
             var rm = String(r.m || "").toLowerCase();
-            var sc = 0;
-            if (rm === rawName) sc += 100;
+            var hay = (String(r.b || "") + " " + rm + " " + (r.y || "") + " " + String(r.id || "").replace(/-/g, " "))
+                .toLowerCase()
+                .replace(/\s+/g, " ");
+            var hayWords = hay.split(/[^a-z0-9]+/);
+
+            var matched = 0, sc = 0;
             for (var t = 0; t < toks.length; t++) {
-                if (rm.indexOf(toks[t]) !== -1) sc += 10;
+                var tok = toks[t];
+                if (hayWords.indexOf(tok) !== -1) {
+                    matched++;
+                    sc += 15;
+                } else if (hay.indexOf(tok) !== -1) {
+                    matched++;
+                    sc += 10;
+                }
             }
-            if (sc > bestScore && sc >= toks.length * 10) {
+            if (matched < toks.length) continue;
+
+            if (rm === rawName) sc += 100;
+            if (r.rt) sc += 5;
+            var rmWords = rm.split(/[^a-z0-9]+/).filter(Boolean).length;
+            sc -= Math.max(0, rmWords - toks.length) * 2;
+
+            if (sc > bestScore) {
                 bestScore = sc;
                 best = r;
             }

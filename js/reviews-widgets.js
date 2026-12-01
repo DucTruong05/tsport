@@ -2242,14 +2242,34 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         return "";
     }
     var specs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(rawStyle) : { stiffness: "", balance: "", tension: "", playStyle: "", level: "", extra: [] };
-    if (!specs.stiffness && !specs.balance && !specs.tension && !specs.playStyle && !specs.level && (!specs.extra || !specs.extra.length)) {
+    var kbMatch = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch({ "Tên vợt": productName || "", "Lối đánh": rawStyle || "" }) : null;
+    if (!kbMatch && !specs.stiffness && !specs.balance && !specs.tension && !specs.playStyle && !specs.level && (!specs.extra || !specs.extra.length)) {
         return "";
     }
     var metrics = typeof computeRacketVisualMetrics === "function" ? computeRacketVisualMetrics(specs) : { balanceLabel: "Cân bằng", balanceMm: 295, isEstimatedMm: true, balancePercent: 50, bars: [] };
+    if (kbMatch) {
+        var kbBalMap = { "head-heavy": "Nặng đầu", "slightly-head-heavy": "Hơi nặng đầu", "even": "Cân bằng", "head-light": "Nhẹ đầu" };
+        if (kbMatch.bp) {
+            metrics.balanceMm = kbMatch.bp;
+            metrics.balancePercent = Math.max(8, Math.min(92, Math.round(((kbMatch.bp - 280) / 30) * 100)));
+            if (kbMatch.bal && kbBalMap[kbMatch.bal]) metrics.balanceLabel = kbBalMap[kbMatch.bal];
+        } else if (!specs.balance && kbMatch.bal && kbBalMap[kbMatch.bal]) {
+            metrics.balanceLabel = kbBalMap[kbMatch.bal];
+        }
+        if (kbMatch.rt) {
+            metrics.bars = [
+                { label: "Lực đập", score: kbMatch.rt.pw || 6 },
+                { label: "Tốc độ", score: kbMatch.rt.sp || 6 },
+                { label: "Kiểm soát", score: kbMatch.rt.ct || 6 },
+                { label: "Phòng thủ", score: kbMatch.rt.df || 6 },
+                { label: "Dễ đánh", score: kbMatch.rt.fg || 6 }
+            ];
+        }
+    }
     var balanceCleanLabel = String(metrics.balanceLabel || "Cân bằng").replace(/\s*\(?\d{3}\s*mm\)?/i, "").trim() || "Cân bằng";
     var mmSuffix = ", " + metrics.balanceMm + " mm";
 
-    var rawTension = String(specs.tension || "").trim();
+    var rawTension = String(specs.tension || (kbMatch && kbMatch.ten ? kbMatch.ten + " lbs" : "")).trim();
     var lbsNum = 28;
     var tensionDisplay = rawTension || "28 lbs";
     if (rawTension) {
@@ -2310,30 +2330,75 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
     function findLocalVotproMatch(p) {
         if (!p || !window.VOTPRO_KB || !Array.isArray(window.VOTPRO_KB.rackets)) return null;
-        var brand = String(p["Hãng"] || "").toLowerCase().trim();
+        var normBrand = function(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
+        var rawBrand = String(p["Hãng"] || "").toLowerCase().trim();
+        var bNorm = normBrand(rawBrand);
+        var isAnyBrand = !rawBrand || rawBrand === "khác" || rawBrand === "khac" || !bNorm;
+
         var rawName = String(p["Tên vợt"] || "").toLowerCase()
-            .replace(/(\d+)([a-z]+)/gi, "$1 $2")
-            .replace(/([a-z]+)(\d+)/gi, "$1 $2")
-            .replace(/\b(3u|4u|5u|2u|jp|sp|tw|cn|kr|new|nguyên seal|likenew|lướt|trắng|đen|đỏ|xanh|vàng|xước)\b/g, " ")
-            .replace(/[^a-z0-9\s-]/g, " ")
+            .replace(/\b(vỡ sơn|xước dăm|xước|nguyên seal|likenew|lướt|thường|full\s*box|nội địa|chính hãng|trắng|đen|đỏ|xanh|vàng|tím|hồng|hàn)\b/gi, " ")
+            .replace(/\bhbt\s*(\d+)?/g, "halbertec $1")
+            .replace(/\baxf\s*(\d+)?/g, "axforce $1")
+            .replace(/\bax(\d+|cannon|bigbang|jr|warrior)/g, "axforce $1")
+            .replace(/\bax\b/g, "axforce")
+            .replace(/\bbld\s*(\d+|sonar|assassin|spiral)?/g, "bladex $1")
+            .replace(/\bblx\b/g, "bladex")
+            .replace(/\bclb\s*(\d+)?/g, "3d calibar $1")
+            .replace(/\btec\s*(\d+[a-z]*)?/g, "tectonic $1")
+            .replace(/\bwin\s*(\d+)/g, "windstorm $1")
+            .replace(/\barsp\b/g, "auraspeed")
+            .replace(/\bmetalic\b|\bmtl\b/g, "metallic")
+            .replace(/\bwowen\b/g, "woven")
+            .replace(/\beighty8\b/g, "eighty 8")
+            .replace(/\bgen\s*3\b|\bgen3\b/g, "3rd gen")
+            .replace(/\bgen\s*2\b|\bgen2\b/g, "2nd gen")
+            .replace(/\bpro21\b/g, "pro 2021")
+            .replace(/\b21\b/g, "2021")
+            .replace(/\b24\b/g, "2024")
+            .replace(/(\d+)(play|tour|game|pro)\b/g, "$1 $2")
+            .replace(/\b(2u|3u|4u|5u|3u5|4u5|4u6|5u5|jp|sp|tw|cn|kr|new|lmt|krn|lky|qc|bản)\b/g, " ")
+            .replace(/[^a-z0-9\u00C0-\u024F\u1E00-\u1EFF\s-]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
         if (!rawName) return null;
-        var toks = rawName.split(" ").filter(function(t) { return t.length >= 2; });
-        if (!toks.length) return null;
-        var best = null, bestScore = 0;
+        var allToks = rawName.split(" ").filter(Boolean);
+        var toks = allToks.filter(function(t) { return t.length >= 2 || /^\d$/.test(t) || (allToks.length >= 2 && /^[a-z]$/.test(t)); });
+        var brandTokSet = { yonex: 1, lining: 1, "li-ning": 1, victor: 1, mizuno: 1, felet: 1, vs: 1, kumpoo: 1, kawasaki: 1, apacs: 1, proace: 1, kamito: 1, bubadu: 1, flypower: 1 };
+        var modelToks = toks.filter(function(t) { return !brandTokSet[t]; });
+        if (!modelToks.length) return null;
+
+        var best = null, bestScore = -1;
         var rList = window.VOTPRO_KB.rackets;
         for (var i = 0; i < rList.length; i++) {
             var r = rList[i];
-            var rb = String(r.b || "").toLowerCase();
-            if (brand && brand !== "khác" && rb.indexOf(brand) === -1 && brand.indexOf(rb) === -1) continue;
+            var rbNorm = normBrand(r.b);
+            if (!isAnyBrand && rbNorm.indexOf(bNorm) === -1 && bNorm.indexOf(rbNorm) === -1) continue;
+
             var rm = String(r.m || "").toLowerCase();
-            var sc = 0;
-            if (rm === rawName) sc += 100;
+            var hay = (String(r.b || "") + " " + rm + " " + (r.y || "") + " " + String(r.id || "").replace(/-/g, " "))
+                .toLowerCase()
+                .replace(/\s+/g, " ");
+            var hayWords = hay.split(/[^a-z0-9]+/);
+
+            var matched = 0, sc = 0;
             for (var t = 0; t < toks.length; t++) {
-                if (rm.indexOf(toks[t]) !== -1) sc += 10;
+                var tok = toks[t];
+                if (hayWords.indexOf(tok) !== -1) {
+                    matched++;
+                    sc += 15;
+                } else if (hay.indexOf(tok) !== -1) {
+                    matched++;
+                    sc += 10;
+                }
             }
-            if (sc > bestScore && sc >= toks.length * 10) {
+            if (matched < toks.length) continue;
+
+            if (rm === rawName) sc += 100;
+            if (r.rt) sc += 5;
+            var rmWords = rm.split(/[^a-z0-9]+/).filter(Boolean).length;
+            sc -= Math.max(0, rmWords - toks.length) * 2;
+
+            if (sc > bestScore) {
                 bestScore = sc;
                 best = r;
             }

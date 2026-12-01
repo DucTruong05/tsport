@@ -12991,9 +12991,26 @@ body.is-string-page .ts-quick-sticky {
         width: fit-content !important;
         max-width: 100% !important;
     }
+    .detail-box {
+        gap: 10px !important;
+        padding: 10px 12px !important;
+    }
+    .detail-title-row {
+        justify-content: center !important;
+        margin-bottom: 4px !important;
+    }
+    .detail-price-row {
+        margin: 4px 0 8px !important;
+    }
     .detail-cta-wrap {
         width: 100% !important;
         max-width: 100% !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+    }
+    .detail-date {
+        margin: 2px 0 6px !important;
+        text-align: center !important;
     }
     .detail-cta-btn,
     .detail-deposit-btn {
