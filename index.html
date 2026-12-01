@@ -15115,7 +15115,7 @@ function parseProductTechSpecs(rawStyle) {
     if (hasFieldLabels || text.includes("|")) {
 
         const parts = text
-            .split(/\s*\|\s*|\r?\n|\s+–\s+|\s+-\s+(?=(?:Độ cứng|Điểm cân bằng|Sức căng|Mức căng|Lối chơi|Trình độ))/i)
+            .split(/\s*\|\s*|\s*·\s*|\r?\n|\s+–\s+|\s+-\s+(?=(?:Độ cứng|Điểm cân bằng|Sức căng|Mức căng|Lối chơi|Trình độ))/i)
             .map(s => s.replace(/^[–\-•*]+\s*/, "").trim())
             .filter(Boolean);
 
