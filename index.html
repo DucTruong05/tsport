@@ -10014,46 +10014,48 @@ html[data-theme="dark"] .tsd-input {
 
 /* === TSPORT_UNSLOP_REDESIGN_START === */
 :root {
-    --u-bg: #f5f6f8;
+    --u-bg: #f4f4f5;
     --u-surface: #ffffff;
-    --u-surface-2: #f0f2f5;
-    --u-border: rgba(15, 23, 42, 0.09);
-    --u-border-strong: rgba(15, 23, 42, 0.16);
-    --u-text: #0f172a;
-    --u-text-2: #475569;
-    --u-text-3: #64748b;
-    --u-accent: #059669;
-    --u-accent-dark: #064e3b;
-    --u-accent-hover: #047857;
-    --u-accent-soft: rgba(5, 150, 105, 0.10);
+    --u-surface-2: #e4e4e7;
+    --u-border: rgba(24, 24, 27, 0.11);
+    --u-border-strong: rgba(24, 24, 27, 0.22);
+    --u-text: #18181b;
+    --u-text-2: #52525b;
+    --u-text-3: #71717a;
+    --u-accent: #18181b;
+    --u-accent-ink: #18181b;
+    --u-accent-dark: #09090b;
+    --u-accent-hover: #27272a;
+    --u-accent-soft: rgba(24, 24, 27, 0.08);
     --u-sale: #dc2626;
     --u-sale-soft: rgba(220, 38, 38, 0.09);
-    --u-bar-track: #e5e7eb;
-    --u-bar-fill: #111827;
-    --u-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-    --u-shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    --u-bar-track: #e4e4e7;
+    --u-bar-fill: #18181b;
+    --u-shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.07);
+    --u-shadow-md: 0 10px 28px rgba(24, 24, 27, 0.09);
     --u-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme="dark"] {
-    --u-bg: #0e1014;
-    --u-surface: #161920;
-    --u-surface-2: #1e222b;
-    --u-border: rgba(255, 255, 255, 0.08);
-    --u-border-strong: rgba(255, 255, 255, 0.16);
-    --u-text: #f3f4f6;
-    --u-text-2: #9ca3af;
-    --u-text-3: #6b7280;
-    --u-accent: #10b981;
-    --u-accent-dark: #064e3b;
-    --u-accent-hover: #059669;
-    --u-accent-soft: rgba(16, 185, 129, 0.14);
+    --u-bg: #18181b;
+    --u-surface: #222226;
+    --u-surface-2: #2c2c32;
+    --u-border: rgba(244, 244, 245, 0.12);
+    --u-border-strong: rgba(244, 244, 245, 0.22);
+    --u-text: #f4f4f5;
+    --u-text-2: #d4d4d8;
+    --u-text-3: #a1a1aa;
+    --u-accent: #3f3f46;
+    --u-accent-ink: #f4f4f5;
+    --u-accent-dark: #27272a;
+    --u-accent-hover: #52525b;
+    --u-accent-soft: rgba(244, 244, 245, 0.12);
     --u-sale: #fb7185;
-    --u-sale-soft: rgba(251, 113, 133, 0.13);
-    --u-bar-track: #2a2f3a;
-    --u-bar-fill: #e5e7eb;
-    --u-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --u-shadow-md: 0 12px 30px rgba(0, 0, 0, 0.48);
+    --u-sale-soft: rgba(251, 113, 133, 0.14);
+    --u-bar-track: #34343c;
+    --u-bar-fill: #f4f4f5;
+    --u-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --u-shadow-md: 0 10px 26px rgba(0, 0, 0, 0.4);
 }
 
 body,
@@ -10067,12 +10069,12 @@ html[data-theme="dark"] .main-stage {
 }
 
 /* TSPORT Unified Focus, Button States & Touch Target System */
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid #0c2d48 !important;
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] textarea:focus-visible {
+    outline: 2px solid var(--u-accent) !important;
     outline-offset: 2px !important;
 }
 html[data-theme="dark"] button:focus-visible,
@@ -10211,8 +10213,9 @@ html[data-theme="dark"] .logo {
 .u-nav-tag {
     font-size: 11.5px;
     font-weight: 600;
-    color: var(--u-accent);
+    color: var(--u-accent-ink);
     background: var(--u-accent-soft);
+    border: 1px solid var(--u-border);
     padding: 3px 8px;
     border-radius: 6px;
     white-space: nowrap;
@@ -10755,14 +10758,18 @@ html[data-theme="dark"] #tsportAllReviewsModal .tsr-meta-tag {
     margin: 18px auto 20px;
     padding: 26px 28px;
     border-radius: 16px;
-    background: linear-gradient(135deg, #064e3b 0%, #0f2922 60%, #111827 100%);
-    color: #f8fafc;
+    background: #18181b;
+    color: #f4f4f5;
     display: grid;
     grid-template-columns: 1.35fr 1fr;
     gap: 24px;
     align-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(244, 244, 245, 0.14);
     box-shadow: var(--u-shadow-md);
+}
+html[data-theme="dark"] .u-hero {
+    background: var(--u-surface);
+    border-color: var(--u-border-strong);
 }
 
 .u-hero-eyebrow {
@@ -11691,8 +11698,8 @@ html[data-theme="dark"] .detail-image-box {
 html[data-theme="dark"] .detail-brand {
     position: static !important;
     background: var(--u-accent-soft) !important;
-    border: 1px solid rgba(5, 150, 105, 0.24) !important;
-    color: var(--u-accent) !important;
+    border: 1px solid var(--u-border-strong) !important;
+    color: var(--u-accent-ink) !important;
     border-radius: 6px !important;
     box-shadow: none !important;
     font-weight: 700 !important;
@@ -11779,14 +11786,14 @@ html[data-theme="dark"] .detail-bottom-back {
 .back,
 html[data-theme="dark"] .back {
     background: var(--u-accent-soft) !important;
-    border: 1.5px solid var(--u-accent) !important;
-    color: var(--u-accent) !important;
+    border: 1.5px solid var(--u-border-strong) !important;
+    color: var(--u-accent-ink) !important;
     border-radius: 10px !important;
     box-shadow: none !important;
     min-height: 40px !important;
     font-weight: 700 !important;
     padding: 0 14px !important;
-    transition: background 140ms ease, color 140ms ease !important;
+    transition: background 140ms ease, color 140ms ease, transform 140ms ease !important;
 }
 .back:hover,
 html[data-theme="dark"] .back:hover {
@@ -12734,48 +12741,48 @@ html[data-theme="dark"] .u-stat-box {
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 html[data-theme="dark"] .u-feature-tab {
-    background: #16191f !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: var(--u-surface) !important;
+    border: 1px solid var(--u-border) !important;
     box-shadow: none !important;
 }
 html[data-theme="dark"] .search,
 html[data-theme="dark"] select,
 html[data-theme="dark"] .filter-reset-btn {
-    background-color: #16191f !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-    color: #f3f4f6 !important;
+    background-color: var(--u-surface) !important;
+    border-color: var(--u-border-strong) !important;
+    color: var(--u-text) !important;
     box-shadow: none !important;
 }
 html[data-theme="dark"] .card {
-    background: #16191f !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+    background: var(--u-surface) !important;
+    border: 1px solid var(--u-border) !important;
+    box-shadow: var(--u-shadow-sm) !important;
 }
 html[data-theme="dark"] .card:hover {
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+    border-color: var(--u-border-strong) !important;
+    box-shadow: var(--u-shadow-md) !important;
 }
 html[data-theme="dark"] .card .brand {
-    color: #9ca3af !important;
+    color: var(--u-text-2) !important;
 }
 html[data-theme="dark"] .card .code-tag {
-    background: #22262f !important;
-    color: #d1d5db !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: var(--u-surface-2) !important;
+    color: var(--u-text-2) !important;
+    border: 1px solid var(--u-border) !important;
 }
 html[data-theme="dark"] .card .price,
 html[data-theme="dark"] .detail-price {
-    color: #f87171 !important;
+    color: var(--u-sale) !important;
 }
 html[data-theme="dark"] .discount-badge {
-    background: rgba(248, 113, 113, 0.14) !important;
-    color: #fca5a5 !important;
-    border: 1px solid rgba(248, 113, 113, 0.28) !important;
+    background: var(--u-sale-soft) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(251, 113, 133, 0.3) !important;
 }
 html[data-theme="dark"] .card-style-badge {
-    background: #1d2129 !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-    color: #d1d5db !important;
+    background: var(--u-surface-2) !important;
+    border-color: var(--u-border) !important;
+    color: var(--u-text-2) !important;
 }
 
 /* =====================================================
@@ -13081,9 +13088,9 @@ body.is-string-page .ts-quick-sticky {
     color: #1f2937;
 }
 html[data-theme="dark"] .vp-verdict-card {
-    background: #16191f;
-    border-color: rgba(255, 255, 255, 0.08);
-    color: #f3f4f6;
+    background: var(--u-surface);
+    border-color: var(--u-border);
+    color: var(--u-text);
 }
 .vp-verdict-head {
     display: flex;
@@ -13193,8 +13200,8 @@ html[data-theme="dark"] .vp-similar-section {
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
 }
 html[data-theme="dark"] .vp-sim-row {
-    background: #1b1f27;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: var(--u-surface);
+    border-color: var(--u-border);
 }
 .vp-sim-row-img {
     width: 68px;
@@ -13320,8 +13327,8 @@ html[data-theme="dark"] .vp-sim-price-main {
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
 html[data-theme="dark"] .vp-sim-card {
-    background: #1b1f27;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: var(--u-surface);
+    border-color: var(--u-border);
 }
 .vp-sim-img {
     width: 62px;
@@ -13494,6 +13501,95 @@ html[data-theme="dark"] .info-grid .info-row:nth-child(n) strong {
     font-weight: 800 !important;
     padding: 4px 10px !important;
     border-radius: 8px !important;
+}
+
+/* Dark Mode Surface Elevation — keep every card & info block crisp and lifted */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .detail-box,
+html[data-theme="dark"] .u-feature-tab,
+html[data-theme="dark"] .u-cw-slot-box,
+html[data-theme="dark"] .u-cw-radar-panel,
+html[data-theme="dark"] .u-cw-table-panel,
+html[data-theme="dark"] .trust-footer {
+    background: var(--u-surface) !important;
+    border: 1px solid rgba(241, 243, 245, 0.12) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html[data-theme="dark"] .info-grid .info-row,
+html[data-theme="dark"] .info-grid .info-row:nth-child(n),
+html[data-theme="dark"] .detail-image-box,
+html[data-theme="dark"] .detail-tech-col,
+html[data-theme="dark"] .spec,
+html[data-theme="dark"] .spec-box,
+html[data-theme="dark"] .playstyle-quick-box,
+html[data-theme="dark"] .vp-verdict-card,
+html[data-theme="dark"] #uDetailAiCard,
+html[data-theme="dark"] .u-detail-ai-card,
+html[data-theme="dark"] .vp-sim-card,
+html[data-theme="dark"] .vp-sim-row {
+    background: var(--u-surface-2) !important;
+    border: 1px solid rgba(244, 244, 245, 0.14) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Subtle Physical Micro-Interactions (non-AI, crisp tactile feedback) */
+.card {
+    transition: transform 220ms var(--u-ease), border-color 180ms ease, box-shadow 220ms var(--u-ease) !important;
+}
+.card:hover {
+    transform: translateY(-3px) !important;
+}
+.card .image-box {
+    overflow: hidden !important;
+}
+.card .image-box img {
+    transition: transform 320ms var(--u-ease) !important;
+}
+.card:hover .image-box img {
+    transform: scale(1.035) !important;
+}
+.detail-cta-wrap > a,
+.detail-cta-wrap > button,
+.back,
+.detail-bottom-back,
+.u-nav-btn,
+.u-card-cmp-btn {
+    transition: transform 160ms var(--u-ease), background-color 160ms ease, border-color 160ms ease, filter 160ms ease !important;
+}
+.detail-cta-wrap > a:hover,
+.detail-cta-wrap > button:hover,
+.back:hover,
+.detail-bottom-back:hover,
+.u-nav-btn:hover {
+    transform: translateY(-1px) !important;
+}
+.detail-cta-wrap > a:active,
+.detail-cta-wrap > button:active,
+.back:active,
+.detail-bottom-back:active,
+.u-nav-btn:active,
+.card:active {
+    transform: scale(0.98) !important;
+}
+.info-grid .info-row {
+    transition: transform 180ms var(--u-ease), border-color 180ms ease !important;
+}
+.info-grid .info-row:hover {
+    transform: translateY(-1px) !important;
+    border-color: var(--u-border-strong) !important;
+}
+#detailGallery .gallery-item,
+#detailGallery .detail-gallery-item {
+    overflow: hidden !important;
+    transition: border-color 180ms ease, transform 200ms var(--u-ease) !important;
+}
+#detailGallery .gallery-item img,
+#detailGallery .detail-gallery-item img {
+    transition: transform 300ms var(--u-ease) !important;
+}
+#detailGallery .gallery-item:hover img,
+#detailGallery .detail-gallery-item:hover img {
+    transform: scale(1.04) !important;
 }
 /* === TSPORT_UNSLOP_REDESIGN_END === */
 
