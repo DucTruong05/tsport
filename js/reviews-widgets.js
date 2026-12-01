@@ -2763,32 +2763,10 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     '<div class="u-hero-stats">' +
                         '<div class="u-stat-box"><div class="u-stat-val">160+</div><div class="u-stat-lbl">Cây vợt sẵn kho</div></div>' +
                         '<div class="u-stat-box is-clickable is-rating-highlight" id="uHeroReviewsStat" title="Bấm để xem đánh giá khách hàng"><div class="u-stat-val">5.0 ★</div><div class="u-stat-lbl">Xem đánh giá thật →</div></div>' +
-                        '<div class="u-stat-box"><div class="u-stat-val">35.000đ</div><div class="u-stat-lbl">Cọc giữ vợt nhanh</div></div>' +
-                        '<div class="u-stat-box"><div class="u-stat-val">100%</div><div class="u-stat-lbl">Ảnh thật không chỉnh sửa</div></div>' +
+                        '<button type="button" class="u-stat-box is-clickable is-compare-highlight" id="uOpenCompareHubBtn" title="Mở công cụ so sánh 2–4 cây vợt"><div class="u-stat-val">⚖️ So sánh vợt</div><div class="u-stat-lbl">Biểu đồ &amp; đối chiếu 2–4 cây →</div></button>' +
+                        '<button type="button" class="u-stat-box is-clickable is-string-highlight" id="uOpenStringGuideBtn" title="Xem bảng lực căng &amp; chọn cước"><div class="u-stat-val">🧵 Thông tin cước</div><div class="u-stat-lbl">Lực căng &amp; cước theo lối chơi →</div></button>' +
                     '</div>' +
-                '</section>' +
-                '<div class="u-feature-pair" id="uFeaturePair">' +
-                    '<button type="button" class="u-feature-tab" id="uOpenCompareHubBtn">' +
-                        '<div class="u-feature-left">' +
-                            '<div class="u-feature-ico">⚖️</div>' +
-                            '<div>' +
-                                '<div class="u-feature-title">So sánh vợt</div>' +
-                                '<div class="u-feature-sub">Biểu đồ chỉ số &amp; đối chiếu 2–4 cây</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<span class="u-feature-arrow">→</span>' +
-                    '</button>' +
-                    '<button type="button" class="u-feature-tab" id="uOpenStringGuideBtn">' +
-                        '<div class="u-feature-left">' +
-                            '<div class="u-feature-ico">🧵</div>' +
-                            '<div>' +
-                                '<div class="u-feature-title">Thông tin cước</div>' +
-                                '<div class="u-feature-sub">Lực căng theo trình độ &amp; cước theo lối chơi</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<span class="u-feature-arrow">→</span>' +
-                    '</button>' +
-                '</div>';
+                '</section>';
 
             mainStage.insertAdjacentHTML("afterbegin", heroHtml);
 
