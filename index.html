@@ -24701,10 +24701,10 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 var psVi = (r.ps || []).map(function(x) { return kbMapVal(x, psMap); }).filter(Boolean).join(", ") || "Toàn diện";
                 var lvVi = (r.lv || []).map(function(x) { return kbMapVal(x, lvMap); }).filter(Boolean).join(", ") || "Trung bình";
                 var specStr = "Độ cứng thân vợt: " + stiffVi +
-                    " · Điểm cân bằng: " + bpTxt +
-                    " · Sức căng tối đa: " + tenTxt +
-                    " · Lối chơi phù hợp: " + psVi +
-                    " · Trình độ chơi: " + lvVi;
+                    " | Điểm cân bằng: " + bpTxt +
+                    " | Sức căng tối đa: " + tenTxt +
+                    " | Lối chơi phù hợp: " + psVi +
+                    " | Trình độ chơi: " + lvVi;
                 var priceTxt = r.pr ? (Math.round(Number(r.pr) / 1000) + "k (tham khảo)") : "Tham khảo";
                 return {
                     "Mã": "KB-" + r.id,
@@ -24943,10 +24943,10 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 var psVi = (r.ps || []).map(function(x) { return kbMapVal(x, psMap); }).filter(Boolean).join(", ") || "Toàn diện";
                 var lvVi = (r.lv || []).map(function(x) { return kbMapVal(x, lvMap); }).filter(Boolean).join(", ") || "Trung bình";
                 var specStr = "Độ cứng thân vợt: " + stiffVi +
-                    " · Điểm cân bằng: " + bpTxt +
-                    " · Sức căng tối đa: " + tenTxt +
-                    " · Lối chơi phù hợp: " + psVi +
-                    " · Trình độ chơi: " + lvVi;
+                    " | Điểm cân bằng: " + bpTxt +
+                    " | Sức căng tối đa: " + tenTxt +
+                    " | Lối chơi phù hợp: " + psVi +
+                    " | Trình độ chơi: " + lvVi;
                 var priceTxt = r.pr ? (Math.round(Number(r.pr) / 1000) + "k (tham khảo)") : "Tham khảo";
                 return {
                     "Mã": "KB-" + r.id,
