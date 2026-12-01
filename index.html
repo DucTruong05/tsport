@@ -10126,6 +10126,20 @@ button[disabled],
     content-visibility: auto;
     contain-intrinsic-size: 320px;
 }
+.u-ai-body,
+.tsr-all-list,
+.tsd-modal,
+.u-cw-suggest {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
 
 .main-bg-decor,
 .bg-starfield,
