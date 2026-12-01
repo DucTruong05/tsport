@@ -21012,7 +21012,7 @@ var TSPORT_REVIEWS_CONFIG = {
     enableGoogleSheetSync: true,
     useSheetAsPrimarySource: true,
     googleSheetReviewCsvUrl:
-        "https://docs.google.com/spreadsheets/d/1PqbleAOXsLtT1h8emp1zepyovsBOINSPNu8JTWPgm7Y/gviz/tq?tqx=out:csv&sheet=Reviews",
+        "https://docs.google.com/spreadsheets/d/1PqbleAOXsLtT1h8emp1zepyovsBOINSPNu8JTWPgm7Y/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("Đánh giá"),
 
     // URL Web App Google Apps Script của bạn:
     appsScriptWebhookUrl: "https://script.google.com/macros/s/AKfycbx4KSuuuOmBeR6Y-juAe5_NXyzZ_pCn7wL7UmjCOuBoIs7m4ZLbO_Z1kXi568yyfTOAPA/exec"
@@ -22725,7 +22725,9 @@ const TSPORT_REVIEWS_DATA = [];
             return;
         }
 
-        // Luồng 1 (Siêu tốc ~200ms): Đọc trực tiếp Google Sheet CSV của tab "Reviews"
+        let csvLoadedReviewsOk = false;
+
+        // Luồng 1 (Siêu tốc ~200ms): Đọc trực tiếp Google Sheet CSV của tab "Đánh giá"
         if (TSPORT_REVIEWS_CONFIG.googleSheetReviewCsvUrl) {
             const csvUrl = TSPORT_REVIEWS_CONFIG.googleSheetReviewCsvUrl + "&_t=" + Date.now();
             fetch(csvUrl, { cache: "no-store" })
@@ -22844,13 +22846,14 @@ const TSPORT_REVIEWS_DATA = [];
                             }
                         }
 
+                        if (sheetApproved.length > 0) csvLoadedReviewsOk = true;
                         mergeAndApplySheetApprovedReviews(sheetApproved);
                     }
                 })
                 .catch(function () {});
         }
 
-        // Luồng 2 (Chạy song song ngầm): Đọc qua Apps Script Web App
+        // Luồng 2 (Dự phòng khi CSV lỗi): Đọc qua Apps Script Web App
         const webhookUrl = (TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl || "").trim();
         if (webhookUrl) {
             const sep = webhookUrl.indexOf("?") === -1 ? "?" : "&";
@@ -22859,13 +22862,17 @@ const TSPORT_REVIEWS_DATA = [];
                     return res.ok ? res.json() : null;
                 })
                 .then(function (data) {
+                    if (csvLoadedReviewsOk) return;
                     if (data && data.ok && Array.isArray(data.reviews)) {
                         const valid = [];
                         data.reviews.forEach(function (item) {
                             if (!item || !item.name) return;
-                            const rNum = Math.max(1, Math.min(5, Number(item.rating) || 5));
-                            const tVal = String(item.text || "").trim() || DEFAULT_TEXT_BY_STAR[rNum] || DEFAULT_TEXT_BY_STAR[5];
                             const nameStr = String(item.name || "").trim();
+                            const tValRaw = String(item.text || "").trim();
+                            // Chặn dòng bị lệch cột (VD: name="5", text="2026-11-26T...")
+                            if (/^[1-5]$/.test(nameStr) || /^\d{4}-\d{2}-\d{2}T/.test(tValRaw)) return;
+                            const rNum = Math.max(1, Math.min(5, Number(item.rating) || 5));
+                            const tVal = tValRaw || DEFAULT_TEXT_BY_STAR[rNum] || DEFAULT_TEXT_BY_STAR[5];
                             const statusType = classifyModerationStatus(item.status !== undefined ? item.status : item.approved);
 
                             recordRowModerationStatus(nameStr, tVal, statusType);
