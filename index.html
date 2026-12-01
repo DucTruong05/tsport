@@ -9833,7 +9833,51 @@ html[data-theme="dark"] .vp-bar-score {
     color: #0f172a;
     font-family: inherit;
     font-size: 14px;
+    box-sizing: border-box;
 }
+.tsd-geo-btn {
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--u-accent, #059669);
+    background: var(--u-accent-soft, rgba(5,150,105,0.1));
+    color: var(--u-accent, #059669);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.tsd-geo-btn:hover { background: var(--u-accent, #059669); color: #ffffff; }
+.tsd-geo-btn:disabled { opacity: 0.6; cursor: wait; }
+.tsd-addr-suggest {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    background: var(--u-surface, #ffffff);
+    border: 1px solid var(--u-border-strong, #cbd5e1);
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+    max-height: 190px;
+    overflow-y: auto;
+    z-index: 50;
+    padding: 4px;
+}
+.tsd-addr-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--u-text, #0f172a);
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.35;
+    cursor: pointer;
+}
+.tsd-addr-opt:hover { background: var(--u-surface-2, #f1f5f9); color: var(--u-accent, #059669); }
 
 .tsd-submit-btn {
     width: 100%;
@@ -11691,6 +11735,8 @@ html[data-theme="dark"] .back:hover {
 }
 
 .info-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
     margin-bottom: 18px !important;
 }
@@ -11698,14 +11744,53 @@ html[data-theme="dark"] .back:hover {
 .info-grid .info-row,
 html[data-theme="dark"] .info-grid .info-row,
 html[data-theme="dark"] .info-grid .info-row:nth-child(n) {
-    background: var(--u-surface-2) !important;
+    background: var(--u-surface) !important;
     border: 1px solid var(--u-border) !important;
+    border-left-width: 3px !important;
     border-radius: 10px !important;
-    box-shadow: none !important;
+    box-shadow: 0 1px 2px rgba(12, 45, 72, 0.04) !important;
     color: var(--u-text) !important;
     text-align: left !important;
     padding: 12px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
     align-items: flex-start !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+}
+html[data-theme="dark"] .info-grid .info-row,
+html[data-theme="dark"] .info-grid .info-row:nth-child(n) {
+    background: var(--u-surface-2) !important;
+    box-shadow: none !important;
+}
+
+.info-grid .info-row.info-row-code,
+html[data-theme="dark"] .info-grid .info-row.info-row-code:nth-child(n) { border-left-color: #0284c7 !important; }
+.info-grid .info-row.info-row-condition,
+html[data-theme="dark"] .info-grid .info-row.info-row-condition:nth-child(n) { border-left-color: #059669 !important; }
+.info-grid .info-row.info-row-string,
+html[data-theme="dark"] .info-grid .info-row.info-row-string:nth-child(n) { border-left-color: #6366f1 !important; }
+.info-grid .info-row.info-row-note,
+html[data-theme="dark"] .info-grid .info-row.info-row-note:nth-child(n) { border-left-color: #d97706 !important; }
+html[data-theme="dark"] .info-grid .info-row.info-row-code:nth-child(n) { border-left-color: #38bdf8 !important; }
+html[data-theme="dark"] .info-grid .info-row.info-row-condition:nth-child(n) { border-left-color: #34d399 !important; }
+html[data-theme="dark"] .info-grid .info-row.info-row-string:nth-child(n) { border-left-color: #818cf8 !important; }
+html[data-theme="dark"] .info-grid .info-row.info-row-note:nth-child(n) { border-left-color: #fbbf24 !important; }
+
+.info-grid .info-row-code .info-val-code {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #dff5fb;
+    color: #0c2d48;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+html[data-theme="dark"] .info-grid .info-row-code .info-val-code {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
 }
 
 .info-grid .info-row strong,
@@ -11713,8 +11798,9 @@ html[data-theme="dark"] .info-grid .info-row strong,
 html[data-theme="dark"] .info-grid .info-row:nth-child(n) strong {
     color: var(--u-text-3) !important;
     font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.03em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
 }
 
 @media (min-width: 901px) {
@@ -11755,13 +11841,21 @@ html[data-theme="dark"] .tech-specs-header {
 }
 .tech-specs-title,
 html[data-theme="dark"] .tech-specs-title { color: var(--u-text) !important; font-weight: 600 !important; }
-.tech-specs-badge,
-html[data-theme="dark"] .tech-specs-badge {
-    background: var(--u-surface-2) !important;
-    border: 1px solid var(--u-border) !important;
-    color: var(--u-text-2) !important;
+.tech-specs-badge {
+    background: #dff5fb !important;
+    border: 1px solid rgba(12, 45, 72, 0.14) !important;
+    color: #0c2d48 !important;
     border-radius: 6px !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
+    padding: 3px 9px !important;
+}
+html[data-theme="dark"] .tech-specs-badge {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    color: #7dd3fc !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    padding: 3px 9px !important;
 }
 .vp-visual-panel,
 html[data-theme="dark"] .vp-visual-panel {
@@ -11814,12 +11908,12 @@ html[data-theme="dark"] .vp-balance-labels {
     font-size: 12.5px !important;
     font-weight: 500 !important;
 }
-.vp-bars-list { display: flex !important; flex-direction: column !important; gap: 12px !important; }
-.vp-bar-row { display: grid !important; grid-template-columns: 112px 1fr 56px !important; align-items: center !important; gap: 12px !important; }
+.vp-bars-list { display: flex !important; flex-direction: column !important; gap: 11px !important; }
+.vp-bar-row { display: grid !important; grid-template-columns: 116px 1fr 56px !important; align-items: center !important; gap: 12px !important; }
 .vp-bar-label,
-html[data-theme="dark"] .vp-bar-label { font-size: 13.5px !important; font-weight: 500 !important; color: var(--u-text-2) !important; text-align: left !important; }
+html[data-theme="dark"] .vp-bar-label { font-size: 13.5px !important; font-weight: 600 !important; color: var(--u-text-2) !important; text-align: left !important; }
 .vp-bar-track,
-html[data-theme="dark"] .vp-bar-track { height: 8px !important; border-radius: 999px !important; background: var(--u-bar-track) !important; overflow: hidden !important; }
+html[data-theme="dark"] .vp-bar-track { height: 9px !important; border-radius: 999px !important; background: var(--u-bar-track) !important; overflow: hidden !important; }
 @keyframes vpBarGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .vp-bar-fill,
 html[data-theme="dark"] .vp-bar-fill {
@@ -11829,12 +11923,23 @@ html[data-theme="dark"] .vp-bar-fill {
     transform-origin: left center !important;
     animation: vpBarGrow 520ms var(--u-ease) both !important;
 }
+.vp-bar-row:nth-child(1) .vp-bar-fill { background: #dc2626 !important; }
+.vp-bar-row:nth-child(2) .vp-bar-fill { background: #0284c7 !important; }
+.vp-bar-row:nth-child(3) .vp-bar-fill { background: #059669 !important; }
+.vp-bar-row:nth-child(4) .vp-bar-fill { background: #7c3aed !important; }
+.vp-bar-row:nth-child(5) .vp-bar-fill { background: #d97706 !important; }
+html[data-theme="dark"] .vp-bar-row:nth-child(1) .vp-bar-fill { background: #f87171 !important; }
+html[data-theme="dark"] .vp-bar-row:nth-child(2) .vp-bar-fill { background: #38bdf8 !important; }
+html[data-theme="dark"] .vp-bar-row:nth-child(3) .vp-bar-fill { background: #34d399 !important; }
+html[data-theme="dark"] .vp-bar-row:nth-child(4) .vp-bar-fill { background: #a78bfa !important; }
+html[data-theme="dark"] .vp-bar-row:nth-child(5) .vp-bar-fill { background: #fbbf24 !important; }
 .vp-bar-fill.is-tension,
-html[data-theme="dark"] .vp-bar-fill.is-tension { background: var(--u-accent) !important; }
+html[data-theme="dark"] .vp-bar-fill.is-tension { background: #0c2d48 !important; }
+html[data-theme="dark"] .vp-bar-fill.is-tension { background: #10b981 !important; }
 .vp-bar-score,
 html[data-theme="dark"] .vp-bar-score {
     font-size: 13.5px !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     color: var(--u-text) !important;
     text-align: right !important;
     font-variant-numeric: tabular-nums !important;
@@ -11884,6 +11989,35 @@ html[data-theme="dark"] .detail-scroll-hint {
 .u-ai-card-title { font-size: 14px; font-weight: 600; color: var(--u-text); }
 .u-ai-card-meta { font-size: 12px; color: var(--u-text-2); margin-top: 3px; }
 .u-ai-card-price { font-size: 14px; font-weight: 700; color: var(--u-sale); white-space: nowrap; }
+.u-ai-fit-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--u-accent);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.u-ai-fit-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+}
+.u-ai-fit-pos,
+.u-ai-fit-neg,
+.u-ai-fit-fmt {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.u-ai-fit-pos { background: var(--u-accent-soft); color: var(--u-accent); }
+.u-ai-fit-neg { background: rgba(217, 119, 6, 0.14); color: #d97706; }
+.u-ai-fit-fmt { background: var(--u-surface); border: 1px solid var(--u-border); color: var(--u-text-2); }
 .u-chat-log { display: flex; flex-direction: column; gap: 10px; min-height: 220px; max-height: 320px; overflow-y: auto; padding-right: 4px; margin-bottom: 12px; }
 .u-chat-msg { padding: 10px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; max-width: 90%; word-break: break-word; }
 .u-chat-msg.is-bot { align-self: flex-start; background: var(--u-surface-2); border: 1px solid var(--u-border); color: var(--u-text); }
@@ -14519,13 +14653,33 @@ html[data-theme="dark"] .u-card-cmp-btn {
             </div>
 
             <div class="tsd-field">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <label class="tsd-label" for="tsdInputAddress" style="margin:0;">Địa chỉ nhận hàng <span style="color:#f87171;">*</span></label>
+                    <button type="button" id="tsdGeoBtn" class="tsd-geo-btn" title="Tự lấy địa chỉ từ GPS / Google Maps">📍 Lấy vị trí hiện tại</button>
+                </div>
+                <div style="position:relative;">
+                    <input
+                        id="tsdInputAddress"
+                        class="tsd-input"
+                        type="text"
+                        maxlength="220"
+                        placeholder="VD: 123 Nguyễn Trãi, Thanh Xuân, Hà Nội (hoặc bấm Lấy vị trí)"
+                        autocomplete="street-address"
+                        required
+                    >
+                    <input type="hidden" id="tsdMapUrl" value="">
+                    <div id="tsdAddressSuggest" class="tsd-addr-suggest" style="display:none;"></div>
+                </div>
+            </div>
+
+            <div class="tsd-field">
                 <label class="tsd-label" for="tsdInputNote">Ghi chú (tùy chọn)</label>
                 <input
                     id="tsdInputNote"
                     class="tsd-input"
                     type="text"
                     maxlength="180"
-                    placeholder="VD: Địa chỉ ship hoặc yêu cầu căng cước..."
+                    placeholder="VD: Yêu cầu căng cước 10.5kg, giao giờ hành chính..."
                 >
             </div>
 
@@ -16248,8 +16402,7 @@ const TSPORT_DEPOSIT_CONFIG = {
     accountNo: "0395364443338",
     accountName: "",
     depositAmount: 35000,
-    sheetCsvUrl:
-        "https://docs.google.com/spreadsheets/d/1PqbleAOXsLtT1h8emp1zepyovsBOINSPNu8JTWPgm7Y/gviz/tq?tqx=out:csv&sheet=Deposits",
+    sheetCsvUrl: "", // Đã tắt link CSV công khai để bảo mật thông tin khách hàng; web chỉ đọc mã vợt qua Apps Script ?action=deposits
     localPendingKey: "tsport_pending_deposits_v1"
 };
 
@@ -17794,20 +17947,18 @@ async function showDetail(product) {
         String(product["Mã"] ?? "").trim();
 
     const copyCodeBtnHTML =
-        racketCode
-        ?
         `
             <button
                 type="button"
-                id="detailCopyCodeBtn"
+                id="detailFeedbackBtn"
                 class="copy-code-btn"
-                title="Copy mã vợt"
+                title="Gửi góp ý cho TSPORT"
+                style="display:inline-flex;align-items:center;gap:6px;min-height:38px;"
             >
-                📋 Copy mã
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>Góp ý</span>
             </button>
-        `
-        :
-        "";
+        `;
 
     const isDeposited = typeof isProductDeposited === "function" && isProductDeposited(product);
     const isDepositPending = !isDeposited && typeof isProductDepositPending === "function" && isProductDepositPending(product);
@@ -18003,16 +18154,16 @@ async function showDetail(product) {
     `;
 
 
-    const copyBtn =
-        document.getElementById(
-            "detailCopyCodeBtn"
-        );
-
-    if (copyBtn && racketCode) {
-        copyBtn.addEventListener(
-            "click",
-            () => copyRacketCode(racketCode, copyBtn)
-        );
+    const feedbackBtn = document.getElementById("detailFeedbackBtn");
+    if (feedbackBtn) {
+        feedbackBtn.addEventListener("click", () => {
+            const navFb = document.getElementById("uOpenFeedbackBtn");
+            if (navFb) navFb.click();
+            else {
+                const fbModal = document.getElementById("uFeedbackBackdrop");
+                if (fbModal) fbModal.classList.add("is-open");
+            }
+        });
     }
 
     const depositBtn = document.getElementById("detailDepositBtn");
@@ -18458,6 +18609,94 @@ function closeDepositModal() {
         });
     }
 
+    const addrEl = document.getElementById("tsdInputAddress");
+    const mapUrlEl = document.getElementById("tsdMapUrl");
+    const geoBtn = document.getElementById("tsdGeoBtn");
+    const addrSuggestEl = document.getElementById("tsdAddressSuggest");
+
+    if (geoBtn && addrEl) {
+        geoBtn.addEventListener("click", () => {
+            if (!navigator.geolocation) {
+                alert("Trình duyệt không hỗ trợ lấy vị trí. Bạn vui lòng nhập địa chỉ tay nhé!");
+                return;
+            }
+            const origText = geoBtn.textContent;
+            geoBtn.disabled = true;
+            geoBtn.textContent = "⏳ Đang định vị...";
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude.toFixed(6);
+                    const lng = pos.coords.longitude.toFixed(6);
+                    const gmapLink = `https://maps.google.com/?q=${lat},${lng}`;
+                    if (mapUrlEl) mapUrlEl.value = gmapLink;
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=vi`);
+                        const data = await res.json();
+                        if (data && data.display_name) {
+                            addrEl.value = data.display_name;
+                        } else {
+                            addrEl.value = `Tọa độ: ${lat}, ${lng}`;
+                        }
+                    } catch (_) {
+                        addrEl.value = `Tọa độ: ${lat}, ${lng}`;
+                    }
+                    geoBtn.disabled = false;
+                    geoBtn.textContent = "✓ Đã lấy vị trí";
+                    setTimeout(() => { geoBtn.textContent = origText; }, 2200);
+                },
+                () => {
+                    geoBtn.disabled = false;
+                    geoBtn.textContent = origText;
+                    alert("Không lấy được vị trí (có thể bạn chưa cấp quyền GPS). Bạn nhập địa chỉ trực tiếp giúp shop nhé!");
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+    }
+
+    if (addrEl && addrSuggestEl) {
+        let addrTimer = null;
+        addrEl.addEventListener("input", () => {
+            if (mapUrlEl) mapUrlEl.value = "";
+            const q = addrEl.value.trim();
+            clearTimeout(addrTimer);
+            if (q.length < 4) {
+                addrSuggestEl.style.display = "none";
+                addrSuggestEl.innerHTML = "";
+                return;
+            }
+            addrTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=vn&limit=5&accept-language=vi&q=${encodeURIComponent(q)}`);
+                    const items = await res.json();
+                    if (!Array.isArray(items) || !items.length) {
+                        addrSuggestEl.style.display = "none";
+                        return;
+                    }
+                    addrSuggestEl.innerHTML = items.map((it) => {
+                        const safeName = String(it.display_name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                        const gLink = `https://maps.google.com/?q=${it.lat},${it.lon}`;
+                        return `<button type="button" class="tsd-addr-opt" data-addr="${safeName.replace(/"/g, "&quot;")}" data-map="${gLink}">📍 ${safeName}</button>`;
+                    }).join("");
+                    addrSuggestEl.style.display = "block";
+                    addrSuggestEl.querySelectorAll(".tsd-addr-opt").forEach((btn) => {
+                        btn.addEventListener("mousedown", (ev) => {
+                            ev.preventDefault();
+                            addrEl.value = btn.getAttribute("data-addr") || "";
+                            if (mapUrlEl) mapUrlEl.value = btn.getAttribute("data-map") || "";
+                            addrSuggestEl.style.display = "none";
+                        });
+                    });
+                } catch (_) {
+                    addrSuggestEl.style.display = "none";
+                }
+            }, 420);
+        });
+        addrEl.addEventListener("blur", () => {
+            setTimeout(() => { addrSuggestEl.style.display = "none"; }, 180);
+        });
+    }
+
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -18471,11 +18710,13 @@ function closeDepositModal() {
 
             const customerName = nameEl ? nameEl.value.trim() : "";
             const customerPhone = phoneInput ? phoneInput.value.trim() : "";
+            const customerAddress = addrEl ? addrEl.value.trim() : "";
+            const customerMapUrl = mapUrlEl ? mapUrlEl.value.trim() : "";
             const customerNote = noteEl ? noteEl.value.trim() : "";
 
-            if (!customerName || customerPhone.replace(/\D/g, "").length < 8) {
+            if (!customerName || customerPhone.replace(/\D/g, "").length < 8 || customerAddress.length < 5) {
                 if (feedbackEl) {
-                    feedbackEl.textContent = "⚠️ Vui lòng nhập đầy đủ Tên và Số điện thoại để shop đối chiếu!";
+                    feedbackEl.textContent = "⚠️ Vui lòng nhập đầy đủ Tên, Số điện thoại và Địa chỉ nhận hàng!";
                     feedbackEl.className = "tsd-feedback-msg is-error";
                 }
                 return;
@@ -18505,6 +18746,12 @@ function closeDepositModal() {
             const racketName = String(currentDepositProduct["Tên vợt"] || "").trim();
             const transferContent = buildDepositTransferContent(currentDepositProduct, customerPhone);
 
+            const fullNote = [
+                customerAddress ? ("Địa chỉ: " + customerAddress) : "",
+                customerMapUrl ? ("Maps: " + customerMapUrl) : "",
+                customerNote ? ("Ghi chú: " + customerNote) : ""
+            ].filter(Boolean).join(" | ");
+
             const payload = {
                 action: "create_deposit",
                 racket_code: code,
@@ -18512,8 +18759,10 @@ function closeDepositModal() {
                 amount: TSPORT_DEPOSIT_CONFIG.depositAmount,
                 customer_name: customerName,
                 customer_phone: customerPhone,
+                address: customerAddress,
+                map_url: customerMapUrl,
                 transfer_content: transferContent,
-                note: customerNote
+                note: fullNote
             };
 
             const webhookUrl =
@@ -18563,8 +18812,12 @@ function closeDepositModal() {
                     successActionsEl.style.display = "block";
                 }
 
-                const zaloMsg = `Mình vừa cọc 35k cây ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone}`;
+                const zaloMsg = `Mình vừa cọc 35k cây ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`;
                 copyTextToClipboard(zaloMsg);
+
+                if (typeof window.showDepositSubmittedSuccess === "function") {
+                    window.showDepositSubmittedSuccess(code, racketName);
+                }
             } catch (err) {
                 if (feedbackEl) {
                     feedbackEl.textContent = "❌ Gửi thất bại, bạn vui lòng bấm nút Zalo bên dưới để gửi bill trực tiếp nhé!";
@@ -22962,6 +23215,36 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             }
         }
 
+        window.showDepositSubmittedSuccess = function(code, racketName) {
+            if (!depModal) return;
+            var qrCard = depModal.querySelector(".tsd-qr-card");
+            var formEl = document.getElementById("tsdDepositForm");
+            var timerBar = document.getElementById("uDepTimerBar");
+            var sucView = document.getElementById("uDepSuccessView");
+            if (qrCard) qrCard.style.display = "none";
+            if (formEl) formEl.style.display = "none";
+            if (timerBar) timerBar.style.display = "none";
+            if (!sucView) {
+                setDepositSuccessView(true, code);
+                sucView = document.getElementById("uDepSuccessView");
+            }
+            if (sucView) {
+                var titleEl = sucView.querySelector(".u-dep-success-title");
+                var descEl = sucView.querySelector(".u-dep-success-desc");
+                var zaloBtn = sucView.querySelector("a.u-ai-submit");
+                if (titleEl) titleEl.textContent = "ĐÃ THANH TOÁN THÀNH CÔNG";
+                if (descEl) {
+                    descEl.innerHTML = 'Đã ghi nhận thông tin chuyển khoản 35.000đ cho ' +
+                        (racketName ? ('<strong>' + escapeHTML(racketName) + '</strong> ') : '') +
+                        '(mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong>). Bấm nút bên dưới để nhắn Zalo xác nhận đơn hàng với shop.';
+                }
+                if (zaloBtn) {
+                    zaloBtn.textContent = "💬 Nhắn vào Zalo để xác nhận đơn hàng";
+                }
+                sucView.style.display = "block";
+            }
+        };
+
         function checkDepositConfirmedUI() {
             if (!depModal || !depModal.classList.contains("is-open")) return;
             var code = getOpenDepositCode();
@@ -23276,7 +23559,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     '<button type="button" class="u-ai-close" id="uAiCloseBtn" aria-label="Đóng">✕</button>' +
                 '</div>' +
                 '<div class="u-ai-tabs">' +
-                    '<button type="button" class="u-ai-tab is-active" data-tab="wizard">Tư vấn nhanh 3 bước</button>' +
+                    '<button type="button" class="u-ai-tab is-active" data-tab="wizard">Tư vấn thông minh</button>' +
                     '<button type="button" class="u-ai-tab" data-tab="chat">Chat AI hỏi đáp</button>' +
                 '</div>' +
                 '<div class="u-ai-body">' +
@@ -23284,19 +23567,31 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '<div class="u-ai-group"><span class="u-ai-label">1. Trình độ của bạn</span><div class="u-ai-chips" data-group="level">' +
                             '<button type="button" class="u-ai-chip is-selected" data-val="new">Mới chơi / Cổ tay yếu</button>' +
                             '<button type="button" class="u-ai-chip" data-val="mid">Trung bình</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="mid-pro">Trung bình khá</button>' +
                             '<button type="button" class="u-ai-chip" data-val="pro">Khá / Tay khỏe</button>' +
                         '</div></div>' +
-                        '<div class="u-ai-group"><span class="u-ai-label">2. Lối đánh yêu thích</span><div class="u-ai-chips" data-group="style">' +
+                        '<div class="u-ai-group"><span class="u-ai-label">2. Bạn hay đánh</span><div class="u-ai-chips" data-group="format">' +
+                            '<button type="button" class="u-ai-chip is-selected" data-val="doubles">Đánh đôi (xoay nhanh)</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="singles">Đánh đơn (đầm, sâu cầu)</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="both">Cả đơn &amp; đôi</button>' +
+                        '</div></div>' +
+                        '<div class="u-ai-group"><span class="u-ai-label">3. Lối đánh yêu thích</span><div class="u-ai-chips" data-group="style">' +
                             '<button type="button" class="u-ai-chip is-selected" data-val="all">Công thủ toàn diện</button>' +
                             '<button type="button" class="u-ai-chip" data-val="attack">Thiên công / Đập cầu</button>' +
-                            '<button type="button" class="u-ai-chip" data-val="speed">Phản tạt / Thủ nhanh</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="speed">Phản tạt / Tốc độ lưới</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="control">Điều cầu / Kỹ thuật</button>' +
                         '</div></div>' +
-                        '<div class="u-ai-group"><span class="u-ai-label">3. Ngân sách dự kiến</span><div class="u-ai-chips" data-group="budget">' +
+                        '<div class="u-ai-group"><span class="u-ai-label">4. Tình trạng cổ tay</span><div class="u-ai-chips" data-group="care">' +
+                            '<button type="button" class="u-ai-chip is-selected" data-val="ok">Tay bình thường</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="sore">Hay đau / mỏi cổ tay</button>' +
+                        '</div></div>' +
+                        '<div class="u-ai-group"><span class="u-ai-label">5. Ngân sách dự kiến</span><div class="u-ai-chips" data-group="budget">' +
                             '<button type="button" class="u-ai-chip" data-val="under1000">Dưới 1 triệu</button>' +
                             '<button type="button" class="u-ai-chip is-selected" data-val="1000to2000">1 – 2 triệu</button>' +
                             '<button type="button" class="u-ai-chip" data-val="over2000">Trên 2 triệu</button>' +
+                            '<button type="button" class="u-ai-chip" data-val="all">Tất cả tầm giá</button>' +
                         '</div></div>' +
-                        '<button type="button" id="uAiFindBtn" class="u-ai-submit">Tìm vợt hợp nhất đang còn hàng</button>' +
+                        '<button type="button" id="uAiFindBtn" class="u-ai-submit">Chấm điểm &amp; Tìm vợt hợp nhất</button>' +
                         '<div id="uAiWizardResults" class="u-ai-results"></div>' +
                     '</div>' +
                     '<div id="uAiPanelChat" class="u-ai-panel">' +
@@ -23480,6 +23775,183 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             });
         });
 
+        function buildIdealProfile(opts) {
+            var lvMap = { "new": 1, "mid": 3, "mid-pro": 5, "pro": 7 };
+            var li = lvMap[opts.level] || 3;
+            var format = opts.format || "both";
+            var style = opts.style || "all";
+            var care = opts.care || "ok";
+
+            // Điểm cân bằng lý tưởng: 0 = nhẹ đầu, 1 = cân bằng, 2 = hơi nặng đầu, 3 = nặng đầu
+            var balMap = { "attack": 3, "speed": 0, "control": 1, "all": 1 };
+            var bal = balMap[style] !== undefined ? balMap[style] : 1;
+            if (style === "all" && format === "singles") bal = 1.8;
+            if (style === "attack" && format === "doubles" && li < 7) bal = 2.4;
+            if (style === "control" && format === "singles") bal = 1.5;
+            if (li <= 2 && bal > 2) bal = 2; // Mới chơi tránh vợt quá nặng đầu
+
+            // Độ cứng lý tưởng: 0 = dẻo, 1 = trung bình, 2 = cứng, 3 = siêu cứng
+            var st = li <= 2 ? 0.5 : (li <= 4 ? 1.0 : (li <= 6 ? 1.8 : 2.5));
+            if (care === "sore") st = Math.max(0, st - 1.0);
+
+            // Trọng lượng lý tưởng
+            var weights = (care === "sore" || li <= 2) ? ["4U", "5U", "F"]
+                : (li >= 5 && (style === "attack" || format === "singles")) ? ["3U", "4U"]
+                : ["4U", "3U"];
+
+            // Mức căng gợi ý an toàn (kg)
+            var tensionKg = li <= 2 ? "9.5 – 10.5 kg" : (li <= 4 ? "10 – 11 kg" : (li <= 6 ? "10.5 – 11.5 kg" : "11 – 12 kg"));
+            if (care === "sore") tensionKg = li <= 2 ? "9 – 10 kg" : "9.5 – 10.5 kg";
+
+            return { li: li, bal: bal, st: st, weights: weights, tensionKg: tensionKg, format: format, style: style, care: care };
+        }
+
+        function scoreRacketVotProPlus(p, opts) {
+            var ip = buildIdealProfile(opts || {});
+            var specInfo = getVerifiedSpecInfo(p);
+            var f = specInfo.fields || {};
+            var raw = String(specInfo.specText || "").toLowerCase();
+            var tech = (typeof parseProductTechSpecs === "function") ? parseProductTechSpecs(p["Lối đánh"]) : {};
+            var vis = (typeof computeRacketVisualMetrics === "function") ? computeRacketVisualMetrics(tech) : null;
+
+            var stiffStr = (f["Độ cứng thân vợt"] || tech.stiffness || raw).toLowerCase();
+            var balStr = (f["Điểm cân bằng"] || (vis ? vis.balanceLabel : "") || raw).toLowerCase();
+            var styleStr = (f["Lối chơi phù hợp"] || tech.playStyle || raw).toLowerCase();
+            var lvlStr = (f["Trình độ chơi"] || tech.level || raw).toLowerCase();
+            var weightStr = (f["Trọng lượng"] || tech.weight || p["Tên vợt"] || "").toUpperCase();
+
+            // Xác định bậc độ cứng (0..3)
+            var si = /siêu cứng|extra.?stiff/.test(stiffStr) ? 3
+                : (/trung bình|medium/.test(stiffStr) ? 1
+                : (/dẻo|flexible/.test(stiffStr) ? 0
+                : (/\bcứng\b|stiff/.test(stiffStr) ? 2 : -1)));
+
+            // Xác định bậc cân bằng (0..3)
+            var bi = /nhẹ đầu|head.?light/.test(balStr) ? 0
+                : (/hơi nặng đầu|slightly/.test(balStr) ? 2
+                : (/nặng đầu|head.?heavy/.test(balStr) ? 3
+                : (/cân bằng|even/.test(balStr) ? 1 : -1)));
+            if (bi === -1 && vis && vis.balanceMm) {
+                bi = vis.balanceMm < 288 ? 0 : (vis.balanceMm <= 296 ? 1 : (vis.balanceMm <= 303 ? 2 : 3));
+            }
+
+            // Loại cứng nếu người mới/đau tay gặp siêu cứng
+            if ((ip.li <= 2 || ip.care === "sore") && si === 3) {
+                return { product: p, fitPct: 0, excluded: true, pos: [], neg: ["Siêu cứng, dễ gây chấn thương"], formatTag: "Đánh đơn", specInfo: specInfo, tensionKg: ip.tensionKg };
+            }
+
+            var pos = [], neg = [];
+            var s = 0;
+
+            // 1. Trình độ (25đ)
+            var rMin = 2, rMax = 6;
+            if (/mới chơi|newbie|nhập môn|người mới/.test(lvlStr)) { rMin = 1; rMax = 4; }
+            else if (/chuyên nghiệp|bán chuyên|pro/.test(lvlStr)) { rMin = 5; rMax = 8; }
+            else if (/khá|nâng cao/.test(lvlStr)) { rMin = 4; rMax = 7; }
+            else if (/trung bình/.test(lvlStr)) { rMin = 2; rMax = 5; }
+            if (ip.li >= rMin && ip.li <= rMax) { s += 25; pos.push("Đúng tầm trình độ"); }
+            else if (ip.li < rMin) {
+                var dl = rMin - ip.li;
+                if (dl === 1) s += 12;
+                else { s -= Math.min(20, dl * 8); neg.push("Thiết kế cho trình độ cao hơn"); }
+            } else {
+                var dh = ip.li - rMax;
+                s += (dh === 1 ? 15 : Math.max(2, 10 - dh * 3));
+            }
+
+            // 2. Độ cứng đũa (20đ)
+            if (si >= 0) {
+                var ds = Math.abs(si - ip.st);
+                s += Math.max(-10, 20 - ds * 10);
+                if (ds <= 0.65) pos.push("Độ cứng hợp lực tay");
+                else if (ds >= 1.4) neg.push(si > ip.st ? "Đũa hơi cứng so với tay" : "Đũa hơi mềm so với lực tay");
+            } else { s += 8; }
+
+            // 3. Điểm cân bằng (20đ)
+            if (bi >= 0) {
+                var db = Math.abs(bi - ip.bal);
+                s += Math.max(-8, 20 - db * 8);
+                if (db <= 0.65) pos.push("Điểm cân bằng chuẩn lối đánh");
+                else if (db >= 1.8) neg.push("Điểm cân bằng chưa tối ưu lối đánh");
+            } else { s += 8; }
+
+            // 4. Lối đánh & Đơn/Đôi (15đ)
+            if (ip.style === "attack" && /tấn công|thiên công|đập/.test(styleStr)) { s += 15; pos.push("Thiên công / đập cầu tốt"); }
+            else if (ip.style === "speed" && /phản tạt|phòng thủ|tốc độ|lưới/.test(styleStr)) { s += 15; pos.push("Xoay nhanh, phản tạt tốt"); }
+            else if (ip.style === "control" && /điều cầu|kiểm soát|kỹ thuật|cài/.test(styleStr)) { s += 15; pos.push("Điều cầu chính xác"); }
+            else if (ip.style === "all" && /toàn diện|cân bằng/.test(styleStr)) { s += 15; pos.push("Công thủ toàn diện"); }
+            else if (/toàn diện|cân bằng/.test(styleStr)) s += 8;
+
+            // 5. Chấm theo 5 chỉ số Radar (20đ) + cải tiến trọng số Đơn/Đôi & Dễ đánh
+            if (vis && vis.bars && vis.bars.length >= 5) {
+                var bPow = vis.bars[0].score, bSpd = vis.bars[1].score, bCtrl = vis.bars[2].score, bDef = vis.bars[3].score, bForg = vis.bars[4].score;
+                var wMap = {
+                    "attack": { pow: 0.50, spd: 0.12, ctrl: 0.23, def: 0.15 },
+                    "speed": { pow: 0.12, spd: 0.45, ctrl: 0.18, def: 0.25 },
+                    "control": { pow: 0.15, spd: 0.20, ctrl: 0.50, def: 0.15 },
+                    "all": { pow: 0.25, spd: 0.25, ctrl: 0.25, def: 0.25 }
+                }[ip.style] || { pow: 0.25, spd: 0.25, ctrl: 0.25, def: 0.25 };
+
+                // Tinh chỉnh thêm theo Đánh đơn vs Đánh đôi
+                if (ip.format === "doubles") { wMap.spd += 0.08; wMap.def += 0.05; wMap.pow -= 0.08; wMap.ctrl -= 0.05; }
+                else if (ip.format === "singles") { wMap.pow += 0.07; wMap.ctrl += 0.05; wMap.spd -= 0.07; wMap.def -= 0.05; }
+
+                var fw = ip.li <= 2 ? 0.45 : (ip.li <= 4 ? 0.25 : (ip.li <= 6 ? 0.10 : 0.02));
+                if (ip.care === "sore") fw = Math.max(fw, 0.40);
+                var acc = (bPow * wMap.pow + bSpd * wMap.spd + bCtrl * wMap.ctrl + bDef * wMap.def) * (1 - fw) + bForg * fw;
+                s += (acc / 10) * 20;
+                if (fw >= 0.25 && bForg >= 7.5) pos.push("Dễ làm quen, trợ lực tốt");
+            } else { s += 10; }
+
+            // 6. Trọng lượng (±6đ)
+            var hitW = ip.weights.find(function(w) { return weightStr.indexOf(w) !== -1; });
+            if (hitW) { s += 6; if (ip.li <= 3 || ip.care === "sore") pos.push("Có bản " + hitW + " nhẹ tay"); }
+            else if (/\b[2345]U\b/.test(weightStr)) { s -= 5; }
+
+            // 7. Bảo vệ cổ tay (-12đ nếu đau tay gặp nặng đầu hoặc cứng)
+            if (ip.care === "sore" && (si >= 2 || bi >= 3)) {
+                s -= 12;
+                neg.push("Dễ mỏi tay nếu đánh lâu");
+            }
+
+            // 8. Ngân sách
+            var priceK = p._effectivePriceNum || (typeof getPriceNumber === "function" ? getPriceNumber(p["Giá"]) : 0);
+            var excluded = false;
+            if (opts && opts.budget && opts.budget !== "all") {
+                if (opts.budget === "under1000") {
+                    if (priceK > 1350) excluded = true;
+                    else if (priceK <= 1050) s += 10;
+                    else { s -= 6; neg.push("Nhỉnh hơn 1 triệu chút"); }
+                } else if (opts.budget === "1000to2000") {
+                    if (priceK < 800 || priceK > 2500) excluded = true;
+                    else if (priceK >= 950 && priceK <= 2100) s += 10;
+                    else { s -= 5; neg.push("Hơi lệch tầm 1–2 triệu"); }
+                } else if (opts.budget === "over2000") {
+                    if (priceK < 1850) excluded = true;
+                    else s += 10;
+                }
+            } else if (opts && opts.maxPriceK && priceK) {
+                if (priceK > opts.maxPriceK * 1.25) excluded = true;
+                else if (priceK <= opts.maxPriceK) s += 10;
+                else { s -= 5; neg.push("Hơi nhỉnh ngân sách"); }
+            }
+
+            if (opts && opts.keyword) {
+                var hay = ((p["Hãng"] || "") + " " + (p["Tên vợt"] || "") + " " + (p["Mã"] || "") + " " + raw).toLowerCase();
+                if (hay.indexOf(opts.keyword) !== -1) s += 38;
+            }
+            if (specInfo.verified3Web) s += 3;
+
+            // Suy ra nhãn Đánh đơn / Đánh đôi của cây vợt
+            var formatTag = (bi >= 2 && si >= 1 && weightStr.indexOf("5U") === -1)
+                ? (bi === 3 ? "Thiên Đánh đơn / Đập cầu" : "Đơn & Đôi đều ổn")
+                : (bi <= 1 ? "Hợp Đánh đôi / Phản tạt" : "Đơn & Đôi đều ổn");
+
+            var MAX = 25 + 20 + 20 + 15 + 20 + 6 + 10 + 3;
+            var fitPct = Math.max(35, Math.min(99, Math.round((s / MAX) * 100)));
+            return { product: p, fitPct: fitPct, score: s, excluded: excluded, pos: pos.slice(0, 3), neg: neg.slice(0, 2), formatTag: formatTag, specInfo: specInfo, tensionKg: ip.tensionKg };
+        }
+
         function recommendRackets(opts) {
             var list = (typeof products !== "undefined" && Array.isArray(products)) ? products : [];
             var scored = [];
@@ -23488,46 +23960,44 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 if (typeof isProductDeposited === "function" && isProductDeposited(p)) return;
                 var priceK = p._effectivePriceNum || (typeof getPriceNumber === "function" ? getPriceNumber(p["Giá"]) : 0);
                 if (!priceK) return;
-                var score = 0;
-                if (opts.budget === "under1000" && priceK <= 1050) score += 30;
-                else if (opts.budget === "1000to2000" && priceK >= 950 && priceK <= 2100) score += 30;
-                else if (opts.budget === "over2000" && priceK >= 1950) score += 30;
-                else if (opts.maxPriceK && priceK <= opts.maxPriceK) score += 30;
-
-                var specInfo = getVerifiedSpecInfo(p);
-                var raw = String(specInfo.specText || "").toLowerCase();
-                if (opts.level === "new" && /siêu cứng|độ cứng thân vợt:\s*cứng\b/.test(raw)) return;
-                if (opts.style === "attack" && /tấn công|thiên công|nặng đầu/.test(raw)) score += 25;
-                if (opts.style === "speed" && /phản tạt|phòng thủ|nhẹ đầu|tốc độ/.test(raw)) score += 25;
-                if (opts.style === "all" && /toàn diện|cân bằng/.test(raw)) score += 25;
-                if (opts.level === "new" && /dẻo|trung bình|mới chơi|dễ/.test(raw)) score += 20;
-                if (opts.level === "pro" && /cứng|nặng đầu/.test(raw)) score += 15;
-                if (specInfo.verified3Web && score > 0) score += 5;
-                if (opts.keyword) {
-                    var hay = (p["Hãng"] + " " + p["Tên vợt"] + " " + p["Mã"] + " " + raw).toLowerCase();
-                    if (hay.indexOf(opts.keyword) !== -1) score += 40;
-                }
-                if (score > 0) scored.push({ product: p, score: score });
+                var res = scoreRacketVotProPlus(p, opts);
+                if (!res.excluded) scored.push(res);
             });
-            scored.sort(function(a, b) { return b.score - a.score; });
-            return scored.slice(0, 4).map(function(x) { return x.product; });
+            scored.sort(function(a, b) { return b.fitPct - a.fitPct || b.score - a.score; });
+            return scored.slice(0, 5).map(function(x) {
+                x.product._lastFitResult = x;
+                return x.product;
+            });
         }
 
         function renderResultCards(items) {
-            if (!items.length) return '<div class="u-ai-card-meta">Chưa thấy cây khớp 100% trong dữ liệu 3 web, bạn thử mở rộng tầm giá hoặc nhắn Zalo 0395364443 để shop tìm giúp nhé.</div>';
+            if (!items.length) return '<div class="u-ai-card-meta">Chưa thấy cây khớp 100% trong tầm giá này, bạn thử chọn "Tất cả tầm giá" hoặc nhắn Zalo 0395364443 để shop tìm giúp nhé.</div>';
             return items.map(function(p) {
                 var idx = products.indexOf(p);
                 var priceTxt = p._discount ? (p._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
-                var specInfo = getVerifiedSpecInfo(p);
+                var fit = p._lastFitResult || null;
+                var specInfo = (fit && fit.specInfo) ? fit.specInfo : getVerifiedSpecInfo(p);
                 var f = specInfo.fields;
                 var briefParts = [];
                 if (f["Độ cứng thân vợt"]) briefParts.push("Độ cứng: " + f["Độ cứng thân vợt"]);
                 if (f["Điểm cân bằng"]) briefParts.push("Cân bằng: " + f["Điểm cân bằng"]);
+                var reasonHtml = "";
+                if (fit) {
+                    var tags = [];
+                    if (fit.pos && fit.pos.length) tags.push('<span class="u-ai-fit-pos">✓ ' + escapeHTML(fit.pos[0]) + '</span>');
+                    if (fit.neg && fit.neg.length) tags.push('<span class="u-ai-fit-neg">⚠ ' + escapeHTML(fit.neg[0]) + '</span>');
+                    if (fit.formatTag) tags.push('<span class="u-ai-fit-fmt">' + escapeHTML(fit.formatTag) + '</span>');
+                    if (tags.length) reasonHtml = '<div class="u-ai-fit-reasons">' + tags.join("") + '</div>';
+                }
                 return '<div class="u-ai-card" onclick="document.getElementById(\'uAiBackdrop\').classList.remove(\'is-open\'); showDetail(products[' + idx + ']);">' +
                     '<div class="u-ai-card-info">' +
-                        '<div class="u-ai-card-title">' + escapeHTML((p["Hãng"] || "") + " " + (p["Tên vợt"] || "")) + '</div>' +
+                        '<div class="u-ai-card-title">' +
+                            escapeHTML((p["Hãng"] || "") + " " + (p["Tên vợt"] || "")) +
+                            (fit ? ' <span class="u-ai-fit-badge">' + fit.fitPct + '% Hợp</span>' : '') +
+                        '</div>' +
                         '<div class="u-ai-card-meta">Mã #' + escapeHTML(p["Mã"] || "-") + ' · ' + escapeHTML(p["Tình trạng vợt"] || "") + (briefParts.length ? '<br>' + escapeHTML(briefParts.join(" · ")) : '') + '</div>' +
-                        '<span class="u-ai-src-badge">Nguồn: ' + escapeHTML(specInfo.source) + '</span>' +
+                        reasonHtml +
+                        '<span class="u-ai-src-badge">Nguồn: ' + escapeHTML(specInfo.source) + (fit ? ' · Căng gợi ý: ' + escapeHTML(fit.tensionKg) : '') + '</span>' +
                     '</div>' +
                     '<div class="u-ai-card-price">' + escapeHTML(priceTxt) + '</div>' +
                 '</div>';
@@ -23535,10 +24005,18 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         }
 
         document.getElementById("uAiFindBtn").onclick = function() {
-            var level = document.querySelector('.u-ai-chips[data-group="level"] .is-selected').dataset.val;
-            var style = document.querySelector('.u-ai-chips[data-group="style"] .is-selected').dataset.val;
-            var budget = document.querySelector('.u-ai-chips[data-group="budget"] .is-selected').dataset.val;
-            document.getElementById("uAiWizardResults").innerHTML = renderResultCards(recommendRackets({ level: level, style: style, budget: budget }));
+            var getVal = function(g, def) {
+                var el = document.querySelector('.u-ai-chips[data-group="' + g + '"] .is-selected');
+                return el ? el.dataset.val : def;
+            };
+            var opts = {
+                level: getVal("level", "new"),
+                format: getVal("format", "doubles"),
+                style: getVal("style", "all"),
+                care: getVal("care", "ok"),
+                budget: getVal("budget", "1000to2000")
+            };
+            document.getElementById("uAiWizardResults").innerHTML = renderResultCards(recommendRackets(opts));
         };
 
         var currentAiProduct = null;
@@ -23647,34 +24125,12 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         }
 
         function evaluateRacketFit(p, opts) {
-            var info = getVerifiedSpecInfo(p);
-            var f = info.fields;
-            var stiff = (f["Độ cứng thân vợt"] || "").toLowerCase();
-            var bal = (f["Điểm cân bằng"] || "").toLowerCase();
-            var styleTxt = (f["Lối chơi phù hợp"] || "").toLowerCase();
-            var lvl = (f["Trình độ chơi"] || "").toLowerCase();
-            var fit = 72;
+            var res = scoreRacketVotProPlus(p, opts || {});
             var notes = [];
-
-            if (opts.level === "new") {
-                if (/siêu cứng/.test(stiff)) { fit -= 38; notes.push("Thân siêu cứng, rất khó thuần với người mới"); }
-                else if (/độ cứng thân vợt:\s*cứng\b|^cứng\b/.test(stiff)) { fit -= 26; notes.push("Thân cứng, dễ mỏi cổ tay khi mới chơi"); }
-                else if (/dẻo|trung bình/.test(stiff)) { fit += 14; notes.push("Thân " + (f["Độ cứng thân vợt"] || "dẻo/trung bình") + " dễ làm quen"); }
-                if (/nặng đầu/.test(bal) && !/hơi nặng đầu/.test(bal)) { fit -= 12; notes.push("Đầu nặng"); }
-                if (/mới chơi|dễ|trung bình/.test(lvl)) { fit += 8; }
-            } else if (opts.level === "pro") {
-                if (/cứng|siêu cứng/.test(stiff)) { fit += 14; notes.push("Thân cứng hợp lực tay khỏe"); }
-                if (/nặng đầu/.test(bal)) { fit += 8; }
-            } else {
-                if (/trung bình/.test(stiff)) { fit += 10; notes.push("Độ cứng trung bình dễ kiểm soát"); }
-            }
-
-            if (opts.style === "attack" && /tấn công|thiên công|nặng đầu/.test(styleTxt + " " + bal)) { fit += 12; notes.push("Hợp lối đánh tấn công"); }
-            if (opts.style === "speed" && /phản tạt|phòng thủ|nhẹ đầu|tốc độ/.test(styleTxt + " " + bal)) { fit += 12; notes.push("Hợp phản tạt / phòng thủ"); }
-            if (opts.style === "all" && /toàn diện|cân bằng/.test(styleTxt + " " + bal)) { fit += 10; notes.push("Công thủ toàn diện"); }
-
-            fit = Math.max(25, Math.min(98, fit));
-            return { fitScore: fit, notes: notes, info: info };
+            if (res.pos && res.pos.length) notes = notes.concat(res.pos);
+            if (res.neg && res.neg.length) notes = notes.concat(res.neg);
+            if (res.formatTag) notes.push(res.formatTag);
+            return { fitScore: res.fitPct, notes: notes, info: res.specInfo, tensionKg: res.tensionKg };
         }
 
         function buildLocalContextualReply(q, opts) {
