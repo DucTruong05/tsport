@@ -2478,15 +2478,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         var wTitle = document.getElementById("tswTitle");
         if (wTitle) wTitle.textContent = "TSPORT — Thu mua & Trao đổi vợt";
 
-        // Sync deposit statuses every 15s + on tab focus so Telegram confirm/cancel reflects immediately on web
-        if (typeof loadDepositStatuses === "function") {
-            setInterval(function() {
-                if (document.visibilityState === "visible") loadDepositStatuses();
-            }, 15000);
-            document.addEventListener("visibilitychange", function() {
-                if (document.visibilityState === "visible") loadDepositStatuses();
-            });
-        }
+        // Deposit status polling is handled cleanly by catalog-filter.js without redundant intervals
 
         // Deposit 15-minute minimum hold timer + auto-switch to "✅ ĐẶT CỌC THÀNH CÔNG" when confirmed
         var depModal = document.getElementById("tsportDepositModal");

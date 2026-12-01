@@ -1242,7 +1242,7 @@ function filterProducts() {
         candidateList = rankedMatches.map(m => m.product);
     }
 
-    const filtered = candidateList.filter(product => {
+    let filtered = candidateList.filter(product => {
         const price =
             product._effectivePriceNum ??
             (product._discount ? product._discount.salePriceK : (product._priceNum ?? getPriceNumber(product["Giá"])));
@@ -1289,6 +1289,8 @@ function filterProducts() {
 
 
     if (sort === "discount") {
+
+        filtered = filtered.filter(p => Boolean(p._discount));
 
         filtered.sort((a, b) => {
             const hasDiscA = Boolean(a._discount);
@@ -1530,6 +1532,7 @@ async function loadDepositStatuses() {
     const CONFIRMED_CACHE_KEY = "tsport_confirmed_deposits_v1";
 
     const applyDepositSets = (nextConfirmed, nextPending, isAuthoritativeServerSync) => {
+        const prevSig = Array.from(tsportConfirmedDepositCodes).sort().join(",") + "|" + Array.from(tsportPendingDepositCodes).sort().join(",");
         tsportConfirmedDepositCodes = nextConfirmed;
         try {
             localStorage.setItem(CONFIRMED_CACHE_KEY, JSON.stringify(Array.from(nextConfirmed)));
@@ -1563,8 +1566,9 @@ async function loadDepositStatuses() {
             }
         }
         tsportPendingDepositCodes = mergedPending;
+        const nextSig = Array.from(tsportConfirmedDepositCodes).sort().join(",") + "|" + Array.from(tsportPendingDepositCodes).sort().join(",");
 
-        if (products && products.length > 0 && !isDetailOpen) {
+        if (prevSig !== nextSig && products && products.length > 0 && !isDetailOpen) {
             filterProducts();
         }
 
@@ -1664,7 +1668,7 @@ setInterval(() => {
     if (!document.hidden) {
         loadDepositStatuses();
     }
-}, 15000);
+}, 30000);
 
 document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
