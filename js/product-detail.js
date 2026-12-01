@@ -645,20 +645,6 @@ async function showDetail(product) {
     const racketCode =
         String(product["Mã"] ?? "").trim();
 
-    const copyCodeBtnHTML =
-        `
-            <button
-                type="button"
-                id="detailFeedbackBtn"
-                class="copy-code-btn"
-                title="Gửi góp ý cho TSPORT"
-                style="display:inline-flex;align-items:center;gap:6px;min-height:38px;"
-            >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>Góp ý</span>
-            </button>
-        `;
-
     const isDeposited = typeof isProductDeposited === "function" && isProductDeposited(product);
     const isDepositPending = !isDeposited && typeof isProductDepositPending === "function" && isProductDepositPending(product);
 
@@ -748,10 +734,9 @@ async function showDetail(product) {
                     target="_blank"
                     rel="noopener noreferrer"
                 >
-                    💬 Nhắn Zalo tư vấn / Chốt vợt
+                    💬 Nhắn Zalo chốt vợt
                 </a>
                 ${depositBtnHTML}
-                ${copyCodeBtnHTML}
             </div>
 
             ${dateHTML}
@@ -858,18 +843,6 @@ async function showDetail(product) {
 
     `;
 
-
-    const feedbackBtn = document.getElementById("detailFeedbackBtn");
-    if (feedbackBtn) {
-        feedbackBtn.addEventListener("click", () => {
-            const navFb = document.getElementById("uOpenFeedbackBtn");
-            if (navFb) navFb.click();
-            else {
-                const fbModal = document.getElementById("uFeedbackBackdrop");
-                if (fbModal) fbModal.classList.add("is-open");
-            }
-        });
-    }
 
     const depositBtn = document.getElementById("detailDepositBtn");
     if (depositBtn && !isDeposited) {
