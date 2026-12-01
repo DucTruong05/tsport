@@ -18746,6 +18746,20 @@ function closeDepositModal() {
             const racketName = String(currentDepositProduct["Tên vợt"] || "").trim();
             const transferContent = buildDepositTransferContent(currentDepositProduct, customerPhone);
 
+            let webPriceNum = 0;
+            if (currentDepositProduct._discount && currentDepositProduct._discount.salePriceK) {
+                webPriceNum = Number(currentDepositProduct._discount.salePriceK) * 1000;
+            } else {
+                const rawP = String(currentDepositProduct["Giá"] || "").toLowerCase().replace(/[^0-9.,]/g, "").replace(",", ".");
+                const pNum = parseFloat(rawP);
+                if (isFinite(pNum) && pNum > 0) {
+                    webPriceNum = pNum > 10000 ? Math.round(pNum) : Math.round(pNum * 1000);
+                }
+            }
+            const depositAmt = Number(TSPORT_DEPOSIT_CONFIG.depositAmount || 35000);
+            const webPriceStr = webPriceNum > 0 ? (webPriceNum.toLocaleString("vi-VN") + "đ") : String(currentDepositProduct["Giá"] || "");
+            const codPriceStr = webPriceNum > depositAmt ? ((webPriceNum - depositAmt).toLocaleString("vi-VN") + "đ") : webPriceStr;
+
             const fullNote = [
                 customerAddress ? ("Địa chỉ: " + customerAddress) : "",
                 customerMapUrl ? ("Maps: " + customerMapUrl) : "",
@@ -18756,13 +18770,15 @@ function closeDepositModal() {
                 action: "create_deposit",
                 racket_code: code,
                 racket_name: racketName,
-                amount: TSPORT_DEPOSIT_CONFIG.depositAmount,
+                amount: depositAmt,
                 customer_name: customerName,
                 customer_phone: customerPhone,
                 address: customerAddress,
                 map_url: customerMapUrl,
+                web_price: webPriceStr,
+                cod_price: codPriceStr,
                 transfer_content: transferContent,
-                note: fullNote
+                note: customerNote || fullNote
             };
 
             const webhookUrl =
