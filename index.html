@@ -24149,7 +24149,41 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     '</div>';
                 }
 
-                var palette = [
+                function kbMapVal(val, map) {
+                var k = String(val || "").toLowerCase().trim();
+                return map[k] || val || "";
+            }
+            function makeKbCompareProduct(r) {
+                if (!r) return null;
+                var stMap = { "flexible": "Dẻo", "medium-flex": "Trung bình dẻo", "medium": "Trung bình", "medium-stiff": "Hơi cứng", "stiff": "Cứng", "extra-stiff": "Siêu cứng" };
+                var balMap = { "head-light": "Nhẹ đầu", "even": "Cân bằng", "slightly-head-heavy": "Hơi nặng đầu", "head-heavy": "Nặng đầu" };
+                var lvMap = { "beginner": "Mới chơi", "intermediate": "Trung bình", "advanced": "Khá", "pro": "Chuyên nghiệp" };
+                var psMap = { "attack": "Tấn công", "power": "Tấn công", "speed": "Tốc độ", "control": "Điều cầu", "defense": "Phòng thủ", "all-round": "Toàn diện" };
+                var stiffVi = kbMapVal(r.st, stMap) || "Trung bình";
+                var balVi = kbMapVal(r.bal, balMap) || "Cân bằng";
+                var bpTxt = r.bp ? (balVi + " (" + r.bp + " mm)") : balVi;
+                var tenTxt = r.ten ? (r.ten + " LBS (" + (r.ten * 0.453592).toFixed(1) + " kg)") : "-";
+                var psVi = (r.ps || []).map(function(x) { return kbMapVal(x, psMap); }).filter(Boolean).join(", ") || "Toàn diện";
+                var lvVi = (r.lv || []).map(function(x) { return kbMapVal(x, lvMap); }).filter(Boolean).join(", ") || "Trung bình";
+                var specStr = "Độ cứng thân vợt: " + stiffVi +
+                    " · Điểm cân bằng: " + bpTxt +
+                    " · Sức căng tối đa: " + tenTxt +
+                    " · Lối chơi phù hợp: " + psVi +
+                    " · Trình độ chơi: " + lvVi;
+                var priceTxt = r.pr ? (Math.round(Number(r.pr) / 1000) + "k (tham khảo)") : "Tham khảo";
+                return {
+                    "Mã": "KB-" + r.id,
+                    "Hãng": r.b || "",
+                    "Tên vợt": r.m || "",
+                    "Giá": priceTxt,
+                    "Tình trạng vợt": "Kho dữ liệu (chưa có sẵn trên web)",
+                    "Lối đánh": specStr,
+                    "_isKbRef": true,
+                    "_kbRatings": r.rt || null
+                };
+            }
+
+            var palette = [
                     { stroke: "#059669", fill: "rgba(5,150,105,0.16)", dash: "" },
                     { stroke: "#2563eb", fill: "rgba(37,99,235,0.14)", dash: "6 4" },
                     { stroke: "#d97706", fill: "rgba(217,119,6,0.14)", dash: "2 3" },
@@ -24357,6 +24391,40 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             ];
             if (args[3]) cSlots.push(args[3]);
 
+            function kbMapVal(val, map) {
+                var k = String(val || "").toLowerCase().trim();
+                return map[k] || val || "";
+            }
+            function makeKbCompareProduct(r) {
+                if (!r) return null;
+                var stMap = { "flexible": "Dẻo", "medium-flex": "Trung bình dẻo", "medium": "Trung bình", "medium-stiff": "Hơi cứng", "stiff": "Cứng", "extra-stiff": "Siêu cứng" };
+                var balMap = { "head-light": "Nhẹ đầu", "even": "Cân bằng", "slightly-head-heavy": "Hơi nặng đầu", "head-heavy": "Nặng đầu" };
+                var lvMap = { "beginner": "Mới chơi", "intermediate": "Trung bình", "advanced": "Khá", "pro": "Chuyên nghiệp" };
+                var psMap = { "attack": "Tấn công", "power": "Tấn công", "speed": "Tốc độ", "control": "Điều cầu", "defense": "Phòng thủ", "all-round": "Toàn diện" };
+                var stiffVi = kbMapVal(r.st, stMap) || "Trung bình";
+                var balVi = kbMapVal(r.bal, balMap) || "Cân bằng";
+                var bpTxt = r.bp ? (balVi + " (" + r.bp + " mm)") : balVi;
+                var tenTxt = r.ten ? (r.ten + " LBS (" + (r.ten * 0.453592).toFixed(1) + " kg)") : "-";
+                var psVi = (r.ps || []).map(function(x) { return kbMapVal(x, psMap); }).filter(Boolean).join(", ") || "Toàn diện";
+                var lvVi = (r.lv || []).map(function(x) { return kbMapVal(x, lvMap); }).filter(Boolean).join(", ") || "Trung bình";
+                var specStr = "Độ cứng thân vợt: " + stiffVi +
+                    " · Điểm cân bằng: " + bpTxt +
+                    " · Sức căng tối đa: " + tenTxt +
+                    " · Lối chơi phù hợp: " + psVi +
+                    " · Trình độ chơi: " + lvVi;
+                var priceTxt = r.pr ? (Math.round(Number(r.pr) / 1000) + "k (tham khảo)") : "Tham khảo";
+                return {
+                    "Mã": "KB-" + r.id,
+                    "Hãng": r.b || "",
+                    "Tên vợt": r.m || "",
+                    "Giá": priceTxt,
+                    "Tình trạng vợt": "Kho dữ liệu (chưa có sẵn trên web)",
+                    "Lối đánh": specStr,
+                    "_isKbRef": true,
+                    "_kbRatings": r.rt || null
+                };
+            }
+
             var palette = [
                 { stroke: "#059669", fill: "rgba(5,150,105,0.16)", dash: "" },
                 { stroke: "#2563eb", fill: "rgba(37,99,235,0.14)", dash: "6 4" },
@@ -24377,17 +24445,30 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
                 var metricsList = cSlots.map(function(p) {
                     if (!p) return null;
-                    if (typeof window.enrichProductWith3Web === "function") window.enrichProductWith3Web(p);
-                    return computeRacketVisualMetrics(parseProductTechSpecs(p["Lối đánh"]));
+                    if (!p._isKbRef && typeof window.enrichProductWith3Web === "function") window.enrichProductWith3Web(p);
+                    var m = computeRacketVisualMetrics(parseProductTechSpecs(p["Lối đánh"]));
+                    if (p._isKbRef && p._kbRatings && m && Array.isArray(m.bars)) {
+                        var rScores = [p._kbRatings.pw, p._kbRatings.sp, p._kbRatings.ct, p._kbRatings.df, p._kbRatings.fg];
+                        for (var bi = 0; bi < 5; bi++) {
+                            if (typeof rScores[bi] === "number" && isFinite(rScores[bi]) && m.bars[bi]) {
+                                m.bars[bi].score = rScores[bi];
+                            }
+                        }
+                    }
+                    return m;
                 });
 
                 var selHtml = '<div class="u-cw-selectors">' + cSlots.map(function(p, i) {
                     var st = palette[i % palette.length];
                     var nm = p ? (((p["Hãng"] || "") + " " + (p["Tên vợt"] || "")).trim() + " (#" + (p["Mã"] || "-") + ")") : "Chưa chọn vợt";
+                    var kbExtraOpt = (p && p._isKbRef)
+                        ? '<option value="' + escapeHTML(String(p["Mã"] || "")) + '" selected>[Kho data] ' + escapeHTML(((p["Hãng"] || "") + " " + (p["Tên vợt"] || "")).trim()) + '</option>'
+                        : '';
                     var optsHtml = '<option value="">-- Chọn cây vợt ' + (i + 1) + ' --</option>' +
+                        kbExtraOpt +
                         racketsOnly.map(function(rp) {
                             var rCode = String(rp["Mã"] || "").trim();
-                            var selected = (p && String(p["Mã"] || "").trim() === rCode) ? " selected" : "";
+                            var selected = (p && !p._isKbRef && String(p["Mã"] || "").trim() === rCode) ? " selected" : "";
                             return '<option value="' + escapeHTML(rCode) + '"' + selected + '>' + escapeHTML((rp["Hãng"] || "") + " " + (rp["Tên vợt"] || "") + " (#" + rCode + ")") + '</option>';
                         }).join("");
                     return '<div class="u-cw-slot-box">' +
@@ -24443,13 +24524,16 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
                 // Comparison table rows
                 var headCells = filled.map(function(item) {
-                    var img = typeof getImageUrl === "function" ? getImageUrl(item.p["Ảnh"]) : "";
-                    var pIdx = list.indexOf(item.p);
+                    var img = !item.p._isKbRef && typeof getImageUrl === "function" ? getImageUrl(item.p["Ảnh"]) : "";
+                    var pIdx = item.p._isKbRef ? -1 : list.indexOf(item.p);
                     var nm = ((item.p["Hãng"] || "") + " " + (item.p["Tên vợt"] || "")).trim();
+                    var actionHtml = item.p._isKbRef
+                        ? '<a class="u-cmp-swap-btn" style="text-decoration:none;display:inline-block;" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Hỏi Zalo đặt tìm</a>'
+                        : '<button type="button" class="u-cmp-swap-btn" onclick="document.body.classList.remove(\'is-compare-page\'); showDetail(products[' + pIdx + ']);">Xem &amp; Cọc</button>';
                     return '<td class="u-cw-prod-head">' +
                         (img ? '<img src="' + escapeHTML(img) + '" alt="' + escapeHTML(nm) + '">' : '') +
                         '<div style="font-weight:700;color:var(--u-text);margin-bottom:4px;"><span class="u-cw-dot" style="background:' + item.style.stroke + ';"></span>' + escapeHTML(nm) + '</div>' +
-                        '<button type="button" class="u-cmp-swap-btn" onclick="document.body.classList.remove(\'is-compare-page\'); showDetail(products[' + pIdx + ']);">Xem &amp; Cọc</button>' +
+                        actionHtml +
                     '</td>';
                 }).join("");
 
@@ -24505,27 +24589,59 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                             return;
                         }
                         var toks = ql.split(/\s+/).filter(Boolean);
-                        var matches = racketsOnly.filter(function(rp) {
+                        // Ưu tiên #1: Tìm vợt đang có trên web TSPORT
+                        var webMatches = racketsOnly.filter(function(rp) {
                             var hay = ((rp["Hãng"] || "") + " " + (rp["Tên vợt"] || "") + " " + (rp["Mã"] || "")).toLowerCase();
                             return toks.every(function(t) { return hay.indexOf(t) !== -1; });
                         }).slice(0, 12);
-                        if (!matches.length) {
+                        // Ưu tiên #2: Nếu trên web chưa có đủ, lấy bổ sung từ kho dữ liệu VOTPRO_KB (504 cây)
+                        var kbMatches = [];
+                        if (webMatches.length < 12 && window.VOTPRO_KB && Array.isArray(window.VOTPRO_KB.rackets)) {
+                            var seenNames = {};
+                            webMatches.forEach(function(w) { seenNames[String(w["Tên vợt"] || "").toLowerCase().trim()] = true; });
+                            kbMatches = window.VOTPRO_KB.rackets.filter(function(kr) {
+                                var fullNm = ((kr.b || "") + " " + (kr.m || "") + " " + (kr.s || "")).toLowerCase();
+                                if (seenNames[String(kr.m || "").toLowerCase().trim()]) return false;
+                                return toks.every(function(t) { return fullNm.indexOf(t) !== -1; });
+                            }).slice(0, 12 - webMatches.length);
+                        }
+                        if (!webMatches.length && !kbMatches.length) {
                             sugBox.innerHTML = '<div style="padding:8px 10px;font-size:12px;color:var(--u-text-3);">Không tìm thấy cây vợt khớp "' + escapeHTML(qStr) + '"</div>';
                         } else {
-                            sugBox.innerHTML = matches.map(function(rp) {
+                            var webHtml = webMatches.map(function(rp) {
                                 var rCode = String(rp["Mã"] || "").trim();
                                 var label = ((rp["Hãng"] || "") + " " + (rp["Tên vợt"] || "")).trim();
                                 var priceTxt = rp._discount ? (rp._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(rp["Giá"]) : (rp["Giá"] || ""));
                                 return '<button type="button" class="u-cw-suggest-item" data-pick-code="' + escapeHTML(rCode) + '">' +
-                                    '<span><strong>' + escapeHTML(label) + '</strong> <small style="color:var(--u-text-3);">(#' + escapeHTML(rCode) + ')</small></span>' +
+                                    '<span><strong>' + escapeHTML(label) + '</strong> <small style="color:var(--u-text-3);">(#' + escapeHTML(rCode) + ')</small> <small style="color:#059669;font-weight:600;">• Trên web</small></span>' +
                                     '<span style="font-weight:700;color:var(--u-accent);flex-shrink:0;">' + escapeHTML(priceTxt) + '</span>' +
                                 '</button>';
                             }).join("");
+                            var kbHtml = kbMatches.map(function(kr) {
+                                var label = ((kr.b || "") + " " + (kr.m || "")).trim();
+                                var priceTxt = kr.pr ? (Math.round(Number(kr.pr) / 1000) + "k") : "Tham khảo";
+                                return '<button type="button" class="u-cw-suggest-item" data-pick-kb="' + escapeHTML(kr.id) + '">' +
+                                    '<span><strong>' + escapeHTML(label) + '</strong> <small style="color:var(--u-text-3);">• Kho data</small></span>' +
+                                    '<span style="font-weight:600;color:var(--u-text-2);flex-shrink:0;">' + escapeHTML(priceTxt) + '</span>' +
+                                '</button>';
+                            }).join("");
+                            sugBox.innerHTML = webHtml + kbHtml;
                             sugBox.querySelectorAll("[data-pick-code]").forEach(function(btn) {
                                 btn.onmousedown = function(ev) {
                                     ev.preventDefault();
                                     var code = btn.dataset.pickCode;
                                     cSlots[idx] = racketsOnly.find(function(x) { return String(x["Mã"] || "").trim() === code; }) || null;
+                                    renderPage();
+                                };
+                            });
+                            sugBox.querySelectorAll("[data-pick-kb]").forEach(function(btn) {
+                                btn.onmousedown = function(ev) {
+                                    ev.preventDefault();
+                                    var kbId = btn.dataset.pickKb;
+                                    var foundKb = (window.VOTPRO_KB && Array.isArray(window.VOTPRO_KB.rackets))
+                                        ? window.VOTPRO_KB.rackets.find(function(x) { return x.id === kbId; })
+                                        : null;
+                                    cSlots[idx] = makeKbCompareProduct(foundKb);
                                     renderPage();
                                 };
                             });
