@@ -14652,36 +14652,6 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
 
         <div id="tsdProductSummary" class="tsd-product-summary"></div>
 
-        <div class="tsd-qr-card">
-            <div class="tsd-qr-img-wrap">
-                <img id="tsdQrImg" class="tsd-qr-img" src="" alt="Mã QR VietQR đặt cọc MBBank">
-            </div>
-            <div class="tsd-bank-info">
-                <div class="tsd-bank-row">
-                    <span class="tsd-bank-label">Ngân hàng</span>
-                    <strong class="tsd-bank-val">MBBank</strong>
-                </div>
-                <div class="tsd-bank-row">
-                    <span class="tsd-bank-label">Số tài khoản</span>
-                    <div class="tsd-bank-copy-wrap">
-                        <strong id="tsdAccountNo" class="tsd-bank-val">0395364443338</strong>
-                        <button type="button" id="tsdCopyStkBtn" class="tsd-mini-copy-btn">Copy</button>
-                    </div>
-                </div>
-                <div class="tsd-bank-row">
-                    <span class="tsd-bank-label">Số tiền cọc</span>
-                    <strong class="tsd-bank-val tsd-amount-highlight">35.000đ (Tiền ship)</strong>
-                </div>
-                <div class="tsd-bank-row">
-                    <span class="tsd-bank-label">Nội dung CK</span>
-                    <div class="tsd-bank-copy-wrap">
-                        <strong id="tsdTransferNote" class="tsd-bank-val tsd-note-highlight">COC</strong>
-                        <button type="button" id="tsdCopyNoteBtn" class="tsd-mini-copy-btn">Copy</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <form id="tsdDepositForm" class="tsd-form" novalidate>
             <div class="tsd-field-row">
                 <div>
@@ -14738,6 +14708,36 @@ html[data-theme="dark"] .u-cmp-add-btn:hover { background: #0284c7; color: #ffff
                     maxlength="180"
                     placeholder="VD: Yêu cầu căng cước 10.5kg, giao giờ hành chính..."
                 >
+            </div>
+
+            <div class="tsd-qr-card" style="margin-top:4px;margin-bottom:4px;">
+                <div class="tsd-qr-img-wrap">
+                    <img id="tsdQrImg" class="tsd-qr-img" src="" alt="Mã QR VietQR đặt cọc MBBank">
+                </div>
+                <div class="tsd-bank-info">
+                    <div class="tsd-bank-row">
+                        <span class="tsd-bank-label">Ngân hàng</span>
+                        <strong class="tsd-bank-val">MBBank</strong>
+                    </div>
+                    <div class="tsd-bank-row">
+                        <span class="tsd-bank-label">Số tài khoản</span>
+                        <div class="tsd-bank-copy-wrap">
+                            <strong id="tsdAccountNo" class="tsd-bank-val">0395364443338</strong>
+                            <button type="button" id="tsdCopyStkBtn" class="tsd-mini-copy-btn">Copy</button>
+                        </div>
+                    </div>
+                    <div class="tsd-bank-row">
+                        <span class="tsd-bank-label">Số tiền cọc</span>
+                        <strong class="tsd-bank-val tsd-amount-highlight">35.000đ (Tiền ship)</strong>
+                    </div>
+                    <div class="tsd-bank-row">
+                        <span class="tsd-bank-label">Nội dung CK</span>
+                        <div class="tsd-bank-copy-wrap">
+                            <strong id="tsdTransferNote" class="tsd-bank-val tsd-note-highlight">COC</strong>
+                            <button type="button" id="tsdCopyNoteBtn" class="tsd-mini-copy-btn">Copy</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <button type="submit" id="tsdSubmitBtn" class="tsd-submit-btn">
