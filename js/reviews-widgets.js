@@ -2488,7 +2488,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 return '<div class="u-ai-spec-row"><span class="u-ai-spec-k">' + escapeHTML(r[0]) + '</span><span class="u-ai-spec-v">' + escapeHTML(r[1]) + '</span></div>';
             }).join("") +
             '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-                '<span class="u-ai-src-badge">Nguồn: ' + escapeHTML(info.source) + '</span>' +
+                '<span class="u-ai-src-badge">Nguồn: Kho data</span>' +
             '</div>' +
         '</div>';
         return html;
@@ -2533,7 +2533,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 };
             }
 
-            // Pin Quick Search right below sticky header (keep filters visible below in normal flow)
+            // Pin Quick Search right below sticky header + Desktop 3 Quick Tool Buttons inside header center
             var searchBox = document.querySelector(".search-box");
             if (searchBox && !document.getElementById("tsQuickSearchSticky")) {
                 var stickyWrap = document.createElement("div");
@@ -2541,6 +2541,45 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 stickyWrap.className = "ts-quick-sticky";
                 header.parentNode.insertBefore(stickyWrap, header.nextSibling);
                 stickyWrap.appendChild(searchBox);
+            }
+
+            if (!header.querySelector(".ts-sticky-tools")) {
+                var toolsBar = document.createElement("div");
+                toolsBar.className = "ts-sticky-tools";
+                toolsBar.innerHTML =
+                    '<button type="button" class="ts-sticky-tool-btn is-ai" id="tsStickyAiBtn">' +
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+                        '<span>Tư vấn &amp; Chat AI</span>' +
+                    '</button>' +
+                    '<button type="button" class="ts-sticky-tool-btn is-compare" id="tsStickyCompareBtn">' +
+                        '<span>⚖️ So sánh vợt</span>' +
+                    '</button>' +
+                    '<button type="button" class="ts-sticky-tool-btn is-string" id="tsStickyStringBtn">' +
+                        '<span>🧵 Thông tin cước</span>' +
+                    '</button>';
+                var navActionsEl = header.querySelector(".u-nav-actions");
+                if (navActionsEl) header.insertBefore(toolsBar, navActionsEl);
+                else header.appendChild(toolsBar);
+
+                document.getElementById("tsStickyAiBtn").onclick = function() {
+                    var bd = document.getElementById("uAiBackdrop");
+                    if (bd) bd.classList.add("is-open");
+                };
+                document.getElementById("tsStickyCompareBtn").onclick = function() {
+                    window._tsportCompareReturnProduct = null;
+                    if (typeof window.openComparePage === "function") window.openComparePage();
+                    else if (typeof openSmartCompareModal === "function") openSmartCompareModal();
+                };
+                document.getElementById("tsStickyStringBtn").onclick = function() {
+                    var strBodyEl = document.getElementById("uStrPageBody");
+                    if (strBodyEl && !strBodyEl.innerHTML.trim()) {
+                        var sg = document.querySelector("#uStringGuideBackdrop .u-ai-body");
+                        if (sg) strBodyEl.innerHTML = sg.innerHTML;
+                    }
+                    document.body.classList.remove("is-compare-page", "is-detail-open");
+                    document.body.classList.add("is-string-page");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                };
             }
         }
 
@@ -2839,6 +2878,14 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 '</section>';
 
             mainStage.insertAdjacentHTML("afterbegin", heroHtml);
+
+            var heroStockInitEl = document.getElementById("uHeroStockVal");
+            if (heroStockInitEl && typeof products !== "undefined" && Array.isArray(products) && products.length) {
+                var availInit = products.filter(function(p) {
+                    return !/đã bán|da ban/i.test(String(p["Tình trạng vợt"] || "") + " " + String(p["Giá"] || ""));
+                }).length;
+                heroStockInitEl.textContent = String(availInit);
+            }
 
             document.getElementById("uHeroAiBtn").onclick = function() {
                 document.getElementById("uAiBackdrop").classList.add("is-open");
@@ -3367,7 +3414,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div>' +
                         '<div class="u-ai-card-meta">Mã #' + escapeHTML(p["Mã"] || "-") + ' · ' + escapeHTML(p["Tình trạng vợt"] || "") + (briefParts.length ? '<br>' + escapeHTML(briefParts.join(" · ")) : '') + '</div>' +
                         reasonHtml +
-                        '<span class="u-ai-src-badge">Nguồn: ' + escapeHTML(specInfo.source) + (fit ? ' · Căng gợi ý: ' + escapeHTML(fit.tensionKg) : '') + '</span>' +
+                        '<span class="u-ai-src-badge">Nguồn: Kho data' + (fit ? ' · Căng gợi ý: ' + escapeHTML(fit.tensionKg) : '') + '</span>' +
                     '</div>' +
                     '<div class="u-ai-card-price">' + escapeHTML(priceTxt) + '</div>' +
                 '</div>';
@@ -3547,7 +3594,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     "• " + (specSummary.length ? specSummary.join(" · ") : "Chưa đủ thông số 3 web") +
                     (res.notes.length ? "<br>• Nhận định: " + escapeHTML(res.notes.join("; ")) : "") +
                     tensionTip +
-                    "<br><span class=\"u-ai-src-badge\">Nguồn: " + escapeHTML(info.source) + "</span>" +
+                    "<br><span class=\"u-ai-src-badge\">Nguồn: Kho data</span>" +
                     (altRecs.length ? "<br><br>Gợi ý các cây <strong>phù hợp hơn</strong> đang còn hàng tại TSPORT:<div class=\"u-ai-results\">" + renderResultCards(altRecs) + "</div>" : "");
             }
             return null;

@@ -198,6 +198,12 @@ async function loadProducts() {
                     createFilters();
                     displayProducts(products);
                     console.log("TSPORT: Cập nhật thành công " + products.length + " sản phẩm mới nhất");
+                } else {
+                    const heroStockEl = document.getElementById("uHeroStockVal");
+                    if (heroStockEl && (!heroStockEl.textContent || heroStockEl.textContent.trim() === "--") && Array.isArray(products) && products.length) {
+                        const availCount = products.filter((p) => !/đã bán|da ban/i.test(String(p["Tình trạng vợt"] || "") + " " + String(p["Giá"] || ""))).length;
+                        heroStockEl.textContent = String(availCount);
+                    }
                 }
                 // Lưu lại vào LocalStorage
                 try {
@@ -373,6 +379,74 @@ function createFilters() {
         }
     );
 
+    if (typeof populateMultiFilterOptions === "function") {
+        populateMultiFilterOptions(sortedBrands, hasShoes, hasBags, availableStyles);
+    }
+
+}
+
+function getMultiFilterValues(name) {
+    return Array.from(
+        document.querySelectorAll('#tsMultiFilterPanel input[name="' + name + '"]:checked')
+    ).map(el => el.value);
+}
+
+function populateMultiFilterOptions(sortedBrands, hasShoes, hasBags, availableStyles) {
+    const brandBox = document.getElementById("tsMfBrandList");
+    const styleBox = document.getElementById("tsMfStyleList");
+    if (brandBox) {
+        const brandChips = sortedBrands.map(b => ({
+            value: b,
+            label: b === "Khác" ? "Hãng khác" : b
+        }));
+        if (hasShoes) brandChips.push({ value: "__cat_giay__", label: "Giày cầu lông" });
+        if (hasBags) brandChips.push({ value: "__cat_balo__", label: "Balo / Túi" });
+        brandBox.innerHTML = brandChips.map(c =>
+            `<label class="ts-mf-chip"><input type="checkbox" name="mf-brand" value="${escapeHTML(c.value)}"><span>${escapeHTML(c.label)}</span></label>`
+        ).join("");
+    }
+    if (styleBox) {
+        const styleChips = PLAYSTYLE_STANDARD_OPTIONS.filter(item => availableStyles.has(item.value));
+        styleBox.innerHTML = styleChips.map(s =>
+            `<label class="ts-mf-chip"><input type="checkbox" name="mf-style" value="${escapeHTML(s.value)}"><span>${escapeHTML(s.label)}</span></label>`
+        ).join("");
+    }
+    bindMultiFilterEvents();
+}
+
+let _mfEventsBound = false;
+function bindMultiFilterEvents() {
+    const panel = document.getElementById("tsMultiFilterPanel");
+    if (panel && !panel.dataset.mfBound) {
+        panel.dataset.mfBound = "1";
+        panel.addEventListener("change", (ev) => {
+            const target = ev.target;
+            if (target && target.matches('input[type="checkbox"]')) {
+                const chip = target.closest(".ts-mf-chip");
+                if (chip) chip.classList.toggle("is-checked", target.checked);
+                filterProducts();
+            }
+        });
+    }
+    if (_mfEventsBound) return;
+    _mfEventsBound = true;
+    const toggleBtn = document.getElementById("tsMfToggleBtn");
+    const doneBtn = document.getElementById("tsMfDoneBtn");
+    const setOpen = (open) => {
+        if (!panel || !toggleBtn) return;
+        panel.style.display = open ? "block" : "none";
+        toggleBtn.classList.toggle("is-open", open);
+        toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+            const isOpen = panel && panel.style.display !== "none";
+            setOpen(!isOpen);
+        });
+    }
+    if (doneBtn) {
+        doneBtn.addEventListener("click", () => setOpen(false));
+    }
 }
 
 
@@ -381,8 +455,42 @@ function createFilters() {
 ===================================================== */
 
 let cardRevealObserver = null;
+let cardPreloadObserver = null;
+let idleWarmupTimer = null;
 let lastRevealScrollY = 0;
 let lastRevealScrollTime = 0;
+
+function warmCardImage(card) {
+    if (document.body.classList.contains("is-detail-open")) return;
+    const img = card && card.querySelector ? card.querySelector("img") : null;
+    if (!img || img.dataset.warmed) return;
+    img.dataset.warmed = "1";
+    img.loading = "eager";
+    img.decoding = "async";
+    if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+    }
+}
+
+function scheduleIdleImageWarmup(container) {
+    if (idleWarmupTimer) {
+        clearTimeout(idleWarmupTimer);
+        idleWarmupTimer = null;
+    }
+    // Only warm up to 4 cards just below the fold when idle, avoiding 100+ MB background saturation
+    if (document.body.classList.contains("is-detail-open")) return;
+    const pendingImgs = Array.from(container.querySelectorAll('img[loading="lazy"]')).slice(0, 4);
+    if (!pendingImgs.length) return;
+    idleWarmupTimer = setTimeout(() => {
+        if (document.body.classList.contains("is-detail-open")) return;
+        pendingImgs.forEach((img) => {
+            if (!img.dataset.warmed) {
+                img.dataset.warmed = "1";
+                img.loading = "eager";
+            }
+        });
+    }, 1200);
+}
 
 function observeProductCards(container) {
 
@@ -414,6 +522,25 @@ function observeProductCards(container) {
     if (cardRevealObserver) {
         cardRevealObserver.disconnect();
     }
+    if (cardPreloadObserver) {
+        cardPreloadObserver.disconnect();
+    }
+
+    cardPreloadObserver = new IntersectionObserver(
+        entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    warmCardImage(entry.target);
+                    cardPreloadObserver.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            root: null,
+            rootMargin: "320px 0px 520px 0px",
+            threshold: 0
+        }
+    );
 
 
     lastRevealScrollY =
@@ -507,15 +634,18 @@ function observeProductCards(container) {
             },
             {
                 root: null,
-                rootMargin: "0px 0px 140px 0px",
-                threshold: 0.02
+                rootMargin: "200px 0px 420px 0px",
+                threshold: 0.01
             }
         );
 
 
     cards.forEach(card => {
         cardRevealObserver.observe(card);
+        cardPreloadObserver.observe(card);
     });
+
+    scheduleIdleImageWarmup(container);
 
 }
 
@@ -539,6 +669,25 @@ function displayProducts(list) {
     if (cardRevealObserver) {
         cardRevealObserver.disconnect();
     }
+    if (cardPreloadObserver) {
+        cardPreloadObserver.disconnect();
+    }
+
+    cardPreloadObserver = new IntersectionObserver(
+        entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    warmCardImage(entry.target);
+                    cardPreloadObserver.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            root: null,
+            rootMargin: "320px 0px 520px 0px",
+            threshold: 0
+        }
+    );
 
     container.innerHTML = "";
 
@@ -628,13 +777,16 @@ function displayProducts(list) {
 
                 imageHTML = `
                     <img
+                        class="is-img-loading"
                         src="${escapeHTML(image)}"
                         alt="${escapeHTML(
                             product["Tên vợt"] || ""
                         )}"
-                        loading="${index < 4 ? "eager" : "lazy"}"
+                        loading="${index < 6 ? "eager" : "lazy"}"
+                        fetchpriority="${index < 4 ? "high" : (index < 8 ? "auto" : "low")}"
                         decoding="async"
-                        onerror="this.style.display='none';"
+                        onload="this.classList.remove('is-img-loading');this.classList.add('is-img-loaded');"
+                        onerror="this.classList.remove('is-img-loading');this.style.display='none';"
                     >
                 `;
 
@@ -730,6 +882,7 @@ function displayProducts(list) {
                 <div class="image-box">
                     ${newBadgeHTML}
                     ${imageHTML}
+                    ${image ? '<div class="ts-img-watermark" aria-hidden="true">TSPORT - vợt cũ</div>' : ''}
                     <div class="card-quick-view">
                         Xem chi tiết →
                     </div>
@@ -826,13 +979,15 @@ function isAnyFilterActive() {
     const styleEl = document.getElementById("styleFilter");
     const sortEl = document.getElementById("sortFilter");
     const priceEl = document.getElementById("priceFilter");
+    const multiCount = document.querySelectorAll('#tsMultiFilterPanel input[type="checkbox"]:checked').length;
 
     return Boolean(
         (searchEl && searchEl.value.trim()) ||
         (brandEl && brandEl.value) ||
         (styleEl && styleEl.value) ||
         (sortEl && sortEl.value) ||
-        (priceEl && priceEl.value)
+        (priceEl && priceEl.value) ||
+        multiCount > 0
     );
 }
 
@@ -856,6 +1011,13 @@ function updateFilterUIState() {
             );
         }
     });
+
+    const badge = document.getElementById("tsMfCountBadge");
+    if (badge) {
+        const cnt = document.querySelectorAll('#tsMultiFilterPanel input[type="checkbox"]:checked').length;
+        badge.textContent = String(cnt);
+        badge.style.display = cnt > 0 ? "inline-flex" : "none";
+    }
 }
 
 function resetAllFilters() {
@@ -865,6 +1027,12 @@ function resetAllFilters() {
     ["brandFilter", "styleFilter", "sortFilter", "priceFilter"].forEach(id => {
         const selectEl = document.getElementById(id);
         if (selectEl) selectEl.value = "";
+    });
+
+    document.querySelectorAll('#tsMultiFilterPanel input[type="checkbox"]:checked').forEach(cb => {
+        cb.checked = false;
+        const chip = cb.closest(".ts-mf-chip");
+        if (chip) chip.classList.remove("is-checked");
     });
 
     updateFilterUIState();
@@ -1241,6 +1409,11 @@ function filterProducts() {
             "priceFilter"
         ).value;
 
+    const mfPrices = getMultiFilterValues("mf-price");
+    const mfBrands = getMultiFilterValues("mf-brand");
+    const mfStyles = getMultiFilterValues("mf-style");
+    const mfWeights = getMultiFilterValues("mf-weight");
+
     // Sử dụng thuật toán Xếp hạng đa tầng nếu có từ khóa tìm kiếm
     let candidateList = products;
     if (rawSearch) {
@@ -1248,17 +1421,31 @@ function filterProducts() {
         candidateList = rankedMatches.map(m => m.product);
     }
 
+    const matchPriceRange = (price, key) =>
+        (key === "under500" && price > 0 && price < 500) ||
+        (key === "under1000" && price > 0 && price < 1000) ||
+        (key === "500to1000" && price >= 500 && price < 1000) ||
+        (key === "1000to2000" && price >= 1000 && price < 2000) ||
+        (key === "2000plus" && price >= 2000);
+
+    const matchSingleBrand = (product, accessoryType, b) =>
+        (b === "__cat_giay__" && accessoryType === "Giày") ||
+        (b === "__cat_balo__" && accessoryType === "Balo") ||
+        (
+            b !== "__cat_giay__" &&
+            b !== "__cat_balo__" &&
+            product["Hãng"] === b &&
+            (b !== "Khác" || !accessoryType)
+        );
+
     let filtered = candidateList.filter(product => {
         const price =
             product._effectivePriceNum ??
             (product._discount ? product._discount.salePriceK : (product._priceNum ?? getPriceNumber(product["Giá"])));
 
-        const priceOK =
-            !priceFilter ||
-            (priceFilter === "under500" && price > 0 && price < 500) ||
-            (priceFilter === "500to1000" && price >= 500 && price < 1000) ||
-            (priceFilter === "1000to2000" && price >= 1000 && price < 2000) ||
-            (priceFilter === "2000plus" && price >= 2000);
+        const priceOK = mfPrices.length
+            ? mfPrices.some(k => matchPriceRange(price, k))
+            : (!priceFilter || matchPriceRange(price, priceFilter));
 
         const accessoryType =
             product._accessoryType ??
@@ -1267,16 +1454,9 @@ function filterProducts() {
                 product["Tên vợt"]
             );
 
-        const brandOK =
-            !brand ||
-            (brand === "__cat_giay__" && accessoryType === "Giày") ||
-            (brand === "__cat_balo__" && accessoryType === "Balo") ||
-            (
-                brand !== "__cat_giay__" &&
-                brand !== "__cat_balo__" &&
-                product["Hãng"] === brand &&
-                (brand !== "Khác" || !accessoryType)
-            );
+        const brandOK = mfBrands.length
+            ? mfBrands.some(b => matchSingleBrand(product, accessoryType, b))
+            : (!brand || matchSingleBrand(product, accessoryType, brand));
 
         const styleCategories =
             product._styleCategories ??
@@ -1285,12 +1465,20 @@ function filterProducts() {
                 product["Tên vợt"]
             );
 
-        const styleOK =
-            !style ||
-            styleCategories.includes(style) ||
-            product["Lối đánh"] === style;
+        const rawStyleLower = String(product["Lối đánh"] || "").toLowerCase();
+        const styleOK = mfStyles.length
+            ? mfStyles.some(st =>
+                styleCategories.includes(st) ||
+                product["Lối đánh"] === st ||
+                (st === "Tấn công / Thiên công" && (rawStyleLower.includes("thiên công") || rawStyleLower.includes("tấn công"))) ||
+                (st === "Công thủ toàn diện" && rawStyleLower.includes("toàn diện"))
+              )
+            : (!style || styleCategories.includes(style) || product["Lối đánh"] === style);
 
-        return brandOK && styleOK && priceOK;
+        const weightText = `${product["Tên vợt"] || ""} ${product["Lối đánh"] || ""} ${product["Tình trạng vợt"] || ""} ${product["Thông số"] || ""} ${product["Ghi chú"] || ""}`.toUpperCase();
+        const weightOK = !mfWeights.length || mfWeights.some(w => weightText.includes(w));
+
+        return brandOK && styleOK && priceOK && weightOK;
     });
 
 

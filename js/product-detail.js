@@ -105,6 +105,18 @@ async function loadGalleryImages(folder) {
         return galleryCache.get(folder);
     }
 
+    const galStoreKey = "tsport_gal_v1:" + folder;
+    try {
+        const rawCached = sessionStorage.getItem(galStoreKey);
+        if (rawCached) {
+            const parsed = JSON.parse(rawCached);
+            if (parsed && Array.isArray(parsed.urls) && parsed.urls.length && (Date.now() - (parsed.ts || 0)) < 15 * 60 * 1000) {
+                galleryCache.set(folder, parsed.urls);
+                return parsed.urls;
+            }
+        }
+    } catch (_) {}
+
 
     const url =
         IMAGE_API +
@@ -118,7 +130,7 @@ async function loadGalleryImages(folder) {
             await fetch(
                 url,
                 {
-                    cache: "no-store"
+                    cache: "default"
                 }
             );
 
@@ -202,6 +214,9 @@ async function loadGalleryImages(folder) {
 
         if (urls.length > 0) {
             galleryCache.set(folder, urls);
+            try {
+                sessionStorage.setItem(galStoreKey, JSON.stringify({ ts: Date.now(), urls: urls }));
+            } catch (_) {}
         }
 
         return urls;
@@ -478,7 +493,7 @@ function renderSimilarRacketsHTML(product) {
     }
 
     scored.sort((a, b) => b.score - a.score || Math.abs(a.price - curPrice) - Math.abs(b.price - curPrice));
-    const topItems = scored.slice(0, 4);
+    const topItems = scored.slice(0, 6);
     if (!topItems.length) return "";
     const curNameShort = String(product["Tên vợt"] || "").trim();
     const curIdx = products.indexOf(product);
@@ -486,14 +501,20 @@ function renderSimilarRacketsHTML(product) {
     return `
         <div class="vp-similar-section" id="detailSimilarSection">
             <div class="vp-similar-head">
-                <h3 class="vp-similar-title">🎯 Vợt cảm giác tương tự ĐANG CÒN HÀNG tại TSPORT</h3>
-                <span class="vp-similar-sub">Dựa trên điểm cân bằng, độ cứng và thông số thực tế đang sẵn kho</span>
+                <div class="vp-similar-head-text">
+                    <h3 class="vp-similar-title">🎯 Vợt cảm giác tương tự ĐANG CÒN HÀNG tại TSPORT</h3>
+                    <span class="vp-similar-sub">Vuốt ngang hoặc bấm mũi tên để xem từng cây</span>
+                </div>
+                <div class="vp-sim-nav-group">
+                    <button type="button" class="vp-sim-nav-btn" data-sim-dir="-1" aria-label="Xem cây trước">‹</button>
+                    <button type="button" class="vp-sim-nav-btn" data-sim-dir="1" aria-label="Xem cây tiếp">›</button>
+                </div>
             </div>
-            <div class="vp-similar-list">
-                ${topItems.map((item) => {
+            <div class="vp-similar-list" id="vpSimilarTrack">
+                ${topItems.map((item, simIdx) => {
                     const p = item.product;
                     const idx = products.indexOf(p);
-                    const img = p["Ảnh"] || "";
+                    const img = getImageUrl(p["Ảnh"] || "");
                     const pSpecs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(p["Lối đánh"] || "") : {};
                     const priceStr = p._discount ? `${p._discount.salePriceK}k` : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
                     const vndStr = item.price > 0 ? (item.price.toLocaleString("vi-VN") + " đ") : priceStr;
@@ -504,7 +525,7 @@ function renderSimilarRacketsHTML(product) {
                     if (p["Tình trạng cước"]) pills.push(p["Tình trạng cước"]);
                     return `
                         <div class="vp-sim-row" role="button" tabindex="0" onclick="if(products[${idx}]) showDetail(products[${idx}]);">
-                            <img class="vp-sim-row-img" src="${escapeHTML(img)}" alt="${escapeHTML(p["Tên vợt"] || "")}" loading="lazy">
+                            <img class="vp-sim-row-img" src="${escapeHTML(img)}" alt="${escapeHTML(p["Tên vợt"] || "")}" loading="${simIdx < 2 ? "eager" : "lazy"}" decoding="async">
                             <div class="vp-sim-row-body">
                                 <div class="vp-sim-row-top">
                                     <span class="vp-sim-row-name">${escapeHTML(p["Tên vợt"] || "")}</span>
@@ -612,6 +633,8 @@ async function showDetail(product) {
             <img
                 class="detail-image"
                 src="${escapeHTML(image)}"
+                fetchpriority="high"
+                decoding="async"
                 alt="${escapeHTML(
                     product["Tên vợt"] || ""
                 )}"
@@ -672,6 +695,7 @@ async function showDetail(product) {
             <div class="detail-image-box">
 
                 ${imageHTML}
+                ${image ? '<div class="ts-img-watermark is-detail" aria-hidden="true">TSPORT - vợt cũ</div>' : ''}
 
 
                 <!-- MŨI TÊN HƯỚNG DẪN -->
@@ -696,6 +720,8 @@ async function showDetail(product) {
                 </div>
 
             </div>
+
+            <div id="detailThumbBar" class="detail-thumb-bar" style="display:none;"></div>
 
             <div class="detail-tech-col">
                 ${renderTechSpecsSectionHTML(
@@ -822,6 +848,8 @@ async function showDetail(product) {
 
         ${renderSimilarRacketsHTML(product)}
 
+        ${renderDetailPolicyAndCommentsHTML(product)}
+
         <div class="detail-bottom-actions">
             <button
                 type="button"
@@ -845,6 +873,12 @@ async function showDetail(product) {
 
 
     const depositBtn = document.getElementById("detailDepositBtn");
+    if (typeof initSimilarCarousel3D === "function") {
+        initSimilarCarousel3D();
+    }
+    if (typeof initDetailComments === "function") {
+        initDetailComments(product);
+    }
     if (depositBtn && !isDeposited) {
         depositBtn.addEventListener("click", () => {
             if (typeof openDepositModal === "function") {
@@ -935,6 +969,69 @@ async function showDetail(product) {
 
     currentImageIndex = 0;
 
+    // Render horizontal thumbnail strip right under the main image
+    const thumbBar = document.getElementById("detailThumbBar");
+    if (thumbBar) {
+        thumbBar.style.display = "flex";
+        thumbBar.innerHTML = `
+            <button type="button" class="detail-thumb-nav is-prev" aria-label="Ảnh trước">‹</button>
+            <div class="detail-thumb-track"></div>
+            <button type="button" class="detail-thumb-nav is-next" aria-label="Ảnh sau">›</button>
+        `;
+        const track = thumbBar.querySelector(".detail-thumb-track");
+        const mainImgEl = document.querySelector(".detail-image-box img.detail-image");
+
+        const selectThumbAt = (idx) => {
+            if (!urls.length) return;
+            const safeIdx = (idx + urls.length) % urls.length;
+            currentImageIndex = safeIdx;
+            if (mainImgEl) {
+                mainImgEl.src = urls[safeIdx];
+                mainImgEl.onclick = () => openGalleryImage(safeIdx);
+            }
+            if (track) {
+                track.querySelectorAll(".detail-thumb-item").forEach((btn, i) => {
+                    btn.classList.toggle("is-active", i === safeIdx);
+                    if (i === safeIdx) {
+                        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                    }
+                });
+            }
+        };
+
+        if (track) {
+            urls.forEach((url, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "detail-thumb-item" + (index === 0 ? " is-active" : "");
+                btn.setAttribute("aria-label", `Xem ảnh ${index + 1}`);
+                const tImg = document.createElement("img");
+                tImg.src = url;
+                tImg.alt = `Ảnh ${index + 1}`;
+                tImg.loading = index < 6 ? "eager" : "lazy";
+                tImg.decoding = "async";
+                btn.appendChild(tImg);
+                btn.addEventListener("click", () => selectThumbAt(index));
+                track.appendChild(btn);
+            });
+        }
+
+        const prevBtn = thumbBar.querySelector(".detail-thumb-nav.is-prev");
+        const nextBtn = thumbBar.querySelector(".detail-thumb-nav.is-next");
+        if (prevBtn) prevBtn.addEventListener("click", () => selectThumbAt(currentImageIndex - 1));
+        if (nextBtn) nextBtn.addEventListener("click", () => selectThumbAt(currentImageIndex + 1));
+
+        // Sync main image click to current active gallery index
+        if (mainImgEl) {
+            mainImgEl.onclick = () => openGalleryImage(currentImageIndex);
+        }
+    }
+
+    // Hide bottom duplicate gallery since photos are now right under main image
+    galleryContainer.style.display = "none";
+    galleryContainer.innerHTML = "";
+    return;
+
 
     galleryContainer.innerHTML = `
 
@@ -1022,6 +1119,204 @@ async function showDetail(product) {
 
 }
 
+
+function initSimilarCarousel3D() {
+    const track = document.getElementById("vpSimilarTrack");
+    const section = document.getElementById("detailSimilarSection");
+    if (!track || !section) return;
+
+    const cards = Array.from(track.querySelectorAll(".vp-sim-row"));
+    if (!cards.length) return;
+
+    const apply3DCoverflow = () => {
+        const trackRect = track.getBoundingClientRect();
+        const centerX = trackRect.left + trackRect.width / 2;
+        const maxDist = Math.max(trackRect.width * 0.6, 220);
+
+        cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenter = rect.left + rect.width / 2;
+            const norm = Math.max(-1, Math.min(1, (cardCenter - centerX) / maxDist));
+            const rotY = (-norm * 13).toFixed(2);
+            const scale = (1 - Math.abs(norm) * 0.08).toFixed(3);
+            const opacity = (1 - Math.abs(norm) * 0.22).toFixed(2);
+            card.style.transform = `perspective(1000px) rotateY(${rotY}deg) scale(${scale})`;
+            card.style.opacity = opacity;
+        });
+    };
+
+    let rafId = null;
+    track.addEventListener("scroll", () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+            rafId = null;
+            apply3DCoverflow();
+        });
+    }, { passive: true });
+
+    section.querySelectorAll(".vp-sim-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const dir = Number(btn.getAttribute("data-sim-dir") || 1);
+            const step = (cards[0].offsetWidth || 280) + 14;
+            track.scrollBy({ left: dir * step, behavior: "smooth" });
+        });
+    });
+
+    requestAnimationFrame(apply3DCoverflow);
+}
+
+function renderDetailPolicyAndCommentsHTML(product) {
+    const code = String(product["Mã"] || "").trim();
+    const name = String(product["Tên vợt"] || "").trim();
+    return `
+        <section class="ts-policy-box" aria-label="Chính sách bảo hành và thu lại vợt">
+            <div class="ts-policy-head">
+                <h3 class="ts-policy-title">CHÍNH SÁCH BẢO HÀNH &amp; THU LẠI VỢT TSPORT</h3>
+            </div>
+            <div class="ts-policy-grid">
+                <div class="ts-policy-card">
+                    <h4>1. Bảo hành</h4>
+                    <ul>
+                        <li>Bảo hành theo thời hạn và điều kiện cụ thể của từng cây vợt.</li>
+                        <li>Hỗ trợ kiểm tra và xử lý các lỗi được xác định thuộc phạm vi bảo hành.</li>
+                        <li>Không áp dụng bảo hành với vợt nứt, gãy, va đập, sử dụng sai cách hoặc hư hỏng do người dùng gây ra.</li>
+                        <li>TSPORT hỗ trợ tư vấn và giải đáp các vấn đề phát sinh sau mua.</li>
+                    </ul>
+                </div>
+                <div class="ts-policy-card">
+                    <h4>2. Thu lại vợt</h4>
+                    <ul>
+                        <li>TSPORT nhận thu lại vợt đã mua tại shop, tùy tình trạng và nhu cầu thu mua.</li>
+                        <li>Giá thu lại được định giá dựa trên độ mới, tình trạng thực tế và giá thị trường.</li>
+                        <li>Khách hàng gửi hình ảnh vợt để shop báo giá trước.</li>
+                        <li>Giao dịch chỉ hoàn tất sau khi hai bên thống nhất giá.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="ts-policy-note">TSPORT – Thu mua giá tốt, kiểm tra minh bạch, thanh toán nhanh chóng.</div>
+        </section>
+
+        <div class="ts-detail-banner-wrap">
+            <img src="assets/banner-tsport.jpg" alt="TSPORT - Thu mua và trao đổi vợt cầu lông cũ" class="ts-store-banner-img" loading="lazy" decoding="async">
+        </div>
+
+        <section class="ts-comments-box" id="detailCommentsSection" aria-label="Bình luận về cây vợt">
+            <div class="ts-comments-head">
+                <h3 class="ts-comments-title">💬 Bình luận &amp; Hỏi đáp về ${escapeHTML(name || "cây vợt này")} ${code ? `(#${escapeHTML(code)})` : ""}</h3>
+                <span class="ts-comments-sub">Đặt câu hỏi về vết xước, cảm giác đánh hoặc trao đổi thêm với mọi người</span>
+            </div>
+            <form id="detailCommentForm" class="ts-comment-form">
+                <div class="ts-comment-row">
+                    <input type="text" id="dcNameInput" class="ts-comment-input" placeholder="Tên của bạn *" maxlength="50" required>
+                    <button type="submit" id="dcSubmitBtn" class="ts-comment-submit">Gửi bình luận</button>
+                </div>
+                <textarea id="dcTextInput" class="ts-comment-textarea" rows="2" placeholder="Nhập bình luận hoặc câu hỏi về cây vợt này..." maxlength="400" required></textarea>
+                <div id="dcStatusMsg" class="ts-comment-status" style="display:none;"></div>
+            </form>
+            <div id="detailCommentsList" class="ts-comments-list"></div>
+        </section>
+    `;
+}
+
+function initDetailComments(product) {
+    const form = document.getElementById("detailCommentForm");
+    const listEl = document.getElementById("detailCommentsList");
+    const nameEl = document.getElementById("dcNameInput");
+    const textEl = document.getElementById("dcTextInput");
+    const statusEl = document.getElementById("dcStatusMsg");
+    if (!form || !listEl) return;
+
+    const keyCode = String(product["Mã"] || product["Tên vợt"] || "general").trim().toUpperCase();
+    const storageKey = "tsport_racket_comments_v1";
+
+    const readAllComments = () => {
+        try {
+            const raw = localStorage.getItem(storageKey);
+            const obj = raw ? JSON.parse(raw) : {};
+            return obj && typeof obj === "object" ? obj : {};
+        } catch (_) {
+            return {};
+        }
+    };
+
+    const renderList = (itemsOverride) => {
+        const all = readAllComments();
+        const items = Array.isArray(itemsOverride) ? itemsOverride : (Array.isArray(all[keyCode]) ? all[keyCode] : []);
+        if (!items.length) {
+            listEl.innerHTML = `<div class="ts-comment-empty">Chưa có bình luận nào cho cây vợt này. Hãy là người đầu tiên đặt câu hỏi!</div>`;
+            return;
+        }
+        listEl.innerHTML = items.map((c) => `
+            <div class="ts-comment-item">
+                <div class="ts-comment-meta">
+                    <strong>${escapeHTML(c.name || "Khách")}</strong>
+                    <span>${escapeHTML(c.time || "")}</span>
+                </div>
+                <div class="ts-comment-body">${escapeHTML(c.text || "")}</div>
+            </div>
+        `).join("");
+    };
+
+    const webhookUrl = typeof TSPORT_REVIEWS_CONFIG !== "undefined" ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl || "").trim() : "";
+
+    // Sync live comments from Google Sheet so deleted rows in Sheet/Excel disappear on web too
+    const syncCommentsFromSheet = async () => {
+        if (!webhookUrl) return;
+        try {
+            const res = await fetch(`${webhookUrl}?action=comments&code=${encodeURIComponent(keyCode)}&_t=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.comments)) {
+                const all = readAllComments();
+                all[keyCode] = data.comments.slice(0, 30);
+                try { localStorage.setItem(storageKey, JSON.stringify(all)); } catch (_) {}
+                renderList(all[keyCode]);
+            }
+        } catch (_) {}
+    };
+
+    renderList();
+    syncCommentsFromSheet();
+
+    form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const author = nameEl ? nameEl.value.trim() : "";
+        const text = textEl ? textEl.value.trim() : "";
+        if (!author || !text) return;
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} · ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+        const all = readAllComments();
+        const arr = Array.isArray(all[keyCode]) ? all[keyCode] : [];
+        arr.unshift({ name: author, text, time: timeStr });
+        all[keyCode] = arr.slice(0, 30);
+        try { localStorage.setItem(storageKey, JSON.stringify(all)); } catch (_) {}
+
+        renderList(all[keyCode]);
+        if (textEl) textEl.value = "";
+        if (statusEl) {
+            statusEl.style.display = "block";
+            statusEl.textContent = "✅ Đã đăng bình luận của bạn!";
+        }
+
+        if (webhookUrl) {
+            try {
+                await fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "feedback",
+                        kind: `Bình luận vợt #${keyCode}`,
+                        contact: author,
+                        message: text,
+                        page: window.location.href
+                    })
+                });
+            } catch (_) {}
+        }
+    });
+}
 
 /* =====================================================
    CLOSE DETAIL

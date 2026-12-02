@@ -12117,8 +12117,9 @@ html[data-theme="dark"] .detail-scroll-hint {
 .u-ai-group { margin-bottom: 14px; }
 .u-ai-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--u-text-2); margin-bottom: 8px; }
 .u-ai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.u-ai-chip { min-height: 38px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--u-border-strong); background: var(--u-surface-2); color: var(--u-text); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-.u-ai-chip.is-selected { background: var(--u-accent-soft); border-color: var(--u-accent-ink); color: var(--u-accent-ink); font-weight: 600; }
+.u-ai-chip { min-height: 38px; padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--u-border-strong); background: var(--u-surface); color: var(--u-text); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.u-ai-chip.is-selected { background: #059669; border-color: #059669; color: #ffffff; font-weight: 700; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25); }
+html[data-theme="dark"] .u-ai-chip.is-selected { background: #059669; border-color: #34d399; color: #ffffff; }
 .u-ai-submit { width: 100%; min-height: 44px; border-radius: 10px; border: none; background: var(--u-accent); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; }
 .u-ai-results { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
 .u-ai-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 10px; background: var(--u-surface-2); border: 1px solid var(--u-border); cursor: pointer; }
@@ -12926,18 +12927,22 @@ header,
     -webkit-backdrop-filter: blur(10px);
 }
 @media (min-width: 1080px) {
+    .container {
+        max-width: 1460px !important;
+        width: 92% !important;
+    }
     #detail {
-        max-width: 1320px !important;
-        width: 96% !important;
+        max-width: 1460px !important;
+        width: 100% !important;
         margin-left: auto !important;
         margin-right: auto !important;
     }
     .detail-box {
-        max-width: 1320px !important;
+        max-width: 100% !important;
         width: 100% !important;
         box-sizing: border-box !important;
         display: grid !important;
-        grid-template-columns: 420px minmax(0, 1fr) !important;
+        grid-template-columns: 450px minmax(0, 1fr) !important;
         gap: 24px !important;
         align-items: start !important;
     }
@@ -12953,7 +12958,7 @@ header,
     }
     .detail-image-box {
         width: 100% !important;
-        max-width: 420px !important;
+        max-width: 450px !important;
         min-width: 0 !important;
         position: static !important;
     }
@@ -13084,6 +13089,7 @@ body.is-string-page .ts-quick-sticky {
     }
     .detail-sticky-bar { order: 1 !important; }
     .detail-image-box { order: 2 !important; }
+    #detailThumbBar { order: 2 !important; }
     .detail-title-row,
     .detail-price-row,
     .detail-cta-wrap,
@@ -13104,6 +13110,9 @@ body.is-string-page .ts-quick-sticky {
     #detailGallery { order: 7 !important; margin-top: 6px !important; }
     #detailSimilarSection { order: 8 !important; }
     .detail-bottom-actions { order: 9 !important; }
+    .ts-policy-box { order: 10 !important; }
+    .ts-detail-banner-wrap { order: 11 !important; }
+    .ts-comments-box { order: 12 !important; }
     .detail-image-box,
     .detail-tech-col,
     .vp-verdict-card,
@@ -13237,7 +13246,38 @@ html[data-theme="dark"] .vp-similar-section {
     border-color: rgba(255, 255, 255, 0.08);
 }
 .vp-similar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 12px;
+}
+.vp-similar-head-text { min-width: 0; }
+.vp-sim-nav-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.vp-sim-nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface);
+    color: var(--u-text);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 140ms ease, border-color 140ms ease;
+}
+.vp-sim-nav-btn:hover {
+    border-color: var(--u-accent-ink);
+    transform: translateY(-1px);
 }
 .vp-similar-title {
     margin: 0 0 3px;
@@ -13251,34 +13291,47 @@ html[data-theme="dark"] .vp-similar-section {
 }
 .vp-similar-list {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.vp-sim-row {
-    display: flex;
-    align-items: center;
+    flex-direction: row;
     gap: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    perspective: 1100px;
+    padding: 8px 4px 12px;
+    scrollbar-width: thin;
+}
+.vp-similar-list::-webkit-scrollbar { height: 6px; }
+.vp-similar-list::-webkit-scrollbar-thumb { background: var(--u-border-strong); border-radius: 999px; }
+.vp-sim-row {
+    flex: 0 0 300px;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
     background: var(--u-surface, #ffffff);
     border: 1px solid var(--u-border, #e2e8f0);
     cursor: pointer;
-    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+    transition: border-color 160ms ease, box-shadow 180ms ease;
 }
 .vp-sim-row:hover {
-    transform: translateY(-1px);
     border-color: #10b981;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 html[data-theme="dark"] .vp-sim-row {
     background: var(--u-surface);
     border-color: var(--u-border);
 }
 .vp-sim-row-img {
-    width: 68px;
-    height: 68px;
+    width: 100%;
+    height: 220px;
     object-fit: cover;
-    border-radius: 10px;
+    border-radius: 12px;
     flex-shrink: 0;
     background: #e2e8f0;
 }
@@ -13367,16 +13420,20 @@ html[data-theme="dark"] .vp-sim-price-main {
 }
 @media (max-width: 560px) {
     .vp-sim-row {
-        align-items: flex-start;
+        flex: 0 0 82%;
         padding: 10px;
         gap: 10px;
     }
     .vp-sim-row-img {
-        width: 56px;
-        height: 56px;
+        width: 100%;
+        height: 220px;
+        border-radius: 10px;
+    }
+    .vp-sim-row-price {
+        text-align: left;
     }
     .vp-sim-price-main {
-        font-size: 14px;
+        font-size: 16px;
     }
 }
 .vp-sim-card {
@@ -13539,25 +13596,31 @@ button.u-stat-box {
 
 .info-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
     margin-top: 0 !important;
     margin-bottom: 20px !important;
 }
 .info-grid .info-row,
 html[data-theme="dark"] .info-grid .info-row,
 html[data-theme="dark"] .info-grid .info-row:nth-child(n) {
-    padding: 14px 16px !important;
-    min-height: 80px !important;
-    gap: 6px !important;
+    padding: 10px 14px !important;
+    min-height: 0 !important;
+    gap: 4px !important;
     justify-content: center !important;
     align-items: flex-start !important;
     text-align: left !important;
-    font-size: 17px !important;
+    font-size: 16px !important;
     font-weight: 800 !important;
     line-height: 1.35 !important;
     border-radius: 12px !important;
     word-break: break-word !important;
+}
+@media (max-width: 767px) {
+    .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
 }
 .info-grid .info-row strong,
 html[data-theme="dark"] .info-grid .info-row strong,
@@ -13661,6 +13724,760 @@ html[data-theme="dark"] .vp-sim-row {
 #detailGallery .gallery-item:hover img,
 #detailGallery .detail-gallery-item:hover img {
     transform: scale(1.04) !important;
+}
+
+/* =====================================================
+   MULTI-SELECT CHECKBOX FILTER PANEL
+===================================================== */
+body.is-detail-open .ts-mf-toggle-row,
+body.is-detail-open .ts-mf-panel,
+body.is-compare-page .ts-mf-toggle-row,
+body.is-compare-page .ts-mf-panel,
+body.is-string-page .ts-mf-toggle-row,
+body.is-string-page .ts-mf-panel {
+    display: none !important;
+}
+
+.ts-mf-toggle-row {
+    max-width: 1420px;
+    margin: 0 auto 10px;
+    display: flex;
+    justify-content: flex-start;
+}
+.ts-mf-toggle-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--u-border-strong);
+    background: var(--u-surface);
+    color: var(--u-text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 150ms var(--u-ease);
+}
+.ts-mf-toggle-btn:hover {
+    border-color: var(--u-accent-ink);
+}
+.ts-mf-toggle-btn.is-open {
+    border-color: var(--u-accent-ink);
+    background: var(--u-surface-2);
+}
+.ts-mf-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #059669;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    margin-left: auto;
+}
+.ts-mf-arrow {
+    font-size: 14px;
+    transition: transform 180ms ease;
+}
+.ts-mf-toggle-btn.is-open .ts-mf-arrow {
+    transform: rotate(180deg);
+}
+
+.ts-mf-panel {
+    max-width: 1420px;
+    margin: 0 auto 14px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--u-surface);
+    border: 1.5px solid var(--u-border-strong);
+    box-shadow: var(--u-shadow-md);
+}
+.ts-mf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.ts-mf-group {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--u-surface-2);
+    border: 1px solid var(--u-border);
+}
+.ts-mf-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--u-text-2);
+    margin-bottom: 10px;
+}
+.ts-mf-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.ts-mf-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--u-border-strong);
+    background: var(--u-surface);
+    color: var(--u-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.ts-mf-chip:hover {
+    border-color: var(--u-accent-ink);
+}
+.ts-mf-chip input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: #059669;
+    cursor: pointer;
+}
+.ts-mf-chip:has(input:checked),
+.ts-mf-chip.is-checked {
+    background: rgba(5, 150, 105, 0.14);
+    border-color: #059669;
+    color: #047857;
+    font-weight: 700;
+}
+html[data-theme="dark"] .ts-mf-chip:has(input:checked),
+html[data-theme="dark"] .ts-mf-chip.is-checked {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #34d399;
+    color: #6ee7b7;
+}
+.ts-mf-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--u-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.ts-mf-clear-btn,
+.ts-mf-done-btn {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ts-mf-clear-btn {
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-2);
+    color: var(--u-text);
+}
+.ts-mf-done-btn {
+    border: none;
+    background: #059669;
+    color: #ffffff;
+}
+@media (max-width: 768px) {
+    .ts-mf-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .ts-mf-panel {
+        padding: 12px;
+    }
+}
+
+/* Detail Thumbnail Strip right under Main Image */
+.detail-thumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+.detail-thumb-nav {
+    flex-shrink: 0;
+    width: 34px;
+    height: 68px;
+    border-radius: 10px;
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-2);
+    color: var(--u-text);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.detail-thumb-nav:hover {
+    border-color: var(--u-accent-ink);
+}
+.detail-thumb-track {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 2px 0;
+}
+.detail-thumb-track::-webkit-scrollbar {
+    display: none;
+}
+.detail-thumb-item {
+    flex: 0 0 68px;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--u-border);
+    background: var(--u-surface-2);
+    cursor: pointer;
+    transition: border-color 140ms ease, transform 140ms ease;
+}
+.detail-thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.detail-thumb-item.is-active {
+    border-color: #059669;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+}
+html[data-theme="dark"] .detail-thumb-item.is-active {
+    border-color: #34d399;
+}
+
+/* Policy, Banner & Racket Comments Section */
+.ts-policy-box,
+.ts-comments-box {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--u-surface-2);
+    border: 1px solid var(--u-border);
+    margin-top: 14px;
+}
+.ts-policy-title,
+.ts-comments-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--u-text);
+}
+.ts-policy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.ts-policy-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--u-surface);
+    border: 1px solid var(--u-border);
+}
+.ts-policy-card h4 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--u-text);
+}
+.ts-policy-card ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--u-text-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+.ts-policy-card li + li { margin-top: 5px; }
+.ts-policy-note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--u-surface);
+    border: 1px solid var(--u-border);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--u-text);
+    text-align: center;
+}
+
+.ts-detail-banner-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 14px;
+}
+.ts-home-banner-wrap {
+    max-width: 1420px;
+    margin: 18px auto 12px;
+}
+body.is-detail-open .ts-home-banner-wrap,
+body.is-compare-page .ts-home-banner-wrap,
+body.is-string-page .ts-home-banner-wrap {
+    display: none !important;
+}
+.ts-store-banner-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+    border: 1px solid var(--u-border);
+    box-shadow: var(--u-shadow-sm);
+}
+
+.ts-comments-sub {
+    display: block;
+    font-size: 12.5px;
+    color: var(--u-text-2);
+    margin-bottom: 12px;
+}
+.ts-comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.ts-comment-row {
+    display: flex;
+    gap: 8px;
+}
+.ts-comment-input,
+.ts-comment-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface);
+    color: var(--u-text);
+    font-family: inherit;
+    font-size: 13.5px;
+}
+.ts-comment-submit {
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: none;
+    background: #059669;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ts-comment-status {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #059669;
+}
+.ts-comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ts-comment-empty {
+    font-size: 13px;
+    color: var(--u-text-2);
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--u-surface);
+    border: 1px dashed var(--u-border-strong);
+}
+.ts-comment-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--u-surface);
+    border: 1px solid var(--u-border);
+}
+.ts-comment-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--u-text-2);
+    margin-bottom: 4px;
+}
+.ts-comment-meta strong {
+    color: var(--u-text);
+    font-size: 13px;
+}
+.ts-comment-body {
+    font-size: 13.5px;
+    color: var(--u-text);
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+@media (max-width: 680px) {
+    .ts-policy-grid { grid-template-columns: 1fr; }
+    .ts-comment-row { flex-direction: column; }
+    .ts-comment-submit { width: 100%; }
+}
+@keyframes tsImgShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+.card img.is-img-loading {
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.14) 25%, rgba(148, 163, 184, 0.28) 50%, rgba(148, 163, 184, 0.14) 75%);
+    background-size: 200% 100%;
+    animation: tsImgShimmer 1.3s ease-in-out infinite;
+    color: transparent;
+}
+html[data-theme="dark"] .card img.is-img-loading {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+}
+.card img.is-img-loaded {
+    animation: none;
+}
+/* Light Mode Hero Storefront — Clean Ice-Emerald Gradient */
+html:not([data-theme="dark"]) .u-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 58%, #ecfdf5 100%) !important;
+    color: #0f172a !important;
+    border: 1px solid #dbeafe !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
+}
+html:not([data-theme="dark"]) .u-hero-title {
+    color: #0f172a !important;
+}
+html:not([data-theme="dark"]) .u-hero-desc {
+    color: #475569 !important;
+}
+html:not([data-theme="dark"]) .u-hero-cta-sub {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%) !important;
+    border: 1px solid transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.24) !important;
+}
+html:not([data-theme="dark"]) .u-hero-cta-sub:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.34) !important;
+}
+html:not([data-theme="dark"]) .u-stat-box {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+html:not([data-theme="dark"]) .u-stat-box .u-stat-val {
+    color: #0f172a !important;
+}
+html:not([data-theme="dark"]) .u-stat-box .u-stat-lbl {
+    color: #64748b !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-rating-highlight {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+    border: 1.5px solid #fcd34d !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14) !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-rating-highlight .u-stat-val {
+    color: #b45309 !important;
+    text-shadow: none !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-rating-highlight .u-stat-lbl {
+    color: #92400e !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-compare-highlight {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+    border: 1.5px solid #7dd3fc !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.14) !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-compare-highlight .u-stat-val {
+    color: #0369a1 !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-compare-highlight .u-stat-lbl {
+    color: #0c4a6e !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-string-highlight {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border: 1.5px solid #6ee7b7 !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14) !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-string-highlight .u-stat-val {
+    color: #047857 !important;
+}
+html:not([data-theme="dark"]) .u-stat-box.is-string-highlight .u-stat-lbl {
+    color: #065f46 !important;
+}
+/* Watermark bản quyền ảnh đại diện TSPORT */
+.image-box,
+.detail-image-box {
+    position: relative;
+}
+.ts-img-watermark {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: auto;
+    top: auto;
+    transform: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 3;
+}
+.ts-img-watermark.is-detail {
+    right: 12px;
+    bottom: 12px;
+    font-size: 13px;
+    padding: 4px 10px;
+    letter-spacing: 0.05em;
+}
+/* Desktop Header Center 3 Quick Tools & Balanced Hero */
+.ts-sticky-tools {
+    display: none;
+}
+@media (min-width: 960px) {
+    .ts-quick-sticky .search-box {
+        margin-bottom: 0 !important;
+    }
+    header .ts-sticky-tools {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        margin: 0 8px;
+    }
+    .ts-sticky-tool-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 14px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+    }
+    .ts-sticky-tool-btn:hover {
+        transform: translateY(-1px);
+    }
+    .ts-sticky-tool-btn.is-ai {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border: 1px solid transparent;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(16, 185, 129, 0.24);
+    }
+    .ts-sticky-tool-btn.is-compare {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 1.5px solid #7dd3fc;
+        color: #0369a1;
+    }
+    .ts-sticky-tool-btn.is-string {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border: 1.5px solid #6ee7b7;
+        color: #047857;
+    }
+    html[data-theme="dark"] .ts-sticky-tool-btn.is-compare {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(37, 99, 235, 0.14) 100%);
+        border-color: rgba(56, 189, 248, 0.55);
+        color: #7dd3fc;
+    }
+    html[data-theme="dark"] .ts-sticky-tool-btn.is-string {
+        background: linear-gradient(135deg, rgba(52, 211, 153, 0.2) 0%, rgba(5, 150, 105, 0.14) 100%);
+        border-color: rgba(52, 211, 153, 0.55);
+        color: #6ee7b7;
+    }
+
+    /* Hide duplicated 3 tools inside Hero on Desktop and rebalance remaining Hero */
+    #uHeroAiBtn,
+    #uOpenCompareHubBtn,
+    #uOpenStringGuideBtn {
+        display: none !important;
+    }
+    .u-hero {
+        grid-template-columns: 1.5fr 1fr !important;
+        padding: 20px 26px !important;
+        gap: 24px !important;
+        align-items: center !important;
+    }
+    .u-hero-desc {
+        margin-bottom: 14px !important;
+    }
+    .u-hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+    .u-hero-stats .u-stat-box {
+        min-height: 82px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 14px 18px !important;
+    }
+}
+/* Unified Typographic Scale Boost — Catalog & Detail View (ui-ux-pro-max) */
+/* 1. Ngoài sảnh (Hero, Search/Filter, Product Cards) */
+@media (min-width: 769px) {
+    .u-hero-title {
+        font-size: 26px !important;
+        line-height: 1.28 !important;
+    }
+    .u-hero-desc {
+        font-size: 15px !important;
+        line-height: 1.55 !important;
+    }
+    .u-stat-val {
+        font-size: 22px !important;
+    }
+    .u-stat-lbl {
+        font-size: 13px !important;
+    }
+}
+.search,
+.filters select,
+.filter-reset-btn {
+    font-size: 14.5px !important;
+}
+.count-line {
+    font-size: 15px !important;
+}
+.card .brand,
+.card .card-code {
+    font-size: 12.5px !important;
+}
+.card .name {
+    font-size: 16px !important;
+    line-height: 1.38 !important;
+}
+.card .meta-style,
+.card .post-date {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+}
+.card .price {
+    font-size: 18px !important;
+}
+.card-deposit-btn {
+    font-size: 13.5px !important;
+}
+
+/* 2. Trong khung chi tiết (Detail Page) */
+.detail-brand {
+    font-size: 13px !important;
+    padding: 4px 10px !important;
+}
+.detail-title {
+    font-size: clamp(24px, 2.3vw, 30px) !important;
+    line-height: 1.25 !important;
+}
+.detail-price {
+    font-size: 22px !important;
+}
+.detail-price .price-old,
+.detail-price del {
+    font-size: 15px !important;
+}
+.detail-cta-wrap .detail-zalo,
+.detail-cta-wrap .detail-deposit-btn,
+.detail-cta-wrap .detail-copy-btn,
+.detail-cta-wrap .detail-compare-btn {
+    font-size: 14.5px !important;
+    min-height: 46px !important;
+}
+.detail-ai-callout-title {
+    font-size: 15px !important;
+}
+.detail-ai-callout-sub {
+    font-size: 13.5px !important;
+}
+.detail-ai-callout-btn {
+    font-size: 14px !important;
+}
+.detail-date {
+    font-size: 13.5px !important;
+}
+.detail-section-title,
+.tech-specs-title {
+    font-size: 14.5px !important;
+}
+.info-grid .info-row,
+html[data-theme="dark"] .info-grid .info-row,
+html[data-theme="dark"] .info-grid .info-row:nth-child(n) {
+    font-size: 17.5px !important;
+}
+.info-grid .info-row strong,
+html[data-theme="dark"] .info-grid .info-row strong,
+html[data-theme="dark"] .info-grid .info-row:nth-child(n) strong {
+    font-size: 12.5px !important;
+}
+.vp-verdict-title {
+    font-size: 17px !important;
+}
+.vp-verdict-summary {
+    font-size: 14.5px !important;
+    line-height: 1.55 !important;
+}
+.vp-verdict-col-title {
+    font-size: 14.5px !important;
+}
+.vp-verdict-item {
+    font-size: 13.8px !important;
+    line-height: 1.48 !important;
+}
+.tech-balance-header,
+.tech-stat-label,
+.tech-stat-value {
+    font-size: 14px !important;
+}
+.tech-balance-labels {
+    font-size: 12.5px !important;
+}
+.ts-policy-title,
+.ts-comments-title {
+    font-size: 16.5px !important;
+}
+.ts-policy-card li,
+.ts-policy-note,
+.ts-comments-sub,
+.ts-comment-body {
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+}
+.ts-comment-input,
+.ts-comment-textarea,
+.ts-comment-submit {
+    font-size: 14.5px !important;
 }
 /* === TSPORT_UNSLOP_REDESIGN_END === */
 
@@ -15348,6 +16165,53 @@ html[data-theme="dark"] .vp-sim-row {
         </select>
     </div>
 
+    <!-- MULTI-SELECT CHECKBOX FILTER TRIGGER & PANEL -->
+    <div class="ts-mf-toggle-row" id="tsMfToggleRow">
+        <button type="button" class="ts-mf-toggle-btn" id="tsMfToggleBtn" aria-expanded="false" aria-controls="tsMultiFilterPanel">
+            <span>☑️ Lọc tích chọn nhiều (Giá · Lối đánh · Hãng · 3U/4U/5U)</span>
+            <span class="ts-mf-badge" id="tsMfCountBadge" style="display:none;">0</span>
+            <span class="ts-mf-arrow" aria-hidden="true">▾</span>
+        </button>
+    </div>
+
+    <div class="ts-mf-panel" id="tsMultiFilterPanel" style="display:none;" aria-label="Bộ lọc tích chọn nhiều tiêu chí">
+        <div class="ts-mf-grid">
+            <div class="ts-mf-group">
+                <div class="ts-mf-title">Mức giá (chọn 1 hoặc nhiều)</div>
+                <div class="ts-mf-options" id="tsMfPriceList">
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-price" value="under500"><span>Dưới 500k</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-price" value="under1000"><span>Dưới 1 triệu</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-price" value="1000to2000"><span>1 – 2 triệu</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-price" value="2000plus"><span>Trên 2 triệu</span></label>
+                </div>
+            </div>
+
+            <div class="ts-mf-group">
+                <div class="ts-mf-title">Lối đánh (chọn 1, 2, 3 hoặc cả 4)</div>
+                <div class="ts-mf-options" id="tsMfStyleList"></div>
+            </div>
+
+            <div class="ts-mf-group">
+                <div class="ts-mf-title">Hãng &amp; Phụ kiện (chọn nhiều)</div>
+                <div class="ts-mf-options" id="tsMfBrandList"></div>
+            </div>
+
+            <div class="ts-mf-group">
+                <div class="ts-mf-title">Trọng lượng (3U / 4U / 5U)</div>
+                <div class="ts-mf-options" id="tsMfWeightList">
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-weight" value="3U"><span>3U</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-weight" value="4U"><span>4U</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-weight" value="5U"><span>5U</span></label>
+                </div>
+            </div>
+        </div>
+
+        <div class="ts-mf-footer">
+            <button type="button" class="ts-mf-clear-btn" onclick="resetAllFilters()">↺ Xóa tất cả bộ lọc</button>
+            <button type="button" class="ts-mf-done-btn" id="tsMfDoneBtn">Xem kết quả</button>
+        </div>
+    </div>
+
 
     <!-- COUNT BAR & COMPACT THEME TOGGLE -->
 
@@ -15417,6 +16281,9 @@ html[data-theme="dark"] .vp-sim-row {
 
 
     <!-- TRUST FOOTER -->
+    <div class="ts-home-banner-wrap">
+        <img src="assets/banner-tsport.jpg" alt="TSPORT - Thu mua và trao đổi vợt cầu lông cũ tại Hà Nội" class="ts-store-banner-img" loading="lazy" decoding="async">
+    </div>
     <div class="trust-footer">
         <div class="trust-footer-text">
             Chính hãng - đúng như mô tả 100% · Ảnh chụp thật từng vết xước · Kiểm kỹ khung &amp; gen · <a href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Zalo 0395364443</a>
@@ -19005,6 +19872,18 @@ async function loadGalleryImages(folder) {
         return galleryCache.get(folder);
     }
 
+    const galStoreKey = "tsport_gal_v1:" + folder;
+    try {
+        const rawCached = sessionStorage.getItem(galStoreKey);
+        if (rawCached) {
+            const parsed = JSON.parse(rawCached);
+            if (parsed && Array.isArray(parsed.urls) && parsed.urls.length && (Date.now() - (parsed.ts || 0)) < 15 * 60 * 1000) {
+                galleryCache.set(folder, parsed.urls);
+                return parsed.urls;
+            }
+        }
+    } catch (_) {}
+
 
     const url =
         IMAGE_API +
@@ -19018,7 +19897,7 @@ async function loadGalleryImages(folder) {
             await fetch(
                 url,
                 {
-                    cache: "no-store"
+                    cache: "default"
                 }
             );
 
@@ -19102,6 +19981,9 @@ async function loadGalleryImages(folder) {
 
         if (urls.length > 0) {
             galleryCache.set(folder, urls);
+            try {
+                sessionStorage.setItem(galStoreKey, JSON.stringify({ ts: Date.now(), urls: urls }));
+            } catch (_) {}
         }
 
         return urls;
@@ -19378,7 +20260,7 @@ function renderSimilarRacketsHTML(product) {
     }
 
     scored.sort((a, b) => b.score - a.score || Math.abs(a.price - curPrice) - Math.abs(b.price - curPrice));
-    const topItems = scored.slice(0, 4);
+    const topItems = scored.slice(0, 6);
     if (!topItems.length) return "";
     const curNameShort = String(product["Tên vợt"] || "").trim();
     const curIdx = products.indexOf(product);
@@ -19386,14 +20268,20 @@ function renderSimilarRacketsHTML(product) {
     return `
         <div class="vp-similar-section" id="detailSimilarSection">
             <div class="vp-similar-head">
-                <h3 class="vp-similar-title">🎯 Vợt cảm giác tương tự ĐANG CÒN HÀNG tại TSPORT</h3>
-                <span class="vp-similar-sub">Dựa trên điểm cân bằng, độ cứng và thông số thực tế đang sẵn kho</span>
+                <div class="vp-similar-head-text">
+                    <h3 class="vp-similar-title">🎯 Vợt cảm giác tương tự ĐANG CÒN HÀNG tại TSPORT</h3>
+                    <span class="vp-similar-sub">Vuốt ngang hoặc bấm mũi tên để xem từng cây</span>
+                </div>
+                <div class="vp-sim-nav-group">
+                    <button type="button" class="vp-sim-nav-btn" data-sim-dir="-1" aria-label="Xem cây trước">‹</button>
+                    <button type="button" class="vp-sim-nav-btn" data-sim-dir="1" aria-label="Xem cây tiếp">›</button>
+                </div>
             </div>
-            <div class="vp-similar-list">
-                ${topItems.map((item) => {
+            <div class="vp-similar-list" id="vpSimilarTrack">
+                ${topItems.map((item, simIdx) => {
                     const p = item.product;
                     const idx = products.indexOf(p);
-                    const img = p["Ảnh"] || "";
+                    const img = getImageUrl(p["Ảnh"] || "");
                     const pSpecs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(p["Lối đánh"] || "") : {};
                     const priceStr = p._discount ? `${p._discount.salePriceK}k` : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
                     const vndStr = item.price > 0 ? (item.price.toLocaleString("vi-VN") + " đ") : priceStr;
@@ -19404,7 +20292,7 @@ function renderSimilarRacketsHTML(product) {
                     if (p["Tình trạng cước"]) pills.push(p["Tình trạng cước"]);
                     return `
                         <div class="vp-sim-row" role="button" tabindex="0" onclick="if(products[${idx}]) showDetail(products[${idx}]);">
-                            <img class="vp-sim-row-img" src="${escapeHTML(img)}" alt="${escapeHTML(p["Tên vợt"] || "")}" loading="lazy">
+                            <img class="vp-sim-row-img" src="${escapeHTML(img)}" alt="${escapeHTML(p["Tên vợt"] || "")}" loading="${simIdx < 2 ? "eager" : "lazy"}" decoding="async">
                             <div class="vp-sim-row-body">
                                 <div class="vp-sim-row-top">
                                     <span class="vp-sim-row-name">${escapeHTML(p["Tên vợt"] || "")}</span>
@@ -19512,6 +20400,8 @@ async function showDetail(product) {
             <img
                 class="detail-image"
                 src="${escapeHTML(image)}"
+                fetchpriority="high"
+                decoding="async"
                 alt="${escapeHTML(
                     product["Tên vợt"] || ""
                 )}"
@@ -19572,6 +20462,7 @@ async function showDetail(product) {
             <div class="detail-image-box">
 
                 ${imageHTML}
+                ${image ? '<div class="ts-img-watermark is-detail" aria-hidden="true">TSPORT - vợt cũ</div>' : ''}
 
 
                 <!-- MŨI TÊN HƯỚNG DẪN -->
@@ -19596,6 +20487,8 @@ async function showDetail(product) {
                 </div>
 
             </div>
+
+            <div id="detailThumbBar" class="detail-thumb-bar" style="display:none;"></div>
 
             <div class="detail-tech-col">
                 ${renderTechSpecsSectionHTML(
@@ -19722,6 +20615,8 @@ async function showDetail(product) {
 
         ${renderSimilarRacketsHTML(product)}
 
+        ${renderDetailPolicyAndCommentsHTML(product)}
+
         <div class="detail-bottom-actions">
             <button
                 type="button"
@@ -19745,6 +20640,12 @@ async function showDetail(product) {
 
 
     const depositBtn = document.getElementById("detailDepositBtn");
+    if (typeof initSimilarCarousel3D === "function") {
+        initSimilarCarousel3D();
+    }
+    if (typeof initDetailComments === "function") {
+        initDetailComments(product);
+    }
     if (depositBtn && !isDeposited) {
         depositBtn.addEventListener("click", () => {
             if (typeof openDepositModal === "function") {
@@ -19835,6 +20736,69 @@ async function showDetail(product) {
 
     currentImageIndex = 0;
 
+    // Render horizontal thumbnail strip right under the main image
+    const thumbBar = document.getElementById("detailThumbBar");
+    if (thumbBar) {
+        thumbBar.style.display = "flex";
+        thumbBar.innerHTML = `
+            <button type="button" class="detail-thumb-nav is-prev" aria-label="Ảnh trước">‹</button>
+            <div class="detail-thumb-track"></div>
+            <button type="button" class="detail-thumb-nav is-next" aria-label="Ảnh sau">›</button>
+        `;
+        const track = thumbBar.querySelector(".detail-thumb-track");
+        const mainImgEl = document.querySelector(".detail-image-box img.detail-image");
+
+        const selectThumbAt = (idx) => {
+            if (!urls.length) return;
+            const safeIdx = (idx + urls.length) % urls.length;
+            currentImageIndex = safeIdx;
+            if (mainImgEl) {
+                mainImgEl.src = urls[safeIdx];
+                mainImgEl.onclick = () => openGalleryImage(safeIdx);
+            }
+            if (track) {
+                track.querySelectorAll(".detail-thumb-item").forEach((btn, i) => {
+                    btn.classList.toggle("is-active", i === safeIdx);
+                    if (i === safeIdx) {
+                        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                    }
+                });
+            }
+        };
+
+        if (track) {
+            urls.forEach((url, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "detail-thumb-item" + (index === 0 ? " is-active" : "");
+                btn.setAttribute("aria-label", `Xem ảnh ${index + 1}`);
+                const tImg = document.createElement("img");
+                tImg.src = url;
+                tImg.alt = `Ảnh ${index + 1}`;
+                tImg.loading = index < 6 ? "eager" : "lazy";
+                tImg.decoding = "async";
+                btn.appendChild(tImg);
+                btn.addEventListener("click", () => selectThumbAt(index));
+                track.appendChild(btn);
+            });
+        }
+
+        const prevBtn = thumbBar.querySelector(".detail-thumb-nav.is-prev");
+        const nextBtn = thumbBar.querySelector(".detail-thumb-nav.is-next");
+        if (prevBtn) prevBtn.addEventListener("click", () => selectThumbAt(currentImageIndex - 1));
+        if (nextBtn) nextBtn.addEventListener("click", () => selectThumbAt(currentImageIndex + 1));
+
+        // Sync main image click to current active gallery index
+        if (mainImgEl) {
+            mainImgEl.onclick = () => openGalleryImage(currentImageIndex);
+        }
+    }
+
+    // Hide bottom duplicate gallery since photos are now right under main image
+    galleryContainer.style.display = "none";
+    galleryContainer.innerHTML = "";
+    return;
+
 
     galleryContainer.innerHTML = `
 
@@ -19922,6 +20886,204 @@ async function showDetail(product) {
 
 }
 
+
+function initSimilarCarousel3D() {
+    const track = document.getElementById("vpSimilarTrack");
+    const section = document.getElementById("detailSimilarSection");
+    if (!track || !section) return;
+
+    const cards = Array.from(track.querySelectorAll(".vp-sim-row"));
+    if (!cards.length) return;
+
+    const apply3DCoverflow = () => {
+        const trackRect = track.getBoundingClientRect();
+        const centerX = trackRect.left + trackRect.width / 2;
+        const maxDist = Math.max(trackRect.width * 0.6, 220);
+
+        cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenter = rect.left + rect.width / 2;
+            const norm = Math.max(-1, Math.min(1, (cardCenter - centerX) / maxDist));
+            const rotY = (-norm * 13).toFixed(2);
+            const scale = (1 - Math.abs(norm) * 0.08).toFixed(3);
+            const opacity = (1 - Math.abs(norm) * 0.22).toFixed(2);
+            card.style.transform = `perspective(1000px) rotateY(${rotY}deg) scale(${scale})`;
+            card.style.opacity = opacity;
+        });
+    };
+
+    let rafId = null;
+    track.addEventListener("scroll", () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+            rafId = null;
+            apply3DCoverflow();
+        });
+    }, { passive: true });
+
+    section.querySelectorAll(".vp-sim-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const dir = Number(btn.getAttribute("data-sim-dir") || 1);
+            const step = (cards[0].offsetWidth || 280) + 14;
+            track.scrollBy({ left: dir * step, behavior: "smooth" });
+        });
+    });
+
+    requestAnimationFrame(apply3DCoverflow);
+}
+
+function renderDetailPolicyAndCommentsHTML(product) {
+    const code = String(product["Mã"] || "").trim();
+    const name = String(product["Tên vợt"] || "").trim();
+    return `
+        <section class="ts-policy-box" aria-label="Chính sách bảo hành và thu lại vợt">
+            <div class="ts-policy-head">
+                <h3 class="ts-policy-title">CHÍNH SÁCH BẢO HÀNH &amp; THU LẠI VỢT TSPORT</h3>
+            </div>
+            <div class="ts-policy-grid">
+                <div class="ts-policy-card">
+                    <h4>1. Bảo hành</h4>
+                    <ul>
+                        <li>Bảo hành theo thời hạn và điều kiện cụ thể của từng cây vợt.</li>
+                        <li>Hỗ trợ kiểm tra và xử lý các lỗi được xác định thuộc phạm vi bảo hành.</li>
+                        <li>Không áp dụng bảo hành với vợt nứt, gãy, va đập, sử dụng sai cách hoặc hư hỏng do người dùng gây ra.</li>
+                        <li>TSPORT hỗ trợ tư vấn và giải đáp các vấn đề phát sinh sau mua.</li>
+                    </ul>
+                </div>
+                <div class="ts-policy-card">
+                    <h4>2. Thu lại vợt</h4>
+                    <ul>
+                        <li>TSPORT nhận thu lại vợt đã mua tại shop, tùy tình trạng và nhu cầu thu mua.</li>
+                        <li>Giá thu lại được định giá dựa trên độ mới, tình trạng thực tế và giá thị trường.</li>
+                        <li>Khách hàng gửi hình ảnh vợt để shop báo giá trước.</li>
+                        <li>Giao dịch chỉ hoàn tất sau khi hai bên thống nhất giá.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="ts-policy-note">TSPORT – Thu mua giá tốt, kiểm tra minh bạch, thanh toán nhanh chóng.</div>
+        </section>
+
+        <div class="ts-detail-banner-wrap">
+            <img src="assets/banner-tsport.jpg" alt="TSPORT - Thu mua và trao đổi vợt cầu lông cũ" class="ts-store-banner-img" loading="lazy" decoding="async">
+        </div>
+
+        <section class="ts-comments-box" id="detailCommentsSection" aria-label="Bình luận về cây vợt">
+            <div class="ts-comments-head">
+                <h3 class="ts-comments-title">💬 Bình luận &amp; Hỏi đáp về ${escapeHTML(name || "cây vợt này")} ${code ? `(#${escapeHTML(code)})` : ""}</h3>
+                <span class="ts-comments-sub">Đặt câu hỏi về vết xước, cảm giác đánh hoặc trao đổi thêm với mọi người</span>
+            </div>
+            <form id="detailCommentForm" class="ts-comment-form">
+                <div class="ts-comment-row">
+                    <input type="text" id="dcNameInput" class="ts-comment-input" placeholder="Tên của bạn *" maxlength="50" required>
+                    <button type="submit" id="dcSubmitBtn" class="ts-comment-submit">Gửi bình luận</button>
+                </div>
+                <textarea id="dcTextInput" class="ts-comment-textarea" rows="2" placeholder="Nhập bình luận hoặc câu hỏi về cây vợt này..." maxlength="400" required></textarea>
+                <div id="dcStatusMsg" class="ts-comment-status" style="display:none;"></div>
+            </form>
+            <div id="detailCommentsList" class="ts-comments-list"></div>
+        </section>
+    `;
+}
+
+function initDetailComments(product) {
+    const form = document.getElementById("detailCommentForm");
+    const listEl = document.getElementById("detailCommentsList");
+    const nameEl = document.getElementById("dcNameInput");
+    const textEl = document.getElementById("dcTextInput");
+    const statusEl = document.getElementById("dcStatusMsg");
+    if (!form || !listEl) return;
+
+    const keyCode = String(product["Mã"] || product["Tên vợt"] || "general").trim().toUpperCase();
+    const storageKey = "tsport_racket_comments_v1";
+
+    const readAllComments = () => {
+        try {
+            const raw = localStorage.getItem(storageKey);
+            const obj = raw ? JSON.parse(raw) : {};
+            return obj && typeof obj === "object" ? obj : {};
+        } catch (_) {
+            return {};
+        }
+    };
+
+    const renderList = (itemsOverride) => {
+        const all = readAllComments();
+        const items = Array.isArray(itemsOverride) ? itemsOverride : (Array.isArray(all[keyCode]) ? all[keyCode] : []);
+        if (!items.length) {
+            listEl.innerHTML = `<div class="ts-comment-empty">Chưa có bình luận nào cho cây vợt này. Hãy là người đầu tiên đặt câu hỏi!</div>`;
+            return;
+        }
+        listEl.innerHTML = items.map((c) => `
+            <div class="ts-comment-item">
+                <div class="ts-comment-meta">
+                    <strong>${escapeHTML(c.name || "Khách")}</strong>
+                    <span>${escapeHTML(c.time || "")}</span>
+                </div>
+                <div class="ts-comment-body">${escapeHTML(c.text || "")}</div>
+            </div>
+        `).join("");
+    };
+
+    const webhookUrl = typeof TSPORT_REVIEWS_CONFIG !== "undefined" ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl || "").trim() : "";
+
+    // Sync live comments from Google Sheet so deleted rows in Sheet/Excel disappear on web too
+    const syncCommentsFromSheet = async () => {
+        if (!webhookUrl) return;
+        try {
+            const res = await fetch(`${webhookUrl}?action=comments&code=${encodeURIComponent(keyCode)}&_t=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.comments)) {
+                const all = readAllComments();
+                all[keyCode] = data.comments.slice(0, 30);
+                try { localStorage.setItem(storageKey, JSON.stringify(all)); } catch (_) {}
+                renderList(all[keyCode]);
+            }
+        } catch (_) {}
+    };
+
+    renderList();
+    syncCommentsFromSheet();
+
+    form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const author = nameEl ? nameEl.value.trim() : "";
+        const text = textEl ? textEl.value.trim() : "";
+        if (!author || !text) return;
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} · ${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+        const all = readAllComments();
+        const arr = Array.isArray(all[keyCode]) ? all[keyCode] : [];
+        arr.unshift({ name: author, text, time: timeStr });
+        all[keyCode] = arr.slice(0, 30);
+        try { localStorage.setItem(storageKey, JSON.stringify(all)); } catch (_) {}
+
+        renderList(all[keyCode]);
+        if (textEl) textEl.value = "";
+        if (statusEl) {
+            statusEl.style.display = "block";
+            statusEl.textContent = "✅ Đã đăng bình luận của bạn!";
+        }
+
+        if (webhookUrl) {
+            try {
+                await fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "feedback",
+                        kind: `Bình luận vợt #${keyCode}`,
+                        contact: author,
+                        message: text,
+                        page: window.location.href
+                    })
+                });
+            } catch (_) {}
+        }
+    });
+}
 
 /* =====================================================
    CLOSE DETAIL
@@ -20721,6 +21883,12 @@ async function loadProducts() {
                     createFilters();
                     displayProducts(products);
                     console.log("TSPORT: Cập nhật thành công " + products.length + " sản phẩm mới nhất");
+                } else {
+                    const heroStockEl = document.getElementById("uHeroStockVal");
+                    if (heroStockEl && (!heroStockEl.textContent || heroStockEl.textContent.trim() === "--") && Array.isArray(products) && products.length) {
+                        const availCount = products.filter((p) => !/đã bán|da ban/i.test(String(p["Tình trạng vợt"] || "") + " " + String(p["Giá"] || ""))).length;
+                        heroStockEl.textContent = String(availCount);
+                    }
                 }
                 // Lưu lại vào LocalStorage
                 try {
@@ -20896,6 +22064,74 @@ function createFilters() {
         }
     );
 
+    if (typeof populateMultiFilterOptions === "function") {
+        populateMultiFilterOptions(sortedBrands, hasShoes, hasBags, availableStyles);
+    }
+
+}
+
+function getMultiFilterValues(name) {
+    return Array.from(
+        document.querySelectorAll('#tsMultiFilterPanel input[name="' + name + '"]:checked')
+    ).map(el => el.value);
+}
+
+function populateMultiFilterOptions(sortedBrands, hasShoes, hasBags, availableStyles) {
+    const brandBox = document.getElementById("tsMfBrandList");
+    const styleBox = document.getElementById("tsMfStyleList");
+    if (brandBox) {
+        const brandChips = sortedBrands.map(b => ({
+            value: b,
+            label: b === "Khác" ? "Hãng khác" : b
+        }));
+        if (hasShoes) brandChips.push({ value: "__cat_giay__", label: "Giày cầu lông" });
+        if (hasBags) brandChips.push({ value: "__cat_balo__", label: "Balo / Túi" });
+        brandBox.innerHTML = brandChips.map(c =>
+            `<label class="ts-mf-chip"><input type="checkbox" name="mf-brand" value="${escapeHTML(c.value)}"><span>${escapeHTML(c.label)}</span></label>`
+        ).join("");
+    }
+    if (styleBox) {
+        const styleChips = PLAYSTYLE_STANDARD_OPTIONS.filter(item => availableStyles.has(item.value));
+        styleBox.innerHTML = styleChips.map(s =>
+            `<label class="ts-mf-chip"><input type="checkbox" name="mf-style" value="${escapeHTML(s.value)}"><span>${escapeHTML(s.label)}</span></label>`
+        ).join("");
+    }
+    bindMultiFilterEvents();
+}
+
+let _mfEventsBound = false;
+function bindMultiFilterEvents() {
+    const panel = document.getElementById("tsMultiFilterPanel");
+    if (panel && !panel.dataset.mfBound) {
+        panel.dataset.mfBound = "1";
+        panel.addEventListener("change", (ev) => {
+            const target = ev.target;
+            if (target && target.matches('input[type="checkbox"]')) {
+                const chip = target.closest(".ts-mf-chip");
+                if (chip) chip.classList.toggle("is-checked", target.checked);
+                filterProducts();
+            }
+        });
+    }
+    if (_mfEventsBound) return;
+    _mfEventsBound = true;
+    const toggleBtn = document.getElementById("tsMfToggleBtn");
+    const doneBtn = document.getElementById("tsMfDoneBtn");
+    const setOpen = (open) => {
+        if (!panel || !toggleBtn) return;
+        panel.style.display = open ? "block" : "none";
+        toggleBtn.classList.toggle("is-open", open);
+        toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+            const isOpen = panel && panel.style.display !== "none";
+            setOpen(!isOpen);
+        });
+    }
+    if (doneBtn) {
+        doneBtn.addEventListener("click", () => setOpen(false));
+    }
 }
 
 
@@ -20904,8 +22140,42 @@ function createFilters() {
 ===================================================== */
 
 let cardRevealObserver = null;
+let cardPreloadObserver = null;
+let idleWarmupTimer = null;
 let lastRevealScrollY = 0;
 let lastRevealScrollTime = 0;
+
+function warmCardImage(card) {
+    if (document.body.classList.contains("is-detail-open")) return;
+    const img = card && card.querySelector ? card.querySelector("img") : null;
+    if (!img || img.dataset.warmed) return;
+    img.dataset.warmed = "1";
+    img.loading = "eager";
+    img.decoding = "async";
+    if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+    }
+}
+
+function scheduleIdleImageWarmup(container) {
+    if (idleWarmupTimer) {
+        clearTimeout(idleWarmupTimer);
+        idleWarmupTimer = null;
+    }
+    // Only warm up to 4 cards just below the fold when idle, avoiding 100+ MB background saturation
+    if (document.body.classList.contains("is-detail-open")) return;
+    const pendingImgs = Array.from(container.querySelectorAll('img[loading="lazy"]')).slice(0, 4);
+    if (!pendingImgs.length) return;
+    idleWarmupTimer = setTimeout(() => {
+        if (document.body.classList.contains("is-detail-open")) return;
+        pendingImgs.forEach((img) => {
+            if (!img.dataset.warmed) {
+                img.dataset.warmed = "1";
+                img.loading = "eager";
+            }
+        });
+    }, 1200);
+}
 
 function observeProductCards(container) {
 
@@ -20937,6 +22207,25 @@ function observeProductCards(container) {
     if (cardRevealObserver) {
         cardRevealObserver.disconnect();
     }
+    if (cardPreloadObserver) {
+        cardPreloadObserver.disconnect();
+    }
+
+    cardPreloadObserver = new IntersectionObserver(
+        entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    warmCardImage(entry.target);
+                    cardPreloadObserver.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            root: null,
+            rootMargin: "320px 0px 520px 0px",
+            threshold: 0
+        }
+    );
 
 
     lastRevealScrollY =
@@ -21030,15 +22319,18 @@ function observeProductCards(container) {
             },
             {
                 root: null,
-                rootMargin: "0px 0px 140px 0px",
-                threshold: 0.02
+                rootMargin: "200px 0px 420px 0px",
+                threshold: 0.01
             }
         );
 
 
     cards.forEach(card => {
         cardRevealObserver.observe(card);
+        cardPreloadObserver.observe(card);
     });
+
+    scheduleIdleImageWarmup(container);
 
 }
 
@@ -21062,6 +22354,25 @@ function displayProducts(list) {
     if (cardRevealObserver) {
         cardRevealObserver.disconnect();
     }
+    if (cardPreloadObserver) {
+        cardPreloadObserver.disconnect();
+    }
+
+    cardPreloadObserver = new IntersectionObserver(
+        entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    warmCardImage(entry.target);
+                    cardPreloadObserver.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            root: null,
+            rootMargin: "320px 0px 520px 0px",
+            threshold: 0
+        }
+    );
 
     container.innerHTML = "";
 
@@ -21151,13 +22462,16 @@ function displayProducts(list) {
 
                 imageHTML = `
                     <img
+                        class="is-img-loading"
                         src="${escapeHTML(image)}"
                         alt="${escapeHTML(
                             product["Tên vợt"] || ""
                         )}"
-                        loading="${index < 4 ? "eager" : "lazy"}"
+                        loading="${index < 6 ? "eager" : "lazy"}"
+                        fetchpriority="${index < 4 ? "high" : (index < 8 ? "auto" : "low")}"
                         decoding="async"
-                        onerror="this.style.display='none';"
+                        onload="this.classList.remove('is-img-loading');this.classList.add('is-img-loaded');"
+                        onerror="this.classList.remove('is-img-loading');this.style.display='none';"
                     >
                 `;
 
@@ -21253,6 +22567,7 @@ function displayProducts(list) {
                 <div class="image-box">
                     ${newBadgeHTML}
                     ${imageHTML}
+                    ${image ? '<div class="ts-img-watermark" aria-hidden="true">TSPORT - vợt cũ</div>' : ''}
                     <div class="card-quick-view">
                         Xem chi tiết →
                     </div>
@@ -21349,13 +22664,15 @@ function isAnyFilterActive() {
     const styleEl = document.getElementById("styleFilter");
     const sortEl = document.getElementById("sortFilter");
     const priceEl = document.getElementById("priceFilter");
+    const multiCount = document.querySelectorAll('#tsMultiFilterPanel input[type="checkbox"]:checked').length;
 
     return Boolean(
         (searchEl && searchEl.value.trim()) ||
         (brandEl && brandEl.value) ||
         (styleEl && styleEl.value) ||
         (sortEl && sortEl.value) ||
-        (priceEl && priceEl.value)
+        (priceEl && priceEl.value) ||
+        multiCount > 0
     );
 }
 
@@ -21379,6 +22696,13 @@ function updateFilterUIState() {
             );
         }
     });
+
+    const badge = document.getElementById("tsMfCountBadge");
+    if (badge) {
+        const cnt = document.querySelectorAll('#tsMultiFilterPanel input[type="checkbox"]:checked').length;
+        badge.textContent = String(cnt);
+        badge.style.display = cnt > 0 ? "inline-flex" : "none";
+    }
 }
 
 function resetAllFilters() {
@@ -21388,6 +22712,12 @@ function resetAllFilters() {
     ["brandFilter", "styleFilter", "sortFilter", "priceFilter"].forEach(id => {
         const selectEl = document.getElementById(id);
         if (selectEl) selectEl.value = "";
+    });
+
+    document.querySelectorAll('#tsMultiFilterPanel input[type="checkbox"]:checked').forEach(cb => {
+        cb.checked = false;
+        const chip = cb.closest(".ts-mf-chip");
+        if (chip) chip.classList.remove("is-checked");
     });
 
     updateFilterUIState();
@@ -21764,6 +23094,11 @@ function filterProducts() {
             "priceFilter"
         ).value;
 
+    const mfPrices = getMultiFilterValues("mf-price");
+    const mfBrands = getMultiFilterValues("mf-brand");
+    const mfStyles = getMultiFilterValues("mf-style");
+    const mfWeights = getMultiFilterValues("mf-weight");
+
     // Sử dụng thuật toán Xếp hạng đa tầng nếu có từ khóa tìm kiếm
     let candidateList = products;
     if (rawSearch) {
@@ -21771,17 +23106,31 @@ function filterProducts() {
         candidateList = rankedMatches.map(m => m.product);
     }
 
+    const matchPriceRange = (price, key) =>
+        (key === "under500" && price > 0 && price < 500) ||
+        (key === "under1000" && price > 0 && price < 1000) ||
+        (key === "500to1000" && price >= 500 && price < 1000) ||
+        (key === "1000to2000" && price >= 1000 && price < 2000) ||
+        (key === "2000plus" && price >= 2000);
+
+    const matchSingleBrand = (product, accessoryType, b) =>
+        (b === "__cat_giay__" && accessoryType === "Giày") ||
+        (b === "__cat_balo__" && accessoryType === "Balo") ||
+        (
+            b !== "__cat_giay__" &&
+            b !== "__cat_balo__" &&
+            product["Hãng"] === b &&
+            (b !== "Khác" || !accessoryType)
+        );
+
     let filtered = candidateList.filter(product => {
         const price =
             product._effectivePriceNum ??
             (product._discount ? product._discount.salePriceK : (product._priceNum ?? getPriceNumber(product["Giá"])));
 
-        const priceOK =
-            !priceFilter ||
-            (priceFilter === "under500" && price > 0 && price < 500) ||
-            (priceFilter === "500to1000" && price >= 500 && price < 1000) ||
-            (priceFilter === "1000to2000" && price >= 1000 && price < 2000) ||
-            (priceFilter === "2000plus" && price >= 2000);
+        const priceOK = mfPrices.length
+            ? mfPrices.some(k => matchPriceRange(price, k))
+            : (!priceFilter || matchPriceRange(price, priceFilter));
 
         const accessoryType =
             product._accessoryType ??
@@ -21790,16 +23139,9 @@ function filterProducts() {
                 product["Tên vợt"]
             );
 
-        const brandOK =
-            !brand ||
-            (brand === "__cat_giay__" && accessoryType === "Giày") ||
-            (brand === "__cat_balo__" && accessoryType === "Balo") ||
-            (
-                brand !== "__cat_giay__" &&
-                brand !== "__cat_balo__" &&
-                product["Hãng"] === brand &&
-                (brand !== "Khác" || !accessoryType)
-            );
+        const brandOK = mfBrands.length
+            ? mfBrands.some(b => matchSingleBrand(product, accessoryType, b))
+            : (!brand || matchSingleBrand(product, accessoryType, brand));
 
         const styleCategories =
             product._styleCategories ??
@@ -21808,12 +23150,20 @@ function filterProducts() {
                 product["Tên vợt"]
             );
 
-        const styleOK =
-            !style ||
-            styleCategories.includes(style) ||
-            product["Lối đánh"] === style;
+        const rawStyleLower = String(product["Lối đánh"] || "").toLowerCase();
+        const styleOK = mfStyles.length
+            ? mfStyles.some(st =>
+                styleCategories.includes(st) ||
+                product["Lối đánh"] === st ||
+                (st === "Tấn công / Thiên công" && (rawStyleLower.includes("thiên công") || rawStyleLower.includes("tấn công"))) ||
+                (st === "Công thủ toàn diện" && rawStyleLower.includes("toàn diện"))
+              )
+            : (!style || styleCategories.includes(style) || product["Lối đánh"] === style);
 
-        return brandOK && styleOK && priceOK;
+        const weightText = `${product["Tên vợt"] || ""} ${product["Lối đánh"] || ""} ${product["Tình trạng vợt"] || ""} ${product["Thông số"] || ""} ${product["Ghi chú"] || ""}`.toUpperCase();
+        const weightOK = !mfWeights.length || mfWeights.some(w => weightText.includes(w));
+
+        return brandOK && styleOK && priceOK && weightOK;
     });
 
 
@@ -24896,7 +26246,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 return '<div class="u-ai-spec-row"><span class="u-ai-spec-k">' + escapeHTML(r[0]) + '</span><span class="u-ai-spec-v">' + escapeHTML(r[1]) + '</span></div>';
             }).join("") +
             '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-                '<span class="u-ai-src-badge">Nguồn: ' + escapeHTML(info.source) + '</span>' +
+                '<span class="u-ai-src-badge">Nguồn: Kho data</span>' +
             '</div>' +
         '</div>';
         return html;
@@ -24941,7 +26291,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 };
             }
 
-            // Pin Quick Search right below sticky header (keep filters visible below in normal flow)
+            // Pin Quick Search right below sticky header + Desktop 3 Quick Tool Buttons inside header center
             var searchBox = document.querySelector(".search-box");
             if (searchBox && !document.getElementById("tsQuickSearchSticky")) {
                 var stickyWrap = document.createElement("div");
@@ -24949,6 +26299,45 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 stickyWrap.className = "ts-quick-sticky";
                 header.parentNode.insertBefore(stickyWrap, header.nextSibling);
                 stickyWrap.appendChild(searchBox);
+            }
+
+            if (!header.querySelector(".ts-sticky-tools")) {
+                var toolsBar = document.createElement("div");
+                toolsBar.className = "ts-sticky-tools";
+                toolsBar.innerHTML =
+                    '<button type="button" class="ts-sticky-tool-btn is-ai" id="tsStickyAiBtn">' +
+                        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+                        '<span>Tư vấn &amp; Chat AI</span>' +
+                    '</button>' +
+                    '<button type="button" class="ts-sticky-tool-btn is-compare" id="tsStickyCompareBtn">' +
+                        '<span>⚖️ So sánh vợt</span>' +
+                    '</button>' +
+                    '<button type="button" class="ts-sticky-tool-btn is-string" id="tsStickyStringBtn">' +
+                        '<span>🧵 Thông tin cước</span>' +
+                    '</button>';
+                var navActionsEl = header.querySelector(".u-nav-actions");
+                if (navActionsEl) header.insertBefore(toolsBar, navActionsEl);
+                else header.appendChild(toolsBar);
+
+                document.getElementById("tsStickyAiBtn").onclick = function() {
+                    var bd = document.getElementById("uAiBackdrop");
+                    if (bd) bd.classList.add("is-open");
+                };
+                document.getElementById("tsStickyCompareBtn").onclick = function() {
+                    window._tsportCompareReturnProduct = null;
+                    if (typeof window.openComparePage === "function") window.openComparePage();
+                    else if (typeof openSmartCompareModal === "function") openSmartCompareModal();
+                };
+                document.getElementById("tsStickyStringBtn").onclick = function() {
+                    var strBodyEl = document.getElementById("uStrPageBody");
+                    if (strBodyEl && !strBodyEl.innerHTML.trim()) {
+                        var sg = document.querySelector("#uStringGuideBackdrop .u-ai-body");
+                        if (sg) strBodyEl.innerHTML = sg.innerHTML;
+                    }
+                    document.body.classList.remove("is-compare-page", "is-detail-open");
+                    document.body.classList.add("is-string-page");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                };
             }
         }
 
@@ -25247,6 +26636,14 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 '</section>';
 
             mainStage.insertAdjacentHTML("afterbegin", heroHtml);
+
+            var heroStockInitEl = document.getElementById("uHeroStockVal");
+            if (heroStockInitEl && typeof products !== "undefined" && Array.isArray(products) && products.length) {
+                var availInit = products.filter(function(p) {
+                    return !/đã bán|da ban/i.test(String(p["Tình trạng vợt"] || "") + " " + String(p["Giá"] || ""));
+                }).length;
+                heroStockInitEl.textContent = String(availInit);
+            }
 
             document.getElementById("uHeroAiBtn").onclick = function() {
                 document.getElementById("uAiBackdrop").classList.add("is-open");
@@ -25775,7 +27172,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div>' +
                         '<div class="u-ai-card-meta">Mã #' + escapeHTML(p["Mã"] || "-") + ' · ' + escapeHTML(p["Tình trạng vợt"] || "") + (briefParts.length ? '<br>' + escapeHTML(briefParts.join(" · ")) : '') + '</div>' +
                         reasonHtml +
-                        '<span class="u-ai-src-badge">Nguồn: ' + escapeHTML(specInfo.source) + (fit ? ' · Căng gợi ý: ' + escapeHTML(fit.tensionKg) : '') + '</span>' +
+                        '<span class="u-ai-src-badge">Nguồn: Kho data' + (fit ? ' · Căng gợi ý: ' + escapeHTML(fit.tensionKg) : '') + '</span>' +
                     '</div>' +
                     '<div class="u-ai-card-price">' + escapeHTML(priceTxt) + '</div>' +
                 '</div>';
@@ -25955,7 +27352,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     "• " + (specSummary.length ? specSummary.join(" · ") : "Chưa đủ thông số 3 web") +
                     (res.notes.length ? "<br>• Nhận định: " + escapeHTML(res.notes.join("; ")) : "") +
                     tensionTip +
-                    "<br><span class=\"u-ai-src-badge\">Nguồn: " + escapeHTML(info.source) + "</span>" +
+                    "<br><span class=\"u-ai-src-badge\">Nguồn: Kho data</span>" +
                     (altRecs.length ? "<br><br>Gợi ý các cây <strong>phù hợp hơn</strong> đang còn hàng tại TSPORT:<div class=\"u-ai-results\">" + renderResultCards(altRecs) + "</div>" : "");
             }
             return null;
