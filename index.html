@@ -10632,13 +10632,56 @@ html[data-theme="dark"] #tsportAllReviewsModal .tsr-meta-tag {
 }
 #tsportAllReviewsModal .tsr-all-write-cta:hover { background: var(--u-accent-hover) !important; }
 @media (max-width: 640px) {
-    #tsportAllReviewsModal.tsr-modal-backdrop { padding: 8px !important; }
-    #tsportAllReviewsModal .tsr-all-head { padding: 14px !important; }
-    #tsportAllReviewsModal .tsr-filter-bar { padding: 10px 14px !important; }
-    #tsportAllReviewsModal .tsr-all-list { padding: 12px 14px !important; }
-    #tsportAllReviewsModal .tsr-all-footer { padding: 12px 14px !important; flex-direction: column !important; align-items: stretch !important; }
+    #tsportAllReviewsModal.tsr-modal-backdrop { padding: 6px !important; }
+    #tsportAllReviewsModal .tsr-modal-dialog {
+        width: 100% !important;
+        max-height: 92dvh !important;
+        height: 92dvh !important;
+        border-radius: 16px !important;
+    }
+    #tsportAllReviewsModal .tsr-all-head { padding: 10px 12px !important; }
+    #tsportAllReviewsModal .tsr-modal-title { font-size: 15px !important; line-height: 1.25 !important; }
+    #tsportAllReviewsModal .tsr-all-sub,
+    #tsportAllReviewsModal .tsr-all-summary { font-size: 12px !important; gap: 6px !important; margin-top: 4px !important; }
+    #tsportAllReviewsModal .tsr-filter-bar {
+        padding: 7px 12px !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+    }
+    #tsportAllReviewsModal .tsr-filter-chip,
+    #tsportAllReviewsModal .tsr-filter-btn {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+        padding: 5px 10px !important;
+        font-size: 12px !important;
+    }
+    #tsportAllReviewsModal .tsr-all-list {
+        padding: 10px 12px !important;
+        gap: 10px !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+    }
+    #tsportAllReviewsModal .tsr-all-footer {
+        padding: 8px 12px !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+    }
     #tsportAllReviewsModal .tsr-all-footer-zalo,
-    #tsportAllReviewsModal .tsr-all-write-cta { width: 100% !important; text-align: center !important; justify-content: center !important; }
+    #tsportAllReviewsModal .tsr-all-write-cta {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        padding: 9px 8px !important;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
 }
 
 .u-stat-box.is-clickable {
