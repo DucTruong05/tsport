@@ -559,6 +559,9 @@ async function showDetail(product) {
 
     isDetailOpen = true;
     scrollHintHidden = false;
+    document.body.classList.add("is-detail-open");
+    const homeBannerEl = document.querySelector(".ts-home-banner-wrap");
+    if (homeBannerEl) homeBannerEl.style.display = "none";
 
 
     productsScrollPosition =
@@ -1325,6 +1328,9 @@ function initDetailComments(product) {
 function closeDetail() {
 
     isDetailOpen = false;
+    document.body.classList.remove("is-detail-open");
+    const homeBannerEl = document.querySelector(".ts-home-banner-wrap");
+    if (homeBannerEl) homeBannerEl.style.display = "";
 
     const savedScrollPosition =
         Number(productsScrollPosition) || 0;

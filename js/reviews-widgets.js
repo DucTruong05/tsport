@@ -2233,13 +2233,18 @@ const TSPORT_REVIEWS_DATA = [];
         document.body.classList.toggle("is-detail-open", !!open);
     }
     var obs = new MutationObserver(syncDetailClass);
-    window.addEventListener("DOMContentLoaded", function() {
+    function attachDetailObs() {
         var d = document.getElementById("detail");
         if (d) {
             obs.observe(d, { attributes: true, attributeFilter: ["style", "class"] });
             syncDetailClass();
         }
-    });
+    }
+    if (document.readyState !== "loading") {
+        attachDetailObs();
+    } else {
+        window.addEventListener("DOMContentLoaded", attachDetailObs);
+    }
 })();
 
 window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
