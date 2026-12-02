@@ -3815,16 +3815,59 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 (function initDeepLinkAndCompare() {
     var compareQueue = [];
 
-    function syncUrlParam(code) {
+    function syncUrlParam(code, pushEntry) {
         try {
             var u = new URL(window.location.href);
             if (code) u.searchParams.set("vot", code);
             else u.searchParams.delete("vot");
-            history.replaceState(null, "", u.toString());
+            if (pushEntry && !window._tsportHandlingPopstate) {
+                if (!history.state || history.state.tsportView === "catalog") {
+                    var curScroll = typeof productsScrollPosition === "number" ? productsScrollPosition : (window.scrollY || 0);
+                    history.replaceState({ tsportView: "catalog", catalogScrollY: curScroll }, "", window.location.href);
+                }
+                history.pushState({ tsportView: code ? "detail" : "catalog", code: code || "" }, "", u.toString());
+            } else {
+                history.replaceState({ tsportView: code ? "detail" : "catalog", code: code || "" }, "", u.toString());
+            }
         } catch (_) {}
     }
 
-    // Wrap showDetail & closeDetail to sync ?vot=... and inject "Copy link" button
+    window.addEventListener("popstate", function(ev) {
+        window._tsportHandlingPopstate = true;
+        try {
+            var lb = document.getElementById("lightbox");
+            if (lb && lb.classList.contains("show") && typeof closeLightbox === "function") {
+                closeLightbox();
+                return;
+            }
+            document.body.classList.remove("is-compare-page", "is-string-page");
+            var st = ev && ev.state ? ev.state : null;
+            var urlCode = "";
+            try { urlCode = new URL(window.location.href).searchParams.get("vot") || ""; } catch (_) {}
+            var targetCode = (st && st.tsportView === "detail" && st.code) ? st.code : urlCode;
+            if (targetCode && typeof products !== "undefined" && Array.isArray(products)) {
+                var found = products.find(function(p) {
+                    return String(p["Mã"] || "").trim().toUpperCase() === String(targetCode).trim().toUpperCase();
+                });
+                if (found && typeof window.showDetail === "function") {
+                    window.showDetail(found);
+                    return;
+                }
+            }
+            if (st && typeof st.catalogScrollY === "number" && typeof productsScrollPosition !== "undefined") {
+                productsScrollPosition = st.catalogScrollY;
+            }
+            var detailEl = document.getElementById("detail");
+            var isOpen = document.body.classList.contains("is-detail-open") || (detailEl && detailEl.style.display && detailEl.style.display !== "none");
+            if (typeof window.closeDetail === "function" && isOpen) {
+                window.closeDetail();
+            }
+        } finally {
+            window._tsportHandlingPopstate = false;
+        }
+    });
+
+    // Wrap showDetail & closeDetail to sync ?vot=... and support mobile swipe-back
     window.addEventListener("DOMContentLoaded", function() {
         if (typeof window.showDetail === "function") {
             var origShow = window.showDetail;
@@ -3833,7 +3876,11 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 document.body.classList.remove("is-compare-page", "is-string-page");
                 await origShow(product);
                 var code = product && product["Mã"] ? String(product["Mã"]).trim() : "";
-                if (code) syncUrlParam(code);
+                var shouldPush = !window._tsportInitialDeepLink && !window._tsportHandlingPopstate;
+                if (code) syncUrlParam(code, shouldPush);
+                else if (shouldPush) {
+                    try { history.pushState({ tsportView: "detail", code: "" }, "", window.location.href); } catch (_) {}
+                }
                 var ctaWrap = document.querySelector(".detail-cta-wrap");
                 if (ctaWrap && code && !document.getElementById("uShareLinkBtn")) {
                     var shareBtn = document.createElement("button");
@@ -3858,7 +3905,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         if (typeof window.closeDetail === "function") {
             var origClose = window.closeDetail;
             window.closeDetail = function() {
-                syncUrlParam("");
+                syncUrlParam("", false);
                 return origClose();
             };
         }
@@ -3868,14 +3915,15 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         try { urlCode = new URLSearchParams(window.location.search).get("vot") || ""; } catch (_) {}
         if (urlCode) {
             var attempts = 0;
-            var timer = setInterval(function() {
+            var timer = setInterval(async function() {
                 attempts++;
                 if (typeof products !== "undefined" && Array.isArray(products) && products.length > 0) {
                     clearInterval(timer);
                     var target = urlCode.trim().toUpperCase();
                     var found = products.find(function(p) { return String(p["Mã"] || "").trim().toUpperCase() === target; });
                     if (found && typeof window.showDetail === "function") {
-                        window.showDetail(found);
+                        window._tsportInitialDeepLink = true;
+                        try { await window.showDetail(found); } finally { window._tsportInitialDeepLink = false; }
                     }
                 } else if (attempts > 40) {
                     clearInterval(timer);

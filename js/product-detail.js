@@ -303,6 +303,8 @@ function fallbackCopyText(text, callback) {
 }
 
 let isDetailOpen = false;
+let lastDetailReturnCode = "";
+let lastDetailReturnTop = null;
 
 function renderVotproVerdictHTML(product) {
     if (!product) return "";
@@ -560,19 +562,31 @@ async function showDetail(product) {
         window.enrichProductWith3Web(product);
     }
 
+    const wasDetailOpen = isDetailOpen;
     isDetailOpen = true;
     scrollHintHidden = false;
     document.body.classList.add("is-detail-open");
     const homeBannerEl = document.querySelector(".ts-home-banner-wrap");
     if (homeBannerEl) homeBannerEl.style.display = "none";
 
-
-    productsScrollPosition =
-        window.scrollY ??
-        window.pageYOffset ??
-        document.documentElement.scrollTop ??
-        document.body.scrollTop ??
-        0;
+    if (!wasDetailOpen) {
+        productsScrollPosition =
+            window.scrollY ??
+            window.pageYOffset ??
+            document.documentElement.scrollTop ??
+            document.body.scrollTop ??
+            0;
+        try { sessionStorage.setItem("tsport_catalog_scroll_y", String(productsScrollPosition)); } catch (_) {}
+        const cCode = String(product["Mã"] || "").trim().toUpperCase();
+        lastDetailReturnCode = cCode;
+        lastDetailReturnTop = null;
+        if (cCode) {
+            const cardEl = document.querySelector(`#products .card[data-code="${CSS && CSS.escape ? CSS.escape(cCode) : cCode.replace(/"/g, "")}"]`);
+            if (cardEl) {
+                lastDetailReturnTop = cardEl.getBoundingClientRect().top;
+            }
+        }
+    }
 
 
     if ("scrollRestoration" in history) {
@@ -1335,8 +1349,10 @@ function closeDetail() {
     const homeBannerEl = document.querySelector(".ts-home-banner-wrap");
     if (homeBannerEl) homeBannerEl.style.display = "";
 
-    const savedScrollPosition =
-        Number(productsScrollPosition) || 0;
+    let savedScrollPosition = Number(productsScrollPosition) || 0;
+    if (!savedScrollPosition) {
+        try { savedScrollPosition = Number(sessionStorage.getItem("tsport_catalog_scroll_y") || 0) || 0; } catch (_) {}
+    }
 
 
     document.getElementById(
@@ -1377,6 +1393,27 @@ function closeDetail() {
     currentImageIndex = 0;
 
 
+    const restoreExactCatalogPos = () => {
+        if (lastDetailReturnCode && lastDetailReturnTop !== null) {
+            const escCode = (typeof CSS !== "undefined" && CSS.escape) ? CSS.escape(lastDetailReturnCode) : lastDetailReturnCode.replace(/"/g, "");
+            const cardEl = document.querySelector(`#products .card[data-code="${escCode}"]`);
+            if (cardEl) {
+                const curTop = cardEl.getBoundingClientRect().top;
+                const delta = curTop - lastDetailReturnTop;
+                if (Math.abs(delta) > 2) {
+                    window.scrollBy(0, delta);
+                }
+                return;
+            }
+        }
+        const cy = window.scrollY ?? window.pageYOffset ?? document.documentElement.scrollTop ?? 0;
+        if (Math.abs(cy - savedScrollPosition) > 2) {
+            window.scrollTo(0, savedScrollPosition);
+            document.documentElement.scrollTop = savedScrollPosition;
+            document.body.scrollTop = savedScrollPosition;
+        }
+    };
+
     /* Khôi phục vị trí scroll NGAY LẬP TỨC trong cùng tick trước khi trình duyệt paint */
     document.documentElement.style.scrollBehavior = "auto";
     void document.body.offsetHeight;
@@ -1384,25 +1421,14 @@ function closeDetail() {
     window.scrollTo(0, savedScrollPosition);
     document.documentElement.scrollTop = savedScrollPosition;
     document.body.scrollTop = savedScrollPosition;
+    restoreExactCatalogPos();
 
-
-    requestAnimationFrame(
-        () => {
-
-            const currentY =
-                window.scrollY ??
-                window.pageYOffset ??
-                document.documentElement.scrollTop ??
-                0;
-
-            if (Math.abs(currentY - savedScrollPosition) > 1) {
-                window.scrollTo(0, savedScrollPosition);
-                document.documentElement.scrollTop = savedScrollPosition;
-                document.body.scrollTop = savedScrollPosition;
-            }
-
-        }
-    );
+    requestAnimationFrame(() => {
+        if (!isDetailOpen) restoreExactCatalogPos();
+    });
+    setTimeout(() => {
+        if (!isDetailOpen) restoreExactCatalogPos();
+    }, 45);
 
 }
 

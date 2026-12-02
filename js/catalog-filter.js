@@ -762,6 +762,9 @@ function displayProducts(list) {
 
             card.className =
                 "card reveal-pending";
+            if (product["Mã"]) {
+                card.dataset.code = String(product["Mã"]).trim().toUpperCase();
+            }
 
 
             const image =
