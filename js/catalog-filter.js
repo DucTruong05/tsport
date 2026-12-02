@@ -556,6 +556,12 @@ function displayProducts(list) {
         }
     `;
 
+    const heroStockEl = document.getElementById("uHeroStockVal");
+    if (heroStockEl && Array.isArray(products) && products.length) {
+        const availCount = products.filter((p) => !/đã bán|da ban/i.test(String(p["Tình trạng vợt"] || "") + " " + String(p["Giá"] || ""))).length;
+        heroStockEl.textContent = String(availCount);
+    }
+
 
     if (!list.length) {
 

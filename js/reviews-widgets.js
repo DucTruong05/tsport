@@ -774,6 +774,11 @@ const TSPORT_REVIEWS_DATA = [];
         if (pillScoreEl) pillScoreEl.textContent = avgText + "/5";
         if (pillCountEl) pillCountEl.textContent = "(" + totalCount + ")";
 
+        var heroRatVal = document.getElementById("uHeroRatingVal");
+        var heroRatLbl = document.getElementById("uHeroRatingLbl");
+        if (heroRatVal) heroRatVal.textContent = (totalCount > 0 ? avgText : "--") + " ★";
+        if (heroRatLbl) heroRatLbl.textContent = totalCount > 0 ? (totalCount + " đánh giá thật →") : "Xem đánh giá →";
+
         if (isAllModalOpen) {
             renderAllReviewsModalContent(currentAllFilter);
         }
@@ -2826,8 +2831,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div>' +
                     '</div>' +
                     '<div class="u-hero-stats">' +
-                        '<div class="u-stat-box"><div class="u-stat-val">160+</div><div class="u-stat-lbl">Cây vợt sẵn kho</div></div>' +
-                        '<div class="u-stat-box is-clickable is-rating-highlight" id="uHeroReviewsStat" title="Bấm để xem đánh giá khách hàng"><div class="u-stat-val">5.0 ★</div><div class="u-stat-lbl">Xem đánh giá thật →</div></div>' +
+                        '<div class="u-stat-box"><div class="u-stat-val" id="uHeroStockVal">--</div><div class="u-stat-lbl">Cây vợt sẵn kho</div></div>' +
+                        '<div class="u-stat-box is-clickable is-rating-highlight" id="uHeroReviewsStat" title="Bấm để xem đánh giá khách hàng"><div class="u-stat-val" id="uHeroRatingVal">-- ★</div><div class="u-stat-lbl" id="uHeroRatingLbl">Đang tải đánh giá →</div></div>' +
                         '<button type="button" class="u-stat-box is-clickable is-compare-highlight" id="uOpenCompareHubBtn" title="Mở công cụ so sánh 2–4 cây vợt"><div class="u-stat-val">⚖️ So sánh vợt</div><div class="u-stat-lbl">Biểu đồ &amp; đối chiếu 2–4 cây →</div></button>' +
                         '<button type="button" class="u-stat-box is-clickable is-string-highlight" id="uOpenStringGuideBtn" title="Xem bảng lực căng &amp; chọn cước"><div class="u-stat-val">🧵 Thông tin cước</div><div class="u-stat-lbl">Lực căng &amp; cước theo lối chơi →</div></button>' +
                     '</div>' +
@@ -3061,7 +3066,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                                 '<div><label class="u-ai-label" for="uFbMsg">Nội dung chi tiết *</label>' +
                                 '<textarea id="uFbMsg" class="u-chat-input" style="width:100%;min-height:92px;padding:10px 12px;resize:vertical;" maxlength="500" placeholder="Bạn thấy chỗ nào chưa tiện, lỗi gì hoặc cần tìm cây vợt nào..." required></textarea></div>' +
                                 '<button type="submit" id="uFbSubmitBtn" class="u-ai-submit">Gửi báo cáo / góp ý cho shop</button>' +
-                                '<div id="uFbStatus" style="font-size:13px;font-weight:600;color:var(--u-accent);display:none;"></div>' +
+                                '<div id="uFbStatus" style="font-size:13px;font-weight:600;color:var(--u-accent-ink);display:none;"></div>' +
                             '</form>' +
                         '</div>' +
                     '</div>' +
@@ -4473,7 +4478,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                                 var priceTxt = rp._discount ? (rp._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(rp["Giá"]) : (rp["Giá"] || ""));
                                 return '<button type="button" class="u-cw-suggest-item" data-pick-code="' + escapeHTML(rCode) + '">' +
                                     '<span><strong>' + escapeHTML(label) + '</strong> <small style="color:var(--u-text-3);">(#' + escapeHTML(rCode) + ')</small> <small style="color:#059669;font-weight:600;">• Trên web</small></span>' +
-                                    '<span style="font-weight:700;color:var(--u-accent);flex-shrink:0;">' + escapeHTML(priceTxt) + '</span>' +
+                                    '<span style="font-weight:700;color:var(--u-sale);flex-shrink:0;">' + escapeHTML(priceTxt) + '</span>' +
                                 '</button>';
                             }).join("");
                             var kbHtml = kbMatches.map(function(kr) {

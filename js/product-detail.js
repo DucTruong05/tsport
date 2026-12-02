@@ -1440,9 +1440,15 @@ function closeDepositModal() {
                         return;
                     }
                     addrSuggestEl.innerHTML = items.map((it) => {
-                        const safeName = String(it.display_name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-                        const gLink = `https://maps.google.com/?q=${it.lat},${it.lon}`;
-                        return `<button type="button" class="tsd-addr-opt" data-addr="${safeName.replace(/"/g, "&quot;")}" data-map="${gLink}">📍 ${safeName}</button>`;
+                        const safeName = typeof escapeHTML === "function"
+                            ? escapeHTML(it.display_name || "")
+                            : String(it.display_name || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+                        const latNum = Number(it.lat);
+                        const lonNum = Number(it.lon);
+                        const gLink = Number.isFinite(latNum) && Number.isFinite(lonNum)
+                            ? `https://maps.google.com/?q=${latNum},${lonNum}`
+                            : "";
+                        return `<button type="button" class="tsd-addr-opt" data-addr="${safeName}" data-map="${escapeHTML(gLink)}">📍 ${safeName}</button>`;
                     }).join("");
                     addrSuggestEl.style.display = "block";
                     addrSuggestEl.querySelectorAll(".tsd-addr-opt").forEach((btn) => {
