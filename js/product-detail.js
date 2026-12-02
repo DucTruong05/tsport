@@ -367,7 +367,8 @@ function renderVotproVerdictHTML(product) {
 
     // THUẬT TOÁN ĐÁNH ĐỔI (Mỗi điểm mạnh luôn kéo theo điểm yếu đối lập vật lý)
     const isStiff = /cứng|siêu cứng/i.test(shaftText) || (fg > 0 && fg <= 4);
-    const isFlex = /dẻo/i.test(shaftText) || fg >= 7;
+    const isFlex = /dẻo/i.test(shaftText);
+    const isMedEasy = !isFlex && !isStiff && fg >= 7;
     const isHeadHeavy = /nặng đầu/i.test(balText) && !/hơi nặng đầu|nhẹ đầu/i.test(balText);
     const isHeadLight = /nhẹ đầu/i.test(balText);
 
@@ -381,6 +382,8 @@ function renderVotproVerdictHTML(product) {
     }
     if (isFlex) {
         cautions.push("Vì đũa dẻo dễ đánh nên độ ổn định khi đập gắt / đè cầu tốc độ cao sẽ kém hơn đũa cứng");
+    } else if (isMedEasy) {
+        cautions.push("Thân vợt trung bình trợ lực nên độ đầm và ổn định khi đập gắt hết lực sẽ vừa phải hơn đũa cứng chuyên nghiệp");
     }
     if (sp >= 8 || df >= 8 || isHeadLight) {
         if (pw > 0 && pw <= 6) {

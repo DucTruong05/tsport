@@ -465,7 +465,7 @@ function detectProductAccessoryType(rawStyle, productName) {
         return "Balo";
     }
 
-    if (/\bgiày\b/i.test(nameLower) || rawLower === "giày") {
+    if (/\b(giày|p8500)\b/i.test(nameLower) || rawLower === "giày") {
         return "Giày";
     }
 
@@ -653,35 +653,39 @@ function computeRacketVisualMetrics(specs) {
         stiffScore = -1.6;
     }
 
-    const balBias = (balanceMm - 290) / 5; // 290mm = 0 (Cân bằng), 300mm = +2 (Nặng đầu), 280mm = -2 (Nhẹ đầu)
+    const balBias = Math.max(-2.2, Math.min(2.6, (balanceMm - 290) / 6)); // 290mm = 0, 302mm = +2.0, 278mm = -2.0
 
-    let smash = 7 + balBias * 1.1 + stiffScore * 0.6;
-    let speed = 7 - balBias * 1.1 - stiffScore * 0.2;
-    let control = 7.5 + stiffScore * 0.7 - Math.abs(balBias) * 0.15;
-    let defense = 7 - balBias * 1.0 - stiffScore * 0.25;
-    let ease = 7 - stiffScore * 1.4 - Math.max(0, balBias) * 0.7;
+    let smash = 6.6 + balBias * 0.75 + stiffScore * 0.55;
+    let speed = 7.2 - balBias * 0.65 - stiffScore * 0.15;
+    let control = 7.2 + stiffScore * 0.65 - Math.abs(balBias) * 0.1;
+    let defense = 7.2 - balBias * 0.65 - stiffScore * 0.2;
+    let ease = 7.0 - stiffScore * 1.2 - Math.max(0, balBias) * 0.45;
 
     if (/tấn\s*công|thiên\s*công|smash/.test(styleText)) {
-        smash += 0.8;
-        control += 0.3;
+        smash += 0.6;
+        control += 0.2;
     }
     if (/toàn\s*diện|công\s*thủ/.test(styleText)) {
-        control += 0.8;
+        control += 0.7;
         speed += 0.4;
         defense += 0.4;
     }
     if (/phản\s*tạt|phòng\s*thủ|tốc\s*độ/.test(styleText)) {
-        speed += 1.0;
-        defense += 1.0;
-        ease += 0.4;
+        speed += 0.9;
+        defense += 0.9;
+        ease += 0.3;
     }
     if (/kiểm\s*soát|điều\s*cầu/.test(styleText)) {
-        control += 1.1;
+        control += 0.9;
     }
     if (/mới\s*chơi|phong\s*trào/.test(levelText)) {
         ease = Math.max(ease, 8);
+        if (stiffScore < 1) smash = Math.min(smash, 8.4);
     } else if (/chuyên\s*nghiệp|nâng\s*cao|khá\s*tốt/.test(levelText)) {
         ease = Math.min(ease, 5);
+    }
+    if (stiffScore < 1.4 || balanceMm < 301) {
+        smash = Math.min(smash, 9.4);
     }
 
     const clamp10 = (v) => Math.max(3, Math.min(10, Math.round(v)));
