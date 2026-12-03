@@ -1434,6 +1434,7 @@ function filterProducts() {
     const mfBrands = getMultiFilterValues("mf-brand");
     const mfStyles = getMultiFilterValues("mf-style");
     const mfWeights = getMultiFilterValues("mf-weight");
+    const mfStatus = getMultiFilterValues("mf-status");
 
     // Sử dụng thuật toán Xếp hạng đa tầng nếu có từ khóa tìm kiếm
     let candidateList = products;
@@ -1499,11 +1500,20 @@ function filterProducts() {
         const weightText = `${product["Tên vợt"] || ""} ${product["Lối đánh"] || ""} ${product["Tình trạng vợt"] || ""} ${product["Thông số"] || ""} ${product["Ghi chú"] || ""}`.toUpperCase();
         const weightOK = !mfWeights.length || mfWeights.some(w => weightText.includes(w));
 
-        return brandOK && styleOK && priceOK && weightOK;
+        const isDep = (typeof isProductDeposited === "function" && isProductDeposited(product)) ||
+            (typeof isProductDepositPending === "function" && isProductDepositPending(product));
+        const availOK = !mfStatus.includes("available") || !isDep;
+        const hotOK = !mfStatus.includes("hot") || (!isDep && typeof isProductHot === "function" && isProductHot(product));
+
+        return brandOK && styleOK && priceOK && weightOK && availOK && hotOK;
     });
 
 
-    if (sort === "discount") {
+    if (sort === "hot") {
+
+        filtered = filtered.filter(p => !(typeof isProductDeposited === "function" && isProductDeposited(p)) && typeof isProductHot === "function" && isProductHot(p));
+
+    } else if (sort === "discount") {
 
         filtered = filtered.filter(p => Boolean(p._discount));
 

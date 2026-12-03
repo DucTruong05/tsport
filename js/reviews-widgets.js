@@ -2542,19 +2542,412 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 actions.className = "u-nav-actions";
                 actions.innerHTML =
                     '<button type="button" class="u-nav-btn ts-cart-nav-btn" id="tsNavCartBtn" title="Giỏ hàng">🛒 <span class="ts-cart-badge" id="tsCartCount">0</span></button>' +
-                    '<button type="button" class="u-nav-btn" id="uNavReviewsBtn">⭐ Đánh giá</button>' +
-                    '<button type="button" class="u-nav-btn" id="uOpenFeedbackBtn">📩 Góp ý</button>' +
-                    '<a class="u-nav-btn" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Zalo<span class="u-nav-zalo-num"> 0395.364.443</span></a>';
+                    '<button type="button" class="u-nav-btn ts-orders-nav-btn" id="tsNavOrdersBtn" title="Lịch sử đơn hàng">📦 <span class="ts-nav-lbl">Đơn hàng</span></button>' +
+                    '<div class="ts-more-wrap">' +
+                        '<button type="button" class="u-nav-btn ts-more-btn" id="tsNavMoreBtn" aria-expanded="false" aria-haspopup="true"><span class="ts-more-desk">⋯ Thêm</span><span class="ts-more-mob">☰ Menu</span></button>' +
+                    '</div>';
                 header.appendChild(actions);
+                if (!document.getElementById("tsNavMoreMenu")) {
+                    document.body.insertAdjacentHTML("beforeend",
+                        '<div class="ts-more-menu" id="tsNavMoreMenu" role="menu">' +
+                            '<button type="button" class="ts-more-item" id="uNavReviewsBtn">⭐ Đánh giá khách hàng</button>' +
+                            '<button type="button" class="ts-more-item" id="uOpenFeedbackBtn">📩 Góp ý / Báo lỗi</button>' +
+                            '<button type="button" class="ts-more-item" id="tsOpenDarkPaletteBtn">🎨 Đổi 4 cặp màu Sáng/Tối</button>' +
+                            '<button type="button" class="ts-more-item ts-more-theme" id="tsMenuThemeBtn">🌓 Đổi giao diện Sáng / Tối</button>' +
+                            '<a class="ts-more-item" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">💬 Nhắn Zalo (0395.364.443)</a>' +
+                            '<a class="ts-more-item" href="https://www.tiktok.com/@tsport2.vt.chnh.hn" target="_blank" rel="noopener noreferrer">🎵 Kênh TikTok TSPORT</a>' +
+                        '</div>'
+                    );
+                }
                 var themeBtn = document.getElementById("themeToggleBtn");
                 if (themeBtn) {
                     themeBtn.classList.add("u-nav-theme-btn");
                     actions.appendChild(themeBtn);
                 }
+                var moreBtn = document.getElementById("tsNavMoreBtn");
+                var moreMenu = document.getElementById("tsNavMoreMenu");
+                if (moreBtn && moreMenu) {
+                    var toggleMoreMenu = function(ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        var willOpen = !moreMenu.classList.contains("is-open");
+                        if (willOpen) {
+                            var r = moreBtn.getBoundingClientRect();
+                            moreMenu.style.top = Math.round(r.bottom + 8) + "px";
+                            moreMenu.style.right = Math.max(10, Math.round(window.innerWidth - r.right)) + "px";
+                        }
+                        moreMenu.classList.toggle("is-open", willOpen);
+                        moreBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+                    };
+                    moreBtn.addEventListener("click", toggleMoreMenu);
+                    document.addEventListener("click", function(ev) {
+                        if (!ev.target.closest("#tsNavMoreBtn") && !ev.target.closest("#tsNavMoreMenu")) {
+                            moreMenu.classList.remove("is-open");
+                            moreBtn.setAttribute("aria-expanded", "false");
+                        }
+                    });
+                    moreMenu.addEventListener("click", function(ev) {
+                        if (ev.target.closest(".ts-more-item")) {
+                            moreMenu.classList.remove("is-open");
+                            moreBtn.setAttribute("aria-expanded", "false");
+                        }
+                    });
+                }
                 document.getElementById("uNavReviewsBtn").onclick = function() {
+                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("reviews");
                     var openAll = document.getElementById("tsrOpenAllBtn");
                     if (openAll) openAll.click();
                 };
+                var menuThemeBtn = document.getElementById("tsMenuThemeBtn");
+                if (menuThemeBtn) {
+                    menuThemeBtn.onclick = function() {
+                        var tb = document.getElementById("themeToggleBtn");
+                        if (tb) tb.click();
+                    };
+                }
+
+                // 4 Calm Light + Dark Theme Pairs
+                var PALETTES = [
+                    { id: "classic", name: "1. Than Chì & Giấy Trắng", light: "#f4f4f5", dark: "#161618" },
+                    { id: "rose", name: "2. Hồng Trắng Loang & Đen Nhung", light: "#fbcfe8", dark: "#141416" },
+                    { id: "sky", name: "3. Trắng Băng Loang & Đêm Khói", light: "#dbeafe", dark: "#141920" },
+                    { id: "sand", name: "4. Nắng Nhạt Loang & Đen Olive", light: "#fef3c7", dark: "#171814" }
+                ];
+                var applyPalette = function(palId) {
+                    var chosen = palId || "classic";
+                    if (chosen === "classic") {
+                        document.documentElement.removeAttribute("data-palette");
+                    } else {
+                        document.documentElement.setAttribute("data-palette", chosen);
+                    }
+                    try { localStorage.setItem("tsport_palette", chosen); } catch (_) {}
+                    document.querySelectorAll("#tsDarkStyleGrid .ts-theme-opt").forEach(function(btn) {
+                        btn.classList.toggle("is-active", btn.getAttribute("data-style-id") === chosen);
+                    });
+                };
+                try {
+                    var savedPal = localStorage.getItem("tsport_palette");
+                    if (savedPal) applyPalette(savedPal);
+                } catch (_) {}
+
+                var darkPalBtn = document.getElementById("tsOpenDarkPaletteBtn");
+                if (darkPalBtn) {
+                    darkPalBtn.onclick = function() {
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("darkPalette");
+                        var bd = document.getElementById("tsDarkPaletteBackdrop");
+                        if (!bd) {
+                            var gridHtml = PALETTES.map(function(s) {
+                                return '<button type="button" class="ts-theme-opt" data-style-id="' + s.id + '">' +
+                                    '<span class="ts-theme-swatch" style="background:linear-gradient(135deg, ' + s.light + ' 50%, ' + s.dark + ' 50%);"></span>' +
+                                    '<span class="ts-theme-lbl">' + s.name + '</span>' +
+                                    '<span class="ts-theme-check" aria-hidden="true">✓</span>' +
+                                '</button>';
+                            }).join("");
+                            document.body.insertAdjacentHTML("beforeend",
+                                '<div id="tsDarkPaletteBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Chọn cặp màu Sáng Tối">' +
+                                    '<div class="u-ai-dialog" style="max-width:460px;">' +
+                                        '<div class="u-ai-head">' +
+                                            '<div class="u-ai-title">🎨 Chọn cặp màu Sáng / Tối dịu mắt</div>' +
+                                            '<button type="button" class="u-ai-close" id="tsDarkPaletteCloseBtn" aria-label="Đóng">✕</button>' +
+                                        '</div>' +
+                                        '<div class="u-ai-body">' +
+                                            '<div id="tsDarkStyleGrid" class="ts-theme-grid">' + gridHtml + '</div>' +
+                                            '<div style="margin-top:12px;display:flex;justify-content:flex-end;">' +
+                                                '<button type="button" class="u-nav-btn" id="tsPalToggleModeBtn">🌓 Đổi thử Sáng ↔ Tối</button>' +
+                                            '</div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>'
+                            );
+                            bd = document.getElementById("tsDarkPaletteBackdrop");
+                            document.getElementById("tsDarkPaletteCloseBtn").onclick = function() {
+                                bd.classList.remove("is-open");
+                                if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                            };
+                            bd.addEventListener("click", function(ev) {
+                                if (ev.target === bd) {
+                                    bd.classList.remove("is-open");
+                                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                                }
+                            });
+                            document.getElementById("tsDarkStyleGrid").addEventListener("click", function(ev) {
+                                var opt = ev.target.closest(".ts-theme-opt[data-style-id]");
+                                if (opt) applyPalette(opt.getAttribute("data-style-id"));
+                            });
+                            document.getElementById("tsPalToggleModeBtn").onclick = function() {
+                                var tb = document.getElementById("themeToggleBtn");
+                                if (tb) tb.click();
+                            };
+                        }
+                        var cur = document.documentElement.getAttribute("data-palette") || "classic";
+                        document.querySelectorAll("#tsDarkStyleGrid .ts-theme-opt").forEach(function(btn) {
+                            btn.classList.toggle("is-active", btn.getAttribute("data-style-id") === cur);
+                        });
+                        bd.classList.add("is-open");
+                    };
+                }
+            }
+
+            // Unified View Switcher: Desktop overlays keep detail open underneath; Mobile switches cleanly
+            window.tsSwitchView = function(target, fromModalClose) {
+                var isMobile = window.innerWidth <= 768;
+                var isFullPage = (target === "home" || target === "compare" || target === "string");
+                if (!fromModalClose && (isMobile || isFullPage)) {
+                    if (typeof closeDetail === "function" && document.body.classList.contains("is-detail-open")) {
+                        closeDetail();
+                    }
+                }
+                if (target !== "compare") document.body.classList.remove("is-compare-page");
+                if (target !== "string") document.body.classList.remove("is-string-page");
+
+                var modalMap = {
+                    ai: "uAiBackdrop",
+                    orders: "tsOrdersBackdrop",
+                    cart: "tsCartBackdrop",
+                    blind: "tsBlindBagBackdrop",
+                    reviews: "tsrAllBackdrop",
+                    feedback: "uFeedbackBackdrop",
+                    darkPalette: "tsDarkPaletteBackdrop"
+                };
+                Object.keys(modalMap).forEach(function(k) {
+                    if (k !== target) {
+                        var el = document.getElementById(modalMap[k]);
+                        if (el) el.classList.remove("is-open");
+                    }
+                });
+                var moreMenuEl = document.getElementById("tsNavMoreMenu");
+                if (moreMenuEl) moreMenuEl.classList.remove("is-open");
+
+                var activeMap = { home: "tsMobHomeBtn", compare: "tsMobCompareBtn", ai: "tsMobAiBtn", orders: "tsMobOrdersBtn" };
+                document.querySelectorAll("#tsMobileBottomNav .ts-mob-nav-item").forEach(function(btn) {
+                    btn.classList.toggle("is-active", btn.id === activeMap[target]);
+                });
+            };
+
+            // Mobile Bottom Navigation Bar (4 core actions, <= 5 rule)
+            if (!document.getElementById("tsMobileBottomNav")) {
+                document.body.insertAdjacentHTML("beforeend",
+                    '<nav id="tsMobileBottomNav" class="ts-mob-bottom-nav" aria-label="Điều hướng nhanh">' +
+                        '<button type="button" class="ts-mob-nav-item is-active" id="tsMobHomeBtn"><span class="ts-mob-ic">🏸</span><span>Kho vợt</span></button>' +
+                        '<button type="button" class="ts-mob-nav-item" id="tsMobCompareBtn"><span class="ts-mob-ic">⚖️</span><span>So sánh</span></button>' +
+                        '<button type="button" class="ts-mob-nav-item" id="tsMobAiBtn"><span class="ts-mob-ic">💬</span><span>Tư vấn AI</span></button>' +
+                        '<button type="button" class="ts-mob-nav-item" id="tsMobOrdersBtn"><span class="ts-mob-ic">📦</span><span>Đơn hàng</span></button>' +
+                    '</nav>'
+                );
+                document.getElementById("tsMobHomeBtn").onclick = function() {
+                    window.tsSwitchView("home");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                };
+                document.getElementById("tsMobCompareBtn").onclick = function() {
+                    window.tsSwitchView("compare");
+                    var b = document.getElementById("tsStickyCompareBtn");
+                    if (b) b.click();
+                };
+                document.getElementById("tsMobAiBtn").onclick = function() {
+                    window.tsSwitchView("ai");
+                    var bd = document.getElementById("uAiBackdrop");
+                    if (bd) bd.classList.add("is-open");
+                };
+                document.getElementById("tsMobOrdersBtn").onclick = function() {
+                    window.tsSwitchView("orders");
+                    if (window.tsOrders && typeof window.tsOrders.open === "function") window.tsOrders.open();
+                };
+            }
+
+            // Initialize TSPORT Order History (Cách 2: LocalStorage + SĐT/Mã vợt Masked Lookup)
+            if (!window.tsOrders) {
+                var ORDERS_KEY = "tsport_my_orders_v1";
+                var readLocalOrders = function() {
+                    try {
+                        var arr = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+                        return Array.isArray(arr) ? arr : [];
+                    } catch (_) { return []; }
+                };
+                var writeLocalOrders = function(list) {
+                    try { localStorage.setItem(ORDERS_KEY, JSON.stringify((list || []).slice(0, 20))); } catch (_) {}
+                };
+                var statusBadgeHtml = function(st) {
+                    var s = String(st || "PENDING").toUpperCase();
+                    if (s === "CONFIRMED" || s === "ĐÃ ĐẶT CỌC") return '<span class="ts-ord-badge is-ok">✅ Đã xác nhận cọc</span>';
+                    if (s === "CANCELLED") return '<span class="ts-ord-badge is-cancel">❌ Đã hủy</span>';
+                    if (s === "EXPIRED") return '<span class="ts-ord-badge is-exp">⌛ Hết hạn giữ</span>';
+                    return '<span class="ts-ord-badge is-pending">⏳ Chờ shop duyệt</span>';
+                };
+                var renderOrderCard = function(o) {
+                    var esc = typeof escapeHTML === "function" ? escapeHTML : function(x) { return String(x || "").replace(/</g, "&lt;"); };
+                    var amtStr = Number(o.amount || 0) > 0 ? Number(o.amount).toLocaleString("vi-VN") + "đ" : "35.000đ";
+                    var trk = String(o.trackingCode || "").trim().toUpperCase();
+                    var trkHtml = trk
+                        ? '<div class="ts-ord-spx-box">' +
+                            '<div class="ts-ord-spx-row">' +
+                                '<span>🚚 Mã vận đơn SPX: <strong class="ts-ord-spx-code">' + esc(trk) + '</strong></span>' +
+                                '<div class="ts-ord-spx-acts">' +
+                                    '<button type="button" class="ts-ord-copy-btn" data-copy-trk="' + esc(trk) + '">📋 Copy mã</button>' +
+                                    '<a class="ts-ord-spx-link" href="https://spx.vn/" target="_blank" rel="noopener noreferrer">Tra cứu SPX ↗</a>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="ts-ord-spx-note">📦 Shop vận chuyển bằng <strong>SPX</strong> — bạn bấm <strong>Copy mã</strong> rồi lên trang tra cứu SPX dán vào là xem được hành trình đơn nhé!</div>' +
+                          '</div>'
+                        : '<div class="ts-ord-spx-wait">' +
+                            '<span>🚚 Vận chuyển: <strong>SPX</strong> (Chờ shop dán mã vận đơn)</span>' +
+                            '<a class="ts-ord-spx-link" href="https://spx.vn/" target="_blank" rel="noopener noreferrer">Trang SPX ↗</a>' +
+                          '</div>';
+                    return '<div class="ts-ord-card">' +
+                        '<div class="ts-ord-top">' +
+                            '<span class="ts-ord-code">#' + esc(o.code || "") + '</span>' +
+                            statusBadgeHtml(o.status) +
+                        '</div>' +
+                        '<div class="ts-ord-name">' + esc(o.racketName || "Vợt cầu lông") + '</div>' +
+                        '<div class="ts-ord-meta">' +
+                            (o.time ? '<span>🕒 ' + esc(o.time) + '</span>' : '') +
+                            '<span>💳 Đã gửi: <strong>' + amtStr + '</strong></span>' +
+                            (o.codPrice ? '<span>📦 COD: <strong>' + esc(o.codPrice) + '</strong></span>' : '') +
+                            (o.voucherNote ? '<span>🎁 Voucher: <strong>' + esc(o.voucherNote) + '</strong></span>' : '') +
+                            (o.customerMasked ? '<span>👤 ' + esc(o.customerMasked) + '</span>' : '') +
+                        '</div>' +
+                        trkHtml +
+                    '</div>';
+                };
+                var renderLocalOrdersList = async function() {
+                    var listEl = document.getElementById("tsOrdersLocalList");
+                    if (!listEl) return;
+                    var orders = readLocalOrders();
+                    if (!orders.length) {
+                        listEl.innerHTML = '<div class="ts-ord-empty">Chưa có đơn hàng nào lưu trên máy này. Nếu bạn đặt từ máy khác, hãy dùng khung <strong>Tra cứu đơn</strong> bên trên nhé!</div>';
+                        return;
+                    }
+                    // Sync status silently from deposits endpoint (zero PII)
+                    try {
+                        var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                        if (baseUrl) {
+                            var resp = await fetch(baseUrl + "?action=deposits&_t=" + Date.now());
+                            var depData = await resp.json();
+                            if (depData && depData.ok) {
+                                var confSet = new Set((depData.confirmed || []).map(function(x) { return String(x).toUpperCase(); }));
+                                var pendSet = new Set((depData.pending || []).map(function(x) { return String(x).toUpperCase(); }));
+                                var nowMs = Date.now();
+                                orders = orders.map(function(o) {
+                                    var parts = String(o.code || "").toUpperCase().split(/[,\s]+/).filter(Boolean);
+                                    if (parts.some(function(c) { return confSet.has(c); })) o.status = "CONFIRMED";
+                                    else if (parts.some(function(c) { return pendSet.has(c); })) o.status = "PENDING";
+                                    else if (o.status === "PENDING" && o.expiresAtMs && nowMs > o.expiresAtMs) o.status = "EXPIRED";
+                                    else if (o.status === "PENDING" && (!o.createdAtMs || (nowMs - o.createdAtMs > 60000))) o.status = "CANCELLED";
+                                    return o;
+                                });
+                                // Đồng bộ mã vận đơn riêng tư cho các đơn có lưu SĐT trên máy (tối đa 3 đơn gần nhất)
+                                for (var li = 0; li < orders.length && li < 3; li++) {
+                                    var ord = orders[li];
+                                    var firstC = String(ord.code || "").toUpperCase().split(/[,\s]+/).filter(Boolean)[0] || "";
+                                    if (ord.lookupPhone && firstC && !ord.trackingCode) {
+                                        try {
+                                            var lr = await fetch(baseUrl + "?action=order_lookup&phone=" + encodeURIComponent(ord.lookupPhone) + "&code=" + encodeURIComponent(firstC) + "&_t=" + Date.now());
+                                            var ld = await lr.json();
+                                            if (ld && ld.ok && ld.orders && ld.orders[0] && ld.orders[0].trackingCode) {
+                                                ord.trackingCode = ld.orders[0].trackingCode;
+                                            }
+                                        } catch (_) {}
+                                    }
+                                }
+                                writeLocalOrders(orders);
+                            }
+                        }
+                    } catch (_) {}
+                    listEl.innerHTML = orders.map(renderOrderCard).join("");
+                };
+                window.tsOrders = {
+                    saveLocalOrder: function(ord) {
+                        if (!ord || !ord.code) return;
+                        var list = readLocalOrders();
+                        list.unshift(ord);
+                        writeLocalOrders(list);
+                    },
+                    open: function() {
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("orders");
+                        var bd = document.getElementById("tsOrdersBackdrop");
+                        if (!bd) {
+                            document.body.insertAdjacentHTML("beforeend",
+                                '<div id="tsOrdersBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Lịch sử đơn hàng TSPORT">' +
+                                    '<div class="u-ai-dialog" style="max-width:540px;">' +
+                                        '<div class="u-ai-head">' +
+                                            '<div class="u-ai-title">📦 Lịch sử &amp; Tra cứu đơn hàng</div>' +
+                                            '<button type="button" class="u-ai-close" id="tsOrdersCloseBtn" aria-label="Đóng">✕</button>' +
+                                        '</div>' +
+                                        '<div class="u-ai-body ts-ord-body">' +
+                                            '<div class="ts-ord-lookup-box">' +
+                                                '<div class="ts-ord-sec-title">🔍 Tra cứu đơn từ máy khác (Bảo mật)</div>' +
+                                                '<div class="ts-ord-lookup-row">' +
+                                                    '<input id="tsOrdLookupPhone" class="tsd-input" type="tel" placeholder="SĐT đã đặt (VD: 0912...)" maxlength="15">' +
+                                                    '<input id="tsOrdLookupCode" class="tsd-input" type="text" placeholder="Mã vợt (VD: YN101)" maxlength="20">' +
+                                                    '<button type="button" id="tsOrdLookupBtn" class="u-ai-submit" style="white-space:nowrap;">Tra cứu</button>' +
+                                                '</div>' +
+                                                '<div id="tsOrdLookupResult" class="ts-ord-lookup-res"></div>' +
+                                            '</div>' +
+                                            '<div class="ts-ord-sec-title" style="margin-top:14px;">📱 Đơn đặt gần đây trên máy này</div>' +
+                                            '<div id="tsOrdersLocalList" class="ts-ord-list">Đang đồng bộ trạng thái...</div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>'
+                            );
+                            bd = document.getElementById("tsOrdersBackdrop");
+                            bd.addEventListener("click", function(ev) {
+                                var cBtn = ev.target.closest(".ts-ord-copy-btn[data-copy-trk]");
+                                if (cBtn) {
+                                    var codeVal = cBtn.getAttribute("data-copy-trk") || "";
+                                    if (typeof copyTextToClipboard === "function") copyTextToClipboard(codeVal);
+                                    else if (navigator.clipboard) navigator.clipboard.writeText(codeVal).catch(function() {});
+                                    var oldT = cBtn.textContent;
+                                    cBtn.textContent = "✓ Đã copy";
+                                    setTimeout(function() { cBtn.textContent = oldT; }, 1800);
+                                }
+                            });
+                            document.getElementById("tsOrdersCloseBtn").onclick = function() {
+                                bd.classList.remove("is-open");
+                                if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                            };
+                            bd.addEventListener("click", function(ev) {
+                                if (ev.target === bd) {
+                                    bd.classList.remove("is-open");
+                                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                                }
+                            });
+                            document.getElementById("tsOrdLookupBtn").onclick = async function() {
+                                var pEl = document.getElementById("tsOrdLookupPhone");
+                                var cEl = document.getElementById("tsOrdLookupCode");
+                                var resEl = document.getElementById("tsOrdLookupResult");
+                                var btn = document.getElementById("tsOrdLookupBtn");
+                                var phone = pEl ? pEl.value.trim() : "";
+                                var code = cEl ? cEl.value.trim().toUpperCase() : "";
+                                if (phone.replace(/\D/g, "").length < 9 || !code) {
+                                    resEl.innerHTML = '<div class="tsd-voucher-msg is-error">⚠️ Nhập đúng cả SĐT và Mã vợt đã đặt để tra cứu bảo mật.</div>';
+                                    return;
+                                }
+                                btn.disabled = true;
+                                btn.textContent = "⏳...";
+                                try {
+                                    var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                                    var r = await fetch(baseUrl + "?action=order_lookup&phone=" + encodeURIComponent(phone) + "&code=" + encodeURIComponent(code) + "&_t=" + Date.now());
+                                    var d = await r.json();
+                                    if (!d || !d.ok) {
+                                        resEl.innerHTML = '<div class="tsd-voucher-msg is-error">❌ ' + ((d && d.error) || "Không tra cứu được.") + '</div>';
+                                    } else if (!d.orders || !d.orders.length) {
+                                        resEl.innerHTML = '<div class="tsd-voucher-msg is-error">Không tìm thấy đơn khớp với SĐT + Mã vợt này.</div>';
+                                    } else {
+                                        resEl.innerHTML = d.orders.map(renderOrderCard).join("");
+                                    }
+                                } catch (_) {
+                                    resEl.innerHTML = '<div class="tsd-voucher-msg is-error">⚠️ Lỗi kết nối, vui lòng thử lại.</div>';
+                                } finally {
+                                    btn.disabled = false;
+                                    btn.textContent = "Tra cứu";
+                                }
+                            };
+                        }
+                        bd.classList.add("is-open");
+                        renderLocalOrdersList();
+                    }
+                };
+                var ordNavBtn = document.getElementById("tsNavOrdersBtn");
+                if (ordNavBtn) ordNavBtn.onclick = window.tsOrders.open;
             }
 
             // Initialize TSPORT Multi-Item Cart (Flat 35k shipping/deposit for 2-3+ items)
@@ -2614,8 +3007,16 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div>'
                     );
                     bd = document.getElementById("tsCartBackdrop");
-                    document.getElementById("tsCartCloseBtn").onclick = function() { bd.classList.remove("is-open"); };
-                    bd.addEventListener("click", function(ev) { if (ev.target === bd) bd.classList.remove("is-open"); });
+                    document.getElementById("tsCartCloseBtn").onclick = function() {
+                        bd.classList.remove("is-open");
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                    };
+                    bd.addEventListener("click", function(ev) {
+                        if (ev.target === bd) {
+                            bd.classList.remove("is-open");
+                            if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                        }
+                    });
                     return bd;
                 };
                 var renderCartModal = function() {
@@ -2669,6 +3070,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     };
                     document.getElementById("tsCartCheckoutBtn").onclick = function() {
                         bd.classList.remove("is-open");
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
                         if (typeof openDepositModal === "function") {
                             openDepositModal(items);
                         }
@@ -2709,6 +3111,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         syncCartUI();
                     },
                     open: function() {
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("cart");
                         renderCartModal();
                         var bd = document.getElementById("tsCartBackdrop");
                         if (bd) bd.classList.add("is-open");
@@ -2717,6 +3120,92 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 var navCartBtn = document.getElementById("tsNavCartBtn");
                 if (navCartBtn) navCartBtn.onclick = window.tsCart.open;
                 syncCartUI();
+            }
+
+            // 🎁 TÚI MÙ EVENT MODAL + VOUCHER CHECKER
+            if (!window._tsBlindBagWired) {
+                window._tsBlindBagWired = true;
+                var openBlindBagModal = function(racketCode) {
+                    window._tsBlindCurrentCode = String(racketCode || "").trim().toUpperCase();
+                    var bd = document.getElementById("tsBlindBagBackdrop");
+                    if (!bd) {
+                        document.body.insertAdjacentHTML("beforeend",
+                            '<div id="tsBlindBagBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Sự kiện Túi Mù TSPORT">' +
+                                '<div class="u-ai-dialog" style="max-width:500px;">' +
+                                    '<div class="u-ai-head">' +
+                                        '<div class="u-ai-title">🎁 Săn Túi Mù — Mã Giảm Giá</div>' +
+                                        '<button type="button" class="u-ai-close" id="tsBlindBagCloseBtn" aria-label="Đóng">✕</button>' +
+                                    '</div>' +
+                                    '<div class="u-ai-body ts-blind-body">' +
+                                        '<div class="ts-blind-steps">' +
+                                            '<div class="ts-blind-step"><strong>Bước 1:</strong> Xem hết video TikTok của TSPORT để tìm đúng 2 mã vợt có giấu mã giảm giá.</div>' +
+                                            '<div class="ts-blind-step"><strong>Bước 2:</strong> Bấm <strong>Follow kênh + Comment</strong> dưới video event để shop kiểm tra.</div>' +
+                                            '<div class="ts-blind-step"><strong>Bước 3:</strong> Nhập mã giảm giá bên dưới (hoặc nhập trực tiếp trong khung Thanh toán).</div>' +
+                                            '<div class="ts-blind-step"><strong>Bước 4:</strong> Sau khi nhận được vợt/quà, hãy comment (+ ảnh không bắt buộc) dưới video event nhé!</div>' +
+                                        '</div>' +
+                                        '<a href="https://www.tiktok.com/@tsport2.vt.chnh.hn" target="_blank" rel="noopener noreferrer" class="u-nav-btn ts-blind-tt-btn">🎵 Mở kênh TikTok TSPORT (Follow &amp; CMT)</a>' +
+                                        '<div class="ts-blind-form">' +
+                                            '<input id="tsBlindVoucherInput" class="tsd-input" type="text" maxlength="32" placeholder="Nhập mã giảm giá bạn săn được...">' +
+                                            '<button type="button" id="tsBlindCheckBtn" class="u-ai-submit">🎁 Kiểm tra &amp; Lưu mã giảm giá</button>' +
+                                            '<div id="tsBlindStatusMsg" class="tsd-voucher-msg" style="display:none;"></div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>'
+                        );
+                        bd = document.getElementById("tsBlindBagBackdrop");
+                        document.getElementById("tsBlindBagCloseBtn").onclick = function() { bd.classList.remove("is-open"); };
+                        bd.addEventListener("click", function(ev) { if (ev.target === bd) bd.classList.remove("is-open"); });
+                        document.getElementById("tsBlindCheckBtn").onclick = async function() {
+                            var vEl = document.getElementById("tsBlindVoucherInput");
+                            var mEl = document.getElementById("tsBlindStatusMsg");
+                            var btn = document.getElementById("tsBlindCheckBtn");
+                            var vCode = vEl ? vEl.value.trim().toUpperCase() : "";
+                            if (!vCode) {
+                                mEl.style.display = "block";
+                                mEl.className = "tsd-voucher-msg is-error";
+                                mEl.textContent = "⚠️ Vui lòng nhập mã giảm giá!";
+                                return;
+                            }
+                            btn.disabled = true;
+                            btn.textContent = "⏳ Đang kiểm tra mã...";
+                            try {
+                                var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                                var codeQ = window._tsBlindCurrentCode ? ("&code=" + encodeURIComponent(window._tsBlindCurrentCode)) : "";
+                                var resp = await fetch(baseUrl + "?action=check_voucher&voucher=" + encodeURIComponent(vCode) + codeQ + "&_t=" + Date.now());
+                                var data = await resp.json();
+                                mEl.style.display = "block";
+                                if (data && data.ok) {
+                                    try {
+                                        sessionStorage.setItem("tsport_pending_voucher", data.voucher);
+                                        sessionStorage.setItem("tsport_pending_voucher_info", JSON.stringify({
+                                            code: data.voucher,
+                                            discountK: Number(data.discountK || 0),
+                                            allowedCodes: String(data.allowedCodes || "")
+                                        }));
+                                    } catch (_) {}
+                                    if (typeof window.refreshDetailVoucherPrice === "function") {
+                                        window.refreshDetailVoucherPrice();
+                                    }
+                                    mEl.className = "tsd-voucher-msg is-ok";
+                                    mEl.textContent = "✅ Đã áp dụng mã " + data.voucher + " (-" + data.discountK + "k)! Giá trên web đã được tự động trừ — bạn bấm Thanh toán là giữ nguyên giá giảm!";
+                                } else {
+                                    mEl.className = "tsd-voucher-msg is-error";
+                                    mEl.textContent = "❌ " + ((data && data.error) || "Mã không hợp lệ hoặc đã hết lượt.");
+                                }
+                            } catch (_) {
+                                mEl.style.display = "block";
+                                mEl.className = "tsd-voucher-msg is-error";
+                                mEl.textContent = "⚠️ Không kiểm tra được lúc này, bạn thử lại sau vài giây nhé.";
+                            } finally {
+                                btn.disabled = false;
+                                btn.textContent = "🎁 Kiểm tra & Lưu mã giảm giá";
+                            }
+                        };
+                    }
+                    bd.classList.add("is-open");
+                };
+                window.openBlindBagModal = openBlindBagModal;
             }
 
             // Pin Quick Search right below sticky header + Desktop 3 Quick Tool Buttons inside header center
@@ -2748,15 +3237,18 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 else header.appendChild(toolsBar);
 
                 document.getElementById("tsStickyAiBtn").onclick = function() {
+                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("ai");
                     var bd = document.getElementById("uAiBackdrop");
                     if (bd) bd.classList.add("is-open");
                 };
                 document.getElementById("tsStickyCompareBtn").onclick = function() {
+                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("compare");
                     window._tsportCompareReturnProduct = null;
                     if (typeof window.openComparePage === "function") window.openComparePage();
                     else if (typeof openSmartCompareModal === "function") openSmartCompareModal();
                 };
                 document.getElementById("tsStickyStringBtn").onclick = function() {
+                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("string");
                     var strBodyEl = document.getElementById("uStrPageBody");
                     if (strBodyEl && !strBodyEl.innerHTML.trim()) {
                         var sg = document.querySelector("#uStringGuideBackdrop .u-ai-body");
@@ -2831,22 +3323,22 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     sucView.classList.add("is-confirmed");
                     sucView.classList.remove("is-waiting");
                     if (iconEl) iconEl.textContent = "✓";
-                    if (titleEl) titleEl.textContent = "ĐÃ CỌC VỢT THÀNH CÔNG";
+                    if (titleEl) titleEl.textContent = "ĐÃ XÁC NHẬN ĐƠN HÀNG";
                     if (descEl) {
-                        descEl.innerHTML = 'Shop đã xác nhận nhận cọc cho mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong> và khóa giữ cây vợt này riêng cho bạn.';
+                        descEl.innerHTML = 'Shop đã xác nhận đơn cho mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'này') + '</strong> và giữ hàng riêng để chuẩn bị gửi cho bạn.';
                     }
-                    if (zaloBtn) zaloBtn.textContent = "💬 Nhắn Zalo 0395.364.443 gửi địa chỉ ship";
+                    if (zaloBtn) zaloBtn.textContent = "💬 Nhắn Zalo 0395.364.443 nếu cần hỗ trợ";
                 } else {
                     sucView.classList.remove("is-confirmed");
                     sucView.classList.add("is-waiting");
-                    if (iconEl) iconEl.textContent = "⏳";
-                    if (titleEl) titleEl.textContent = "ĐANG CHỜ SHOP XÁC NHẬN";
+                    if (iconEl) iconEl.textContent = "🎉";
+                    if (titleEl) titleEl.textContent = "CẢM ƠN BẠN ĐÃ MUA HÀNG";
                     if (descEl) {
-                        descEl.innerHTML = 'Đã gửi thông tin chuyển khoản cho ' +
+                        descEl.innerHTML = 'Vui lòng chờ shop xác nhận đơn ' +
                             (racketName ? ('<strong>' + escapeHTML(racketName) + '</strong> ') : '') +
-                            '(mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong>). Giữ nguyên cửa sổ này — khi shop duyệt xong sẽ tự động báo <strong>Đã cọc vợt thành công</strong>!';
+                            '(<strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong>).<br>Giữ nguyên cửa sổ này — khi shop duyệt xong sẽ tự động báo <strong>Đã xác nhận thành công</strong>!';
                     }
-                    if (zaloBtn) zaloBtn.textContent = "💬 Nhắn Zalo để shop duyệt nhanh";
+                    if (zaloBtn) zaloBtn.textContent = "💬 Nhắn tin về Zalo để xác nhận nhanh hơn";
                 }
                 sucView.style.display = "block";
             } else {
@@ -2861,18 +3353,22 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             if (!depModal) return;
             var normCode = String(code || "").trim().toUpperCase();
             window._tsportWaitingDepositCode = normCode;
-            var alreadyConfirmed = normCode && typeof isProductDeposited === "function" && isProductDeposited({ "Mã": normCode });
+            var firstCode = normCode.split(/[,\s]+/).filter(Boolean)[0] || normCode;
+            var alreadyConfirmed = firstCode && typeof isProductDeposited === "function" && isProductDeposited({ "Mã": firstCode });
             setDepositSuccessView(!!alreadyConfirmed, normCode, !alreadyConfirmed, racketName);
         };
 
         function checkDepositConfirmedUI() {
             if (!depModal || !depModal.classList.contains("is-open")) return;
             var code = getOpenDepositCode();
-            var confirmed = code && typeof isProductDeposited === "function" && isProductDeposited({ "Mã": code });
+            var waitRaw = String(window._tsportWaitingDepositCode || "").toUpperCase();
+            var waitParts = waitRaw ? waitRaw.split(/[,\s]+/).filter(Boolean) : [];
+            var checkCode = waitParts[0] || code;
+            var confirmed = checkCode && typeof isProductDeposited === "function" && isProductDeposited({ "Mã": checkCode });
             if (confirmed) {
-                setDepositSuccessView(true, code, false);
-            } else if (window._tsportWaitingDepositCode && String(code || "").toUpperCase() === window._tsportWaitingDepositCode) {
-                // Giữ nguyên cửa sổ chờ xác nhận, không quay ngược lại form QR
+                setDepositSuccessView(true, waitRaw || code, false);
+            } else if (waitParts.length && (!code || waitParts.indexOf(String(code).toUpperCase()) !== -1)) {
+                // Giữ nguyên cửa sổ cảm ơn & chờ xác nhận, không quay ngược lại form QR
                 return;
             } else {
                 setDepositSuccessView(false, code, false);
@@ -3394,8 +3890,16 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         }
 
         var backdrop = document.getElementById("uAiBackdrop");
-        document.getElementById("uAiCloseBtn").onclick = function() { backdrop.classList.remove("is-open"); };
-        backdrop.addEventListener("click", function(e) { if (e.target === backdrop) backdrop.classList.remove("is-open"); });
+        document.getElementById("uAiCloseBtn").onclick = function() {
+            backdrop.classList.remove("is-open");
+            if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+        };
+        backdrop.addEventListener("click", function(e) {
+            if (e.target === backdrop) {
+                backdrop.classList.remove("is-open");
+                if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+            }
+        });
 
         document.querySelectorAll(".u-ai-tab").forEach(function(tab) {
             tab.onclick = function() {
@@ -4565,12 +5069,17 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             var racketsOnly = list.filter(function(p) {
                 return !(typeof detectProductAccessoryType === "function" && detectProductAccessoryType(p["Lối đánh"], p["Tên vợt"]));
             });
-            var cSlots = [
-                args[0] || racketsOnly[0] || null,
-                args[1] || racketsOnly[1] || null,
-                args[2] || racketsOnly[2] || null
-            ];
-            if (args[3]) cSlots.push(args[3]);
+            var cSlots;
+            if (args.length === 0) {
+                var pool = racketsOnly.slice();
+                var r1 = pool.length ? pool.splice(Math.floor(Math.random() * pool.length), 1)[0] : null;
+                var r2 = pool.length ? pool.splice(Math.floor(Math.random() * pool.length), 1)[0] : null;
+                cSlots = [r1, r2];
+            } else if (args.length === 1) {
+                cSlots = [args[0], null];
+            } else {
+                cSlots = args.slice(0, 4);
+            }
 
             function kbMapVal(val, map) {
                 var k = String(val || "").toLowerCase().trim();

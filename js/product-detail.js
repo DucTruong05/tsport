@@ -630,6 +630,7 @@ async function showDetail(product) {
         "none";
 
 
+    window._currentDetailProduct = product;
     const detail =
         document.getElementById(
             "detail"
@@ -773,6 +774,9 @@ async function showDetail(product) {
 
             <div class="detail-price-row">
                 ${renderDetailPriceHTML(product)}
+                ${(!isDeposited && !isDepositPending)
+                    ? `<button type="button" id="detailBlindBagBtn" class="detail-blind-btn" title="Săn Túi Mù &amp; Nhập mã giảm giá">🎁 Túi mù</button>`
+                    : ""}
             </div>
 
             <div class="detail-section-label">
@@ -901,6 +905,15 @@ async function showDetail(product) {
         detailCartBtn.addEventListener("click", () => {
             if (window.tsCart && typeof window.tsCart.toggle === "function") {
                 window.tsCart.toggle(product);
+            }
+        });
+    }
+
+    const detailBlindBtn = document.getElementById("detailBlindBagBtn");
+    if (detailBlindBtn) {
+        detailBlindBtn.addEventListener("click", () => {
+            if (typeof window.openBlindBagModal === "function") {
+                window.openBlindBagModal(racketCode);
             }
         });
     }
@@ -1494,6 +1507,7 @@ window.addEventListener(
 let currentDepositProduct = null;
 let currentDepositItems = [];
 let currentPaymentMode = "deposit";
+let currentAppliedVoucher = null;
 
 function getDepositItemsWebPriceVnd_(items) {
     const list = Array.isArray(items) && items.length ? items : (currentDepositProduct ? [currentDepositProduct] : []);
@@ -1546,15 +1560,27 @@ function updatePayModeAndQr_() {
     const fullSubEl = document.getElementById("tsdFullPaySub");
 
     const items = currentDepositItems.length ? currentDepositItems : [currentDepositProduct];
-    const fullVnd = getDepositItemsWebPriceVnd_(items);
+    const baseFullVnd = getDepositItemsWebPriceVnd_(items);
+    const discountVnd = (currentAppliedVoucher && currentAppliedVoucher.discountK > 0) ? (currentAppliedVoucher.discountK * 1000) : 0;
+    const fullVnd = baseFullVnd > 0 ? Math.max(35000, baseFullVnd - discountVnd) : 0;
     const depositAmt = Number((typeof TSPORT_DEPOSIT_CONFIG !== "undefined" && TSPORT_DEPOSIT_CONFIG.depositAmount) || 35000);
     const payAmt = (currentPaymentMode === "full" && fullVnd > 0) ? fullVnd : depositAmt;
     const phoneVal = phoneInput ? phoneInput.value.trim() : "";
 
     if (fullSubEl) {
         fullSubEl.textContent = fullVnd > 0
-            ? ("CK đủ " + fullVnd.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
+            ? ("CK đủ " + fullVnd.toLocaleString("vi-VN") + "đ" + (discountVnd > 0 ? ` (Đã giảm ${currentAppliedVoucher.discountK}k)` : " (Thanh toán 100%)"))
             : "Chuyển khoản 100% giá trị đơn hàng";
+    }
+    const summaryPriceWrap = document.getElementById("tsdSummaryPriceWrap");
+    if (summaryPriceWrap && baseFullVnd > 0) {
+        const baseK = Math.round(baseFullVnd / 1000);
+        const finalK = Math.round(fullVnd / 1000);
+        if (discountVnd > 0 && currentAppliedVoucher) {
+            summaryPriceWrap.innerHTML = `Tổng giá: <s style="opacity:0.55;">${baseK}k</s> <strong style="color:#dc2626;">${finalK}k</strong> <span style="color:#b45309;font-size:11.5px;font-weight:700;">(-${currentAppliedVoucher.discountK}k mã ${escapeHTML(currentAppliedVoucher.code)})</span>`;
+        } else {
+            summaryPriceWrap.innerHTML = `Tổng giá: <strong>${baseK}k</strong>`;
+        }
     }
     if (amountLabelEl) {
         amountLabelEl.textContent = currentPaymentMode === "full" ? "Số tiền thanh toán" : "Số tiền cọc";
@@ -1587,6 +1613,38 @@ function openDepositModal(productOrItems) {
     currentDepositItems = itemsList;
     currentDepositProduct = itemsList[0];
     currentPaymentMode = "deposit";
+    currentAppliedVoucher = null;
+    window._tsportWaitingDepositCode = "";
+
+    const vInp = document.getElementById("tsdVoucherInput");
+    const vMsg = document.getElementById("tsdVoucherMsg");
+    if (vInp) {
+        let savedV = "";
+        try { savedV = sessionStorage.getItem("tsport_pending_voucher") || ""; } catch (_) {}
+        vInp.value = savedV;
+    }
+    if (vMsg) { vMsg.style.display = "none"; vMsg.textContent = ""; vMsg.className = "tsd-voucher-msg"; }
+    try {
+        const rawInfo = sessionStorage.getItem("tsport_pending_voucher_info");
+        if (rawInfo) {
+            const vInfo = JSON.parse(rawInfo);
+            if (vInfo && vInfo.code && Number(vInfo.discountK) > 0) {
+                const allowedRaw = String(vInfo.allowedCodes || "").trim().toUpperCase();
+                const itemCodes = getDepositItemsCodes_(itemsList);
+                const allowedList = allowedRaw ? allowedRaw.split(/[,\s]+/).map(s => s.trim()).filter(Boolean) : [];
+                const isMatch = !allowedList.length || itemCodes.some(c => allowedList.indexOf(c) !== -1);
+                if (isMatch) {
+                    currentAppliedVoucher = { code: String(vInfo.code).toUpperCase(), discountK: Number(vInfo.discountK) };
+                    if (vInp) vInp.value = currentAppliedVoucher.code;
+                    if (vMsg) {
+                        vMsg.style.display = "block";
+                        vMsg.className = "tsd-voucher-msg is-ok";
+                        vMsg.textContent = `✅ Đã tự động áp dụng mã ${currentAppliedVoucher.code}: Giảm ${currentAppliedVoucher.discountK}k vào giá vợt!`;
+                    }
+                }
+            }
+        }
+    } catch (_) {}
 
     const summaryEl = document.getElementById("tsdProductSummary");
     const phoneInput = document.getElementById("tsdInputPhone");
@@ -1621,7 +1679,7 @@ function openDepositModal(productOrItems) {
             <div class="tsd-summary-name">${escapeHTML(name)}</div>
             <div class="tsd-summary-meta">
                 ${code ? `<span>Mã: <strong>#${escapeHTML(code)}</strong></span>` : ""}
-                ${price ? `<span>Tổng giá: <strong>${escapeHTML(price)}</strong></span>` : ""}
+                ${price ? `<span id="tsdSummaryPriceWrap">Tổng giá: <strong>${escapeHTML(price)}</strong></span>` : ""}
             </div>
         `;
     }
@@ -1831,6 +1889,72 @@ function closeDepositModal() {
         });
     }
 
+    const applyVoucherBtn = document.getElementById("tsdApplyVoucherBtn");
+    if (applyVoucherBtn) {
+        applyVoucherBtn.addEventListener("click", async () => {
+            const vInp = document.getElementById("tsdVoucherInput");
+            const vMsg = document.getElementById("tsdVoucherMsg");
+            const vCode = vInp ? vInp.value.trim().toUpperCase() : "";
+            if (!vCode) {
+                if (vMsg) {
+                    vMsg.style.display = "block";
+                    vMsg.className = "tsd-voucher-msg is-error";
+                    vMsg.textContent = "⚠️ Vui lòng nhập mã giảm giá.";
+                }
+                return;
+            }
+            const items = currentDepositItems.length ? currentDepositItems : (currentDepositProduct ? [currentDepositProduct] : []);
+            const codes = getDepositItemsCodes_(items);
+            const webhookUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl)
+                ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim()
+                : "";
+            if (!webhookUrl) return;
+            applyVoucherBtn.disabled = true;
+            applyVoucherBtn.textContent = "⏳...";
+            try {
+                const resp = await fetch(`${webhookUrl}?action=check_voucher&voucher=${encodeURIComponent(vCode)}&code=${encodeURIComponent(codes.join(","))}&_t=${Date.now()}`);
+                const data = await resp.json();
+                if (data && data.ok) {
+                    currentAppliedVoucher = { code: data.voucher, discountK: Number(data.discountK || 0) };
+                    try {
+                        sessionStorage.setItem("tsport_pending_voucher", data.voucher);
+                        sessionStorage.setItem("tsport_pending_voucher_info", JSON.stringify({
+                            code: data.voucher,
+                            discountK: Number(data.discountK || 0),
+                            allowedCodes: String(data.allowedCodes || "")
+                        }));
+                    } catch (_) {}
+                    if (typeof window.refreshDetailVoucherPrice === "function") {
+                        window.refreshDetailVoucherPrice();
+                    }
+                    if (vMsg) {
+                        vMsg.style.display = "block";
+                        vMsg.className = "tsd-voucher-msg is-ok";
+                        vMsg.textContent = `✅ Đã áp dụng mã ${data.voucher}: Giảm ${data.discountK}k vào giá vợt!`;
+                    }
+                    updatePayModeAndQr_();
+                } else {
+                    currentAppliedVoucher = null;
+                    updatePayModeAndQr_();
+                    if (vMsg) {
+                        vMsg.style.display = "block";
+                        vMsg.className = "tsd-voucher-msg is-error";
+                        vMsg.textContent = "❌ " + ((data && data.error) || "Mã không hợp lệ.");
+                    }
+                }
+            } catch (_) {
+                if (vMsg) {
+                    vMsg.style.display = "block";
+                    vMsg.className = "tsd-voucher-msg is-error";
+                    vMsg.textContent = "⚠️ Không kiểm tra được mã lúc này.";
+                }
+            } finally {
+                applyVoucherBtn.disabled = false;
+                applyVoucherBtn.textContent = "Áp dụng";
+            }
+        });
+    }
+
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -1890,7 +2014,9 @@ function closeDepositModal() {
                 : currentDepositProduct;
             const transferContent = buildDepositTransferContent(mergedProxy, customerPhone, currentPaymentMode);
 
-            const webPriceNum = getDepositItemsWebPriceVnd_(items);
+            const baseWebPriceNum = getDepositItemsWebPriceVnd_(items);
+            const discountVnd = (currentAppliedVoucher && currentAppliedVoucher.discountK > 0) ? (currentAppliedVoucher.discountK * 1000) : 0;
+            const webPriceNum = baseWebPriceNum > 0 ? Math.max(35000, baseWebPriceNum - discountVnd) : 0;
             const depositAmt = Number(TSPORT_DEPOSIT_CONFIG.depositAmount || 35000);
             const payAmt = (currentPaymentMode === "full" && webPriceNum > 0) ? webPriceNum : depositAmt;
             const webPriceStr = webPriceNum > 0 ? (webPriceNum.toLocaleString("vi-VN") + "đ") : String(currentDepositProduct["Giá"] || "");
@@ -1900,6 +2026,23 @@ function closeDepositModal() {
             const modeTag = currentPaymentMode === "full"
                 ? (items.length > 1 ? `[Thanh toán 100% - Đơn gộp ${items.length} cây]` : "[Thanh toán 100%]")
                 : (items.length > 1 ? `[Cọc ship 35k - Đơn gộp ${items.length} cây]` : "[Cọc ship 35k]");
+
+            const vInputEl = document.getElementById("tsdVoucherInput");
+            const unappliedTxt = (!currentAppliedVoucher && vInputEl) ? vInputEl.value.trim().toUpperCase() : "";
+            if (unappliedTxt) {
+                if (feedbackEl) {
+                    feedbackEl.textContent = "⚠️ Bạn vừa nhập mã \"" + unappliedTxt + "\" nhưng chưa bấm nút Áp dụng! Hãy bấm Áp dụng (hoặc xóa mã) rồi xác nhận lại.";
+                    feedbackEl.className = "tsd-feedback-msg is-error";
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = currentPaymentMode === "full"
+                        ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
+                        : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+                }
+                return;
+            }
+            const voucherCodeToSend = currentAppliedVoucher ? currentAppliedVoucher.code : "";
 
             const fullNote = [
                 modeTag,
@@ -1920,6 +2063,7 @@ function closeDepositModal() {
                 web_price: webPriceStr,
                 cod_price: codPriceStr,
                 transfer_content: transferContent,
+                voucher_code: voucherCodeToSend,
                 note: customerNote ? (modeTag + " " + customerNote) : fullNote
             };
 
@@ -1929,17 +2073,67 @@ function closeDepositModal() {
                     : "";
 
             try {
-                // Gửi ngầm non-blocking với keepalive:true để giao diện phản hồi tức thì 0ms lúc thanh toán
                 if (webhookUrl) {
-                    try {
-                        fetch(webhookUrl, {
-                            method: "POST",
-                            mode: "no-cors",
-                            keepalive: true,
-                            headers: { "Content-Type": "text/plain;charset=utf-8" },
-                            body: JSON.stringify(payload)
-                        }).catch(() => {});
-                    } catch (_) {}
+                    if (voucherCodeToSend) {
+                        // Khi dùng Voucher giới hạn lượt: chờ phản hồi thật từ server để chặn ngay người đến sau nếu vừa hết lượt
+                        let serverRejectedMsg = "";
+                        try {
+                            const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+                            const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
+                            const resp = await fetch(webhookUrl, {
+                                method: "POST",
+                                redirect: "follow",
+                                signal: ctrl ? ctrl.signal : undefined,
+                                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                                body: JSON.stringify(payload)
+                            });
+                            if (timer) clearTimeout(timer);
+                            const resJson = await resp.json();
+                            if (resJson && resJson.ok === false) {
+                                serverRejectedMsg = resJson.error || "Mã giảm giá vừa hết lượt hoặc cây vợt đã có người cọc!";
+                            }
+                        } catch (_) {
+                            // Nếu trình duyệt chặn đọc CORS khi redirect, kiểm tra nhanh lại lượt voucher
+                            try {
+                                const chk = await fetch(`${webhookUrl}?action=check_voucher&voucher=${encodeURIComponent(voucherCodeToSend)}&code=${encodeURIComponent(codes.join(","))}&_t=${Date.now()}`);
+                                const chkJson = await chk.json();
+                                if (chkJson && chkJson.ok === false) {
+                                    serverRejectedMsg = chkJson.error || "Mã giảm giá vừa hết lượt!";
+                                }
+                            } catch (__) {}
+                        }
+                        if (serverRejectedMsg) {
+                            currentAppliedVoucher = null;
+                            try {
+                                sessionStorage.removeItem("tsport_pending_voucher");
+                                sessionStorage.removeItem("tsport_pending_voucher_info");
+                            } catch (_) {}
+                            if (typeof window.refreshDetailVoucherPrice === "function") window.refreshDetailVoucherPrice();
+                            updatePayModeAndQr_();
+                            if (feedbackEl) {
+                                feedbackEl.textContent = "❌ " + serverRejectedMsg;
+                                feedbackEl.className = "tsd-feedback-msg is-error";
+                            }
+                            if (submitBtn) {
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = currentPaymentMode === "full"
+                                    ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
+                                    : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+                            }
+                            return;
+                        }
+                    } else {
+                        // Không dùng voucher: gửi ngầm non-blocking với keepalive:true để phản hồi tức thì
+                        try {
+                            fetch(webhookUrl, {
+                                method: "POST",
+                                mode: "no-cors",
+                                keepalive: true,
+                                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                                body: JSON.stringify(payload)
+                            }).catch(() => {});
+                        } catch (_) {}
+                    }
                 }
 
                 if (codes.length > 1) {
@@ -1949,6 +2143,31 @@ function closeDepositModal() {
                 }
                 if (window.tsCart && typeof window.tsCart.removeMany === "function") {
                     window.tsCart.removeMany(codes.length ? codes : [code]);
+                }
+                if (window.tsOrders && typeof window.tsOrders.saveLocalOrder === "function") {
+                    window.tsOrders.saveLocalOrder({
+                        time: new Date().toLocaleString("vi-VN"),
+                        createdAtMs: Date.now(),
+                        code: code,
+                        racketName: racketName,
+                        lookupPhone: customerPhone,
+                        amount: payAmt,
+                        codPrice: codPriceStr,
+                        webPrice: webPriceStr,
+                        status: "PENDING",
+                        expiresAtMs: Date.now() + Number(TSPORT_DEPOSIT_CONFIG.holdMinutes || 15) * 60000,
+                        voucherNote: currentAppliedVoucher ? `${currentAppliedVoucher.code} (-${currentAppliedVoucher.discountK}k)` : ""
+                    });
+                }
+                if (currentAppliedVoucher) {
+                    currentAppliedVoucher = null;
+                    try {
+                        sessionStorage.removeItem("tsport_pending_voucher");
+                        sessionStorage.removeItem("tsport_pending_voucher_info");
+                    } catch (_) {}
+                    if (typeof window.refreshDetailVoucherPrice === "function") {
+                        window.refreshDetailVoucherPrice();
+                    }
                 }
 
                 const detailDepositBtn = document.getElementById("detailDepositBtn");
@@ -1970,7 +2189,9 @@ function closeDepositModal() {
                     successActionsEl.style.display = "block";
                 }
 
-                const zaloMsg = `Mình vừa cọc 35k cây ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`;
+                const zaloMsg = currentPaymentMode === "full"
+                    ? `Mình vừa thanh toán 100% (${payAmt.toLocaleString("vi-VN")}đ) đơn ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`
+                    : `Mình vừa cọc 35k đơn ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`;
                 copyTextToClipboard(zaloMsg);
 
                 if (typeof window.showDepositSubmittedSuccess === "function") {
@@ -1999,3 +2220,20 @@ function closeDepositModal() {
         });
     }
 })();
+
+window.refreshDetailVoucherPrice = function() {
+    const prod = window._currentDetailProduct;
+    const row = document.querySelector("#detail .detail-price-row");
+    if (!prod || !row || typeof renderDetailPriceHTML !== "function") return;
+    const blindBtn = row.querySelector("#detailBlindBagBtn");
+    const blindHtml = blindBtn ? blindBtn.outerHTML : "";
+    row.innerHTML = renderDetailPriceHTML(prod) + (blindHtml ? " " + blindHtml : "");
+    const reBtn = document.getElementById("detailBlindBagBtn");
+    if (reBtn) {
+        reBtn.onclick = function() {
+            if (typeof window.openBlindBagModal === "function") {
+                window.openBlindBagModal(String(prod["Mã"] ?? "").trim());
+            }
+        };
+    }
+};

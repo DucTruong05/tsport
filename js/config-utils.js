@@ -992,12 +992,56 @@ function renderPriceHTML(product) {
     `;
 }
 
+function getActiveVoucherForProduct(product) {
+    if (!product) return null;
+    try {
+        const raw = sessionStorage.getItem("tsport_pending_voucher_info");
+        if (!raw) return null;
+        const info = JSON.parse(raw);
+        if (!info || !info.code || !(Number(info.discountK) > 0)) return null;
+        const allowedRaw = String(info.allowedCodes || "").trim().toUpperCase();
+        if (allowedRaw) {
+            const pCode = String(product["Mã"] || "").trim().toUpperCase();
+            const allowedList = allowedRaw.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+            if (!pCode || allowedList.indexOf(pCode) === -1) return null;
+        }
+        return { code: String(info.code).trim().toUpperCase(), discountK: Number(info.discountK) };
+    } catch (_) {
+        return null;
+    }
+}
+
 /**
  * Render HTML hiển thị giá cho Modal chi tiết sản phẩm
  */
 function renderDetailPriceHTML(product) {
     if (!product) return "";
     const discount = product._discount;
+    const voucher = getActiveVoucherForProduct(product);
+
+    let baseK = 0;
+    if (discount && discount.salePriceK) {
+        baseK = Number(discount.salePriceK);
+    } else {
+        const rawP = String(product["Giá"] || "").toLowerCase().replace(/[^0-9.,]/g, "").replace(",", ".");
+        const pNum = parseFloat(rawP);
+        if (isFinite(pNum) && pNum > 0) {
+            baseK = pNum > 10000 ? Math.round(pNum / 1000) : Math.round(pNum);
+        }
+    }
+
+    if (voucher && baseK > 35) {
+        const finalK = Math.max(35, baseK - voucher.discountK);
+        const origK = (discount && discount.originalPriceK) ? discount.originalPriceK : baseK;
+        return `
+            <div class="detail-price detail-price-discounted detail-price-vouchered">
+                <span class="detail-price-label">Giá:</span>
+                <span class="detail-price-sale">${finalK}k</span>
+                <span class="detail-price-old">${origK}k</span>
+                <span class="detail-badge-voucher">🎁 Mã ${escapeHTML(voucher.code)}: -${voucher.discountK}k</span>
+            </div>
+        `;
+    }
 
     if (!discount) {
         return `<div class="detail-price"><span class="detail-price-label">Giá:</span> ${formatPrice(product["Giá"])}</div>`;
