@@ -14228,10 +14228,8 @@ html:not([data-theme="dark"]) .u-stat-box.is-string-highlight .u-stat-lbl {
     letter-spacing: 0.04em;
     padding: 3px 8px;
     border-radius: 6px;
-    background: rgba(15, 23, 42, 0.42);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    color: rgba(255, 255, 255, 0.88);
+    background: rgba(15, 23, 42, 0.56);
+    color: rgba(255, 255, 255, 0.92);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     white-space: nowrap;
     pointer-events: none;
@@ -14423,12 +14421,15 @@ html:not([data-theme="dark"]) .u-stat-box.is-string-highlight .u-stat-lbl {
 .info-grid .info-row,
 html[data-theme="dark"] .info-grid .info-row,
 html[data-theme="dark"] .info-grid .info-row:nth-child(n) {
-    font-size: 17.5px !important;
+    font-size: 14.5px !important;
 }
 .info-grid .info-row strong,
 html[data-theme="dark"] .info-grid .info-row strong,
 html[data-theme="dark"] .info-grid .info-row:nth-child(n) strong {
-    font-size: 12.5px !important;
+    font-size: 11.5px !important;
+}
+.info-grid .info-row-code .info-val-code {
+    font-size: 14.5px !important;
 }
 .vp-verdict-title {
     font-size: 17px !important;
@@ -14467,5 +14468,284 @@ html[data-theme="dark"] .info-grid .info-row:nth-child(n) strong {
 .ts-comment-textarea,
 .ts-comment-submit {
     font-size: 14.5px !important;
+}
+/* Mobile & Modal GPU Lag Elimination */
+.tsd-modal-backdrop,
+.tsr-modal-backdrop,
+.u-ai-backdrop,
+#tsportDepositModal,
+#tsportAllReviewsModal,
+#uAiBackdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+@media (max-width: 900px) {
+    .bg-orb,
+    .bg-ocean-bubbles,
+    .bg-ocean-rays,
+    .bg-starfield,
+    #zaloFloat,
+    #tiktokFloat,
+    #zaloFloat::before,
+    #tiktokFloat::before,
+    #detailScrollHint {
+        animation: none !important;
+    }
+    header,
+    .ts-quick-sticky,
+    .detail-box,
+    .card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+/* Green Success State for Confirmed Deposit */
+.u-dep-success-view.is-confirmed {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    border: 1.5px solid #6ee7b7 !important;
+}
+.u-dep-success-view.is-confirmed .u-dep-success-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35) !important;
+}
+.u-dep-success-view.is-confirmed .u-dep-success-title {
+    color: #047857 !important;
+}
+.u-dep-success-view.is-confirmed .u-dep-success-desc,
+.u-dep-success-view.is-confirmed .u-dep-success-desc strong {
+    color: #065f46 !important;
+}
+.u-dep-success-view.is-confirmed a.u-ai-submit {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3) !important;
+}
+html[data-theme="dark"] .u-dep-success-view.is-confirmed {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(5, 150, 105, 0.1) 100%) !important;
+    border-color: rgba(52, 211, 153, 0.5) !important;
+}
+html[data-theme="dark"] .u-dep-success-view.is-confirmed .u-dep-success-title {
+    color: #6ee7b7 !important;
+}
+html[data-theme="dark"] .u-dep-success-view.is-confirmed .u-dep-success-desc,
+html[data-theme="dark"] .u-dep-success-view.is-confirmed .u-dep-success-desc strong {
+    color: #d1fae5 !important;
+}
+/* TSPORT Multi-Item Shopping Cart UI */
+.ts-cart-nav-btn {
+    position: relative;
+    gap: 4px !important;
+}
+.ts-cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--u-surface-2);
+    color: var(--u-text-2);
+}
+.ts-cart-nav-btn.has-items {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+}
+.ts-cart-nav-btn.has-items .ts-cart-badge {
+    background: #10b981;
+    color: #ffffff;
+}
+.card-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.card-cart-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    width: 34px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-2);
+    color: var(--u-text);
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease, background 140ms ease, border-color 140ms ease;
+}
+.card-cart-btn:hover {
+    border-color: #10b981;
+    transform: translateY(-1px);
+}
+.card-cart-btn.is-in-cart,
+.detail-cart-btn.is-in-cart {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+}
+.ts-cart-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--u-text-2);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.ts-cart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+    margin-bottom: 12px;
+}
+.ts-cart-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--u-border);
+    background: var(--u-surface-2);
+}
+.ts-cart-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+.ts-cart-info {
+    flex: 1;
+    min-width: 0;
+}
+.ts-cart-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--u-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ts-cart-meta {
+    font-size: 12.5px;
+    color: var(--u-text-2);
+    margin-top: 2px;
+}
+.ts-cart-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--u-border);
+    background: transparent;
+    color: var(--u-text-2);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.ts-cart-summary {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--u-surface-2);
+    border: 1px solid var(--u-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.ts-cart-sum-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--u-text);
+}
+.ts-cart-sum-row.is-ship strong {
+    color: #10b981;
+    font-size: 15px;
+}
+.ts-cart-actions {
+    display: flex;
+    gap: 8px;
+}
+.ts-cart-actions .u-ai-submit {
+    flex: 1;
+}
+/* Mobile Default Layout (Mẫu 1: Compact Hero + Single Filter Toggle Bar) & Detail Cart CTA */
+.detail-cta-btn.detail-cart-btn {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24) !important;
+}
+.detail-cta-btn.detail-cart-btn.is-in-cart {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28) !important;
+}
+.ts-mb-filter-bar {
+    display: none;
+}
+@media (max-width: 768px) {
+    #uHeroSection {
+        padding: 12px 12px !important;
+        margin: 8px 10px 10px !important;
+        gap: 8px !important;
+        grid-template-columns: 1fr !important;
+    }
+    .u-hero-title {
+        font-size: 16px !important;
+        margin-bottom: 4px !important;
+    }
+    .u-hero-desc {
+        display: none !important;
+    }
+    .u-hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+    .u-stat-box {
+        padding: 7px 10px !important;
+    }
+    .u-stat-val {
+        font-size: 15px !important;
+    }
+    .u-stat-box.is-compare-highlight .u-stat-lbl,
+    .u-stat-box.is-string-highlight .u-stat-lbl {
+        display: none !important;
+    }
+    .ts-mb-filter-bar {
+        display: block;
+        margin: 0 0 8px;
+    }
+    .ts-mb-filter-toggle {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--u-border-strong);
+        background: var(--u-surface);
+        color: var(--u-text);
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+    }
+    body:not(.ts-mb-filters-open) .filters,
+    body:not(.ts-mb-filters-open) .ts-mf-toggle-row {
+        display: none !important;
+    }
+    body.is-detail-open .ts-mb-filter-bar {
+        display: none !important;
+    }
 }
 /* === TSPORT_UNSLOP_REDESIGN_END === */

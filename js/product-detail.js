@@ -772,22 +772,6 @@ async function showDetail(product) {
                 ${renderDetailPriceHTML(product)}
             </div>
 
-
-            <div class="detail-cta-wrap">
-                <a
-                    class="detail-cta-btn"
-                    href="https://zalo.me/0395364443"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    💬 Nhắn Zalo chốt vợt
-                </a>
-                ${depositBtnHTML}
-            </div>
-
-            ${dateHTML}
-
-
             <div class="detail-section-label">
                 📋 Thông tin tình trạng vợt
             </div>
@@ -847,6 +831,15 @@ async function showDetail(product) {
 
             </div>
 
+            <div class="detail-cta-wrap">
+                ${(isDeposited || isDepositPending)
+                    ? `<button type="button" class="detail-cta-btn detail-cart-btn" disabled style="opacity:0.55;cursor:not-allowed;">🛒 Tạm khóa</button>`
+                    : `<button type="button" id="uDetailCartBtn" class="detail-cta-btn detail-cart-btn${(window.tsCart && window.tsCart.has(racketCode)) ? " is-in-cart" : ""}" data-cart-code="${escapeHTML(racketCode.toUpperCase())}">${(window.tsCart && window.tsCart.has(racketCode)) ? "✓ Đã trong giỏ hàng" : "🛒 Thêm vào giỏ hàng"}</button>`}
+                ${depositBtnHTML}
+            </div>
+
+            ${dateHTML}
+
             ${renderVotproVerdictHTML(product)}
 
             <div
@@ -898,6 +891,15 @@ async function showDetail(product) {
     }
     if (typeof initDetailComments === "function") {
         initDetailComments(product);
+    }
+
+    const detailCartBtn = document.getElementById("uDetailCartBtn");
+    if (detailCartBtn) {
+        detailCartBtn.addEventListener("click", () => {
+            if (window.tsCart && typeof window.tsCart.toggle === "function") {
+                window.tsCart.toggle(product);
+            }
+        });
     }
     if (depositBtn && !isDeposited) {
         depositBtn.addEventListener("click", () => {
@@ -1487,7 +1489,18 @@ window.addEventListener(
 ===================================================== */
 
 let currentDepositProduct = null;
+let currentDepositItems = [];
 let currentPaymentMode = "deposit";
+
+function getDepositItemsWebPriceVnd_(items) {
+    const list = Array.isArray(items) && items.length ? items : (currentDepositProduct ? [currentDepositProduct] : []);
+    return list.reduce((sum, item) => sum + getProductWebPriceVnd_(item), 0);
+}
+
+function getDepositItemsCodes_(items) {
+    const list = Array.isArray(items) && items.length ? items : (currentDepositProduct ? [currentDepositProduct] : []);
+    return list.map((p) => String(p["Mã"] || "").trim().toUpperCase()).filter(Boolean);
+}
 
 function getProductWebPriceVnd_(product) {
     if (!product) return 0;
@@ -1529,7 +1542,8 @@ function updatePayModeAndQr_() {
     const submitBtn = document.getElementById("tsdSubmitBtn");
     const fullSubEl = document.getElementById("tsdFullPaySub");
 
-    const fullVnd = getProductWebPriceVnd_(currentDepositProduct);
+    const items = currentDepositItems.length ? currentDepositItems : [currentDepositProduct];
+    const fullVnd = getDepositItemsWebPriceVnd_(items);
     const depositAmt = Number((typeof TSPORT_DEPOSIT_CONFIG !== "undefined" && TSPORT_DEPOSIT_CONFIG.depositAmount) || 35000);
     const payAmt = (currentPaymentMode === "full" && fullVnd > 0) ? fullVnd : depositAmt;
     const phoneVal = phoneInput ? phoneInput.value.trim() : "";
@@ -1537,7 +1551,7 @@ function updatePayModeAndQr_() {
     if (fullSubEl) {
         fullSubEl.textContent = fullVnd > 0
             ? ("CK đủ " + fullVnd.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
-            : "Chuyển khoản 100% giá trị vợt";
+            : "Chuyển khoản 100% giá trị đơn hàng";
     }
     if (amountLabelEl) {
         amountLabelEl.textContent = currentPaymentMode === "full" ? "Số tiền thanh toán" : "Số tiền cọc";
@@ -1545,7 +1559,7 @@ function updatePayModeAndQr_() {
     if (amountHighlightEl) {
         amountHighlightEl.textContent = currentPaymentMode === "full"
             ? (payAmt.toLocaleString("vi-VN") + "đ (Thanh toán 100%)")
-            : "35.000đ (Tiền ship)";
+            : (items.length > 1 ? `35.000đ (Ship gộp ${items.length} cây)` : "35.000đ (Tiền ship)");
     }
     if (submitBtn && !submitBtn.disabled) {
         submitBtn.textContent = currentPaymentMode === "full"
@@ -1553,16 +1567,22 @@ function updatePayModeAndQr_() {
             : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
     }
 
-    const noteStr = buildDepositTransferContent(currentDepositProduct, phoneVal, currentPaymentMode);
+    const codes = getDepositItemsCodes_(items);
+    const mergedProxy = items.length > 1
+        ? Object.assign({}, currentDepositProduct, { "Mã": codes.join(" ") })
+        : currentDepositProduct;
+    const noteStr = buildDepositTransferContent(mergedProxy, phoneVal, currentPaymentMode);
     if (transferNoteEl) transferNoteEl.textContent = noteStr;
-    if (qrImg) qrImg.src = buildVietQRImageUrl(currentDepositProduct, phoneVal, payAmt, currentPaymentMode);
+    if (qrImg) qrImg.src = buildVietQRImageUrl(mergedProxy, phoneVal, payAmt, currentPaymentMode);
 }
 
-function openDepositModal(product) {
+function openDepositModal(productOrItems) {
     const modal = document.getElementById("tsportDepositModal");
-    if (!modal || !product) return;
+    const itemsList = Array.isArray(productOrItems) ? productOrItems.filter(Boolean) : (productOrItems ? [productOrItems] : []);
+    if (!modal || !itemsList.length) return;
 
-    currentDepositProduct = product;
+    currentDepositItems = itemsList;
+    currentDepositProduct = itemsList[0];
     currentPaymentMode = "deposit";
 
     const summaryEl = document.getElementById("tsdProductSummary");
@@ -1579,18 +1599,26 @@ function openDepositModal(product) {
         btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
-    const name = String(product["Tên vợt"] || "Vợt cầu lông").trim();
-    const code = String(product["Mã"] || "").trim();
-    const price = product._discount
-        ? `${product._discount.salePriceK}k`
-        : (typeof formatPrice === "function" ? formatPrice(product["Giá"]) : (product["Giá"] || ""));
+    const isMulti = itemsList.length > 1;
+    const totalVnd = getDepositItemsWebPriceVnd_(itemsList);
+    const name = isMulti
+        ? `Đơn gộp ${itemsList.length} sản phẩm (${itemsList.map(p => p["Tên vợt"] || p["Mã"]).join(" + ")})`
+        : String(currentDepositProduct["Tên vợt"] || "Vợt cầu lông").trim();
+    const code = isMulti
+        ? getDepositItemsCodes_(itemsList).join(", ")
+        : String(currentDepositProduct["Mã"] || "").trim();
+    const price = isMulti
+        ? (totalVnd > 0 ? `${Math.round(totalVnd / 1000)}k` : "")
+        : (currentDepositProduct._discount
+            ? `${currentDepositProduct._discount.salePriceK}k`
+            : (typeof formatPrice === "function" ? formatPrice(currentDepositProduct["Giá"]) : (currentDepositProduct["Giá"] || "")));
 
     if (summaryEl) {
         summaryEl.innerHTML = `
             <div class="tsd-summary-name">${escapeHTML(name)}</div>
             <div class="tsd-summary-meta">
                 ${code ? `<span>Mã: <strong>#${escapeHTML(code)}</strong></span>` : ""}
-                ${price ? `<span>Giá vợt: <strong>${escapeHTML(price)}</strong></span>` : ""}
+                ${price ? `<span>Tổng giá: <strong>${escapeHTML(price)}</strong></span>` : ""}
             </div>
         `;
     }
@@ -1825,19 +1853,24 @@ function closeDepositModal() {
                 return;
             }
 
-            const code = String(currentDepositProduct["Mã"] || "").trim();
+            const items = currentDepositItems.length ? currentDepositItems : [currentDepositProduct];
+            const codes = getDepositItemsCodes_(items);
+            const code = codes.length > 1 ? codes.join(", ") : String(currentDepositProduct["Mã"] || "").trim();
 
             if (typeof canSubmitNewDeposit === "function") {
-                const check = canSubmitNewDeposit(code);
-                if (!check.ok) {
-                    if (feedbackEl) {
-                        feedbackEl.textContent = check.reason;
-                        feedbackEl.className = "tsd-feedback-msg is-error";
+                for (let ci = 0; ci < (codes.length ? codes.length : 1); ci++) {
+                    const chkCode = codes[ci] || code;
+                    const check = canSubmitNewDeposit(chkCode);
+                    if (!check.ok) {
+                        if (feedbackEl) {
+                            feedbackEl.textContent = check.reason;
+                            feedbackEl.className = "tsd-feedback-msg is-error";
+                        }
+                        if (successActionsEl) {
+                            successActionsEl.style.display = "block";
+                        }
+                        return;
                     }
-                    if (successActionsEl) {
-                        successActionsEl.style.display = "block";
-                    }
-                    return;
                 }
             }
 
@@ -1846,17 +1879,24 @@ function closeDepositModal() {
                 submitBtn.textContent = "⏳ Đang gửi thông báo cho shop...";
             }
 
-            const racketName = String(currentDepositProduct["Tên vợt"] || "").trim();
-            const transferContent = buildDepositTransferContent(currentDepositProduct, customerPhone, currentPaymentMode);
+            const racketName = items.length > 1
+                ? items.map(p => String(p["Tên vợt"] || p["Mã"] || "").trim()).filter(Boolean).join(" + ")
+                : String(currentDepositProduct["Tên vợt"] || "").trim();
+            const mergedProxy = items.length > 1
+                ? Object.assign({}, currentDepositProduct, { "Mã": codes.join(" ") })
+                : currentDepositProduct;
+            const transferContent = buildDepositTransferContent(mergedProxy, customerPhone, currentPaymentMode);
 
-            const webPriceNum = getProductWebPriceVnd_(currentDepositProduct);
+            const webPriceNum = getDepositItemsWebPriceVnd_(items);
             const depositAmt = Number(TSPORT_DEPOSIT_CONFIG.depositAmount || 35000);
             const payAmt = (currentPaymentMode === "full" && webPriceNum > 0) ? webPriceNum : depositAmt;
             const webPriceStr = webPriceNum > 0 ? (webPriceNum.toLocaleString("vi-VN") + "đ") : String(currentDepositProduct["Giá"] || "");
             const codPriceStr = currentPaymentMode === "full"
                 ? "0đ (Đã TT 100%)"
                 : (webPriceNum > depositAmt ? ((webPriceNum - depositAmt).toLocaleString("vi-VN") + "đ") : webPriceStr);
-            const modeTag = currentPaymentMode === "full" ? "[Thanh toán 100%]" : "[Cọc ship 35k]";
+            const modeTag = currentPaymentMode === "full"
+                ? (items.length > 1 ? `[Thanh toán 100% - Đơn gộp ${items.length} cây]` : "[Thanh toán 100%]")
+                : (items.length > 1 ? `[Cọc ship 35k - Đơn gộp ${items.length} cây]` : "[Cọc ship 35k]");
 
             const fullNote = [
                 modeTag,
@@ -1886,32 +1926,32 @@ function closeDepositModal() {
                     : "";
 
             try {
+                // Gửi ngầm non-blocking với keepalive:true để giao diện phản hồi tức thì 0ms lúc thanh toán
                 if (webhookUrl) {
-                    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-                    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
                     try {
-                        await fetch(webhookUrl, {
+                        fetch(webhookUrl, {
                             method: "POST",
                             mode: "no-cors",
+                            keepalive: true,
                             headers: { "Content-Type": "text/plain;charset=utf-8" },
-                            body: JSON.stringify(payload),
-                            signal: controller ? controller.signal : undefined
-                        });
-                    } finally {
-                        if (timer) clearTimeout(timer);
-                    }
+                            body: JSON.stringify(payload)
+                        }).catch(() => {});
+                    } catch (_) {}
                 }
 
-                markLocalPendingDeposit(code);
+                if (codes.length > 1) {
+                    codes.forEach((c) => markLocalPendingDeposit(c));
+                } else {
+                    markLocalPendingDeposit(code);
+                }
+                if (window.tsCart && typeof window.tsCart.removeMany === "function") {
+                    window.tsCart.removeMany(codes.length ? codes : [code]);
+                }
 
                 const detailDepositBtn = document.getElementById("detailDepositBtn");
                 if (detailDepositBtn) {
                     detailDepositBtn.classList.add("is-pending");
                     detailDepositBtn.textContent = "⏳ Đang chờ xác nhận cọc";
-                }
-
-                if (typeof filterProducts === "function") {
-                    filterProducts();
                 }
 
                 if (feedbackEl) {
@@ -1932,6 +1972,13 @@ function closeDepositModal() {
 
                 if (typeof window.showDepositSubmittedSuccess === "function") {
                     window.showDepositSubmittedSuccess(code, racketName);
+                }
+
+                // Cập nhật lại lưới thẻ ở khung hình nhàn rỗi, tránh khựng khi đang mở modal thanh toán
+                if (typeof filterProducts === "function") {
+                    setTimeout(() => {
+                        try { filterProducts(); } catch (_) {}
+                    }, 180);
                 }
             } catch (err) {
                 if (feedbackEl) {

@@ -283,11 +283,11 @@ function createFilters() {
 
 
     brandFilter.innerHTML =
-        `<option value="">Tất cả hãng &amp; phụ kiện</option>`;
+        `<option value="">Tìm kiếm hãng &amp; phụ kiện</option>`;
 
 
     styleFilter.innerHTML =
-        `<option value="">Tất cả lối đánh</option>`;
+        `<option value="">Tìm kiếm lối đánh</option>`;
 
 
     const rawBrands =
@@ -933,11 +933,24 @@ function displayProducts(list) {
                     <div class="card-bottom-row">
                         ${styleHTML}
                         ${dateHTML}
+                        ${(!isDeposited && !isDepositPending && product["Mã"])
+                            ? `<button type="button" class="card-cart-btn${(window.tsCart && window.tsCart.has(product["Mã"])) ? " is-in-cart" : ""}" data-cart-code="${escapeHTML(String(product["Mã"]).trim().toUpperCase())}" title="Thêm vào giỏ hàng" aria-label="Thêm vào giỏ hàng">🛒</button>`
+                            : ""}
                     </div>
 
                 </div>
 
             `;
+
+            const cartBtn = card.querySelector(".card-cart-btn");
+            if (cartBtn) {
+                cartBtn.addEventListener("click", (ev) => {
+                    ev.stopPropagation();
+                    if (window.tsCart && typeof window.tsCart.toggle === "function") {
+                        window.tsCart.toggle(product);
+                    }
+                });
+            }
 
 
             card.addEventListener(

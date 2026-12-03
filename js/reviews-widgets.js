@@ -2541,6 +2541,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 var actions = document.createElement("div");
                 actions.className = "u-nav-actions";
                 actions.innerHTML =
+                    '<button type="button" class="u-nav-btn ts-cart-nav-btn" id="tsNavCartBtn" title="Giỏ hàng">🛒 <span class="ts-cart-badge" id="tsCartCount">0</span></button>' +
                     '<button type="button" class="u-nav-btn" id="uNavReviewsBtn">⭐ Đánh giá</button>' +
                     '<button type="button" class="u-nav-btn" id="uOpenFeedbackBtn">📩 Góp ý</button>' +
                     '<a class="u-nav-btn" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">Zalo<span class="u-nav-zalo-num"> 0395.364.443</span></a>';
@@ -2554,6 +2555,168 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     var openAll = document.getElementById("tsrOpenAllBtn");
                     if (openAll) openAll.click();
                 };
+            }
+
+            // Initialize TSPORT Multi-Item Cart (Flat 35k shipping/deposit for 2-3+ items)
+            if (!window.tsCart) {
+                var CART_KEY = "tsport_cart_v1";
+                var readCartCodes = function() {
+                    try {
+                        var arr = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+                        return Array.isArray(arr) ? arr.map(function(c) { return String(c || "").trim().toUpperCase(); }).filter(Boolean) : [];
+                    } catch (_) { return []; }
+                };
+                var writeCartCodes = function(codes) {
+                    try { localStorage.setItem(CART_KEY, JSON.stringify(codes)); } catch (_) {}
+                };
+                var getCartProducts = function() {
+                    var codes = readCartCodes();
+                    if (typeof products === "undefined" || !Array.isArray(products)) return [];
+                    return codes.map(function(c) {
+                        return products.find(function(p) { return String(p["Mã"] || "").trim().toUpperCase() === c; });
+                    }).filter(function(p) {
+                        if (!p) return false;
+                        if (typeof isProductDeposited === "function" && isProductDeposited(p)) return false;
+                        if (typeof isProductDepositPending === "function" && isProductDepositPending(p)) return false;
+                        return true;
+                    });
+                };
+                var syncCartUI = function() {
+                    var codes = readCartCodes();
+                    var countEl = document.getElementById("tsCartCount");
+                    var navBtn = document.getElementById("tsNavCartBtn");
+                    if (countEl) countEl.textContent = String(codes.length);
+                    if (navBtn) navBtn.classList.toggle("has-items", codes.length > 0);
+                    document.querySelectorAll(".card-cart-btn[data-cart-code]").forEach(function(btn) {
+                        var c = String(btn.getAttribute("data-cart-code") || "").toUpperCase();
+                        btn.classList.toggle("is-in-cart", codes.indexOf(c) !== -1);
+                    });
+                    var dBtn = document.getElementById("uDetailCartBtn");
+                    if (dBtn) {
+                        var dc = String(dBtn.getAttribute("data-cart-code") || "").toUpperCase();
+                        var inC = dc && codes.indexOf(dc) !== -1;
+                        dBtn.classList.toggle("is-in-cart", !!inC);
+                        dBtn.textContent = inC ? "✓ Đã trong giỏ hàng" : "🛒 Thêm giỏ hàng";
+                    }
+                };
+                var ensureCartModal = function() {
+                    var bd = document.getElementById("tsCartBackdrop");
+                    if (bd) return bd;
+                    document.body.insertAdjacentHTML("beforeend",
+                        '<div id="tsCartBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Giỏ hàng TSPORT">' +
+                            '<div class="u-ai-dialog ts-cart-dialog" style="max-width:540px;">' +
+                                '<div class="u-ai-head">' +
+                                    '<div class="u-ai-title">🛒 Giỏ hàng của bạn</div>' +
+                                    '<button type="button" class="u-ai-close" id="tsCartCloseBtn" aria-label="Đóng">✕</button>' +
+                                '</div>' +
+                                '<div class="u-ai-body ts-cart-body" id="tsCartBody"></div>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                    bd = document.getElementById("tsCartBackdrop");
+                    document.getElementById("tsCartCloseBtn").onclick = function() { bd.classList.remove("is-open"); };
+                    bd.addEventListener("click", function(ev) { if (ev.target === bd) bd.classList.remove("is-open"); });
+                    return bd;
+                };
+                var renderCartModal = function() {
+                    var bd = ensureCartModal();
+                    var body = document.getElementById("tsCartBody");
+                    var items = getCartProducts();
+                    writeCartCodes(items.map(function(p) { return String(p["Mã"] || "").trim().toUpperCase(); }));
+                    syncCartUI();
+                    if (!items.length) {
+                        body.innerHTML = '<div class="ts-cart-empty">Giỏ hàng đang trống.<br>Bấm nút <strong>🛒</strong> trên từng cây vợt để gom 2–3 cây thanh toán chung (ship vẫn chỉ <strong>35.000đ</strong>)!</div>';
+                        return;
+                    }
+                    var totalVnd = 0;
+                    var rowsHtml = items.map(function(p) {
+                        var c = String(p["Mã"] || "").trim().toUpperCase();
+                        var pVnd = typeof getProductWebPriceVnd_ === "function" ? getProductWebPriceVnd_(p) : 0;
+                        totalVnd += pVnd;
+                        var pStr = p._discount ? (p._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : (p["Giá"] || ""));
+                        var img = typeof getImageUrl === "function" ? getImageUrl(p["Ảnh"]) : (p["Ảnh"] || "");
+                        return '<div class="ts-cart-item">' +
+                            (img ? '<img class="ts-cart-thumb" src="' + escapeHTML(img) + '" alt="">' : '') +
+                            '<div class="ts-cart-info">' +
+                                '<div class="ts-cart-name">' + escapeHTML(p["Tên vợt"] || "") + '</div>' +
+                                '<div class="ts-cart-meta">#' + escapeHTML(c) + ' · <strong>' + escapeHTML(pStr) + '</strong></div>' +
+                            '</div>' +
+                            '<button type="button" class="ts-cart-del" data-del-code="' + escapeHTML(c) + '" title="Bỏ khỏi giỏ">✕</button>' +
+                        '</div>';
+                    }).join("");
+
+                    body.innerHTML =
+                        '<div class="ts-cart-list">' + rowsHtml + '</div>' +
+                        '<div class="ts-cart-summary">' +
+                            '<div class="ts-cart-sum-row"><span>Tổng tiền ' + items.length + ' sản phẩm:</span><strong>' + (totalVnd > 0 ? totalVnd.toLocaleString("vi-VN") + 'đ' : 'Liên hệ') + '</strong></div>' +
+                            '<div class="ts-cart-sum-row is-ship"><span>Cọc ship giữ cả đơn (' + items.length + ' cây):</span><strong>35.000đ</strong></div>' +
+                        '</div>' +
+                        '<div class="ts-cart-actions">' +
+                            '<button type="button" class="u-nav-btn" id="tsCartClearBtn">🗑️ Xóa hết</button>' +
+                            '<button type="button" class="u-ai-submit" id="tsCartCheckoutBtn">💳 Thanh toán / Cọc cả đơn (35k)</button>' +
+                        '</div>';
+
+                    body.querySelectorAll("[data-del-code]").forEach(function(btn) {
+                        btn.onclick = function() {
+                            window.tsCart.removeMany([btn.getAttribute("data-del-code")]);
+                            renderCartModal();
+                        };
+                    });
+                    document.getElementById("tsCartClearBtn").onclick = function() {
+                        writeCartCodes([]);
+                        syncCartUI();
+                        renderCartModal();
+                    };
+                    document.getElementById("tsCartCheckoutBtn").onclick = function() {
+                        bd.classList.remove("is-open");
+                        if (typeof openDepositModal === "function") {
+                            openDepositModal(items);
+                        }
+                    };
+                };
+
+                window.tsCart = {
+                    has: function(code) {
+                        var c = String(code || "").trim().toUpperCase();
+                        return !!c && readCartCodes().indexOf(c) !== -1;
+                    },
+                    toggle: function(product) {
+                        if (!product || !product["Mã"]) return;
+                        var c = String(product["Mã"]).trim().toUpperCase();
+                        var codes = readCartCodes();
+                        var idx = codes.indexOf(c);
+                        if (idx !== -1) {
+                            codes.splice(idx, 1);
+                            writeCartCodes(codes);
+                            syncCartUI();
+                            if (typeof showCopyToast === "function") showCopyToast("Đã bỏ #" + c + " khỏi giỏ (" + codes.length + " cây)");
+                        } else {
+                            if (codes.length >= 10) {
+                                if (typeof showCopyToast === "function") showCopyToast("Giỏ hàng tối đa 10 sản phẩm!");
+                                return;
+                            }
+                            codes.push(c);
+                            writeCartCodes(codes);
+                            syncCartUI();
+                            if (typeof showCopyToast === "function") showCopyToast("🛒 Đã thêm #" + c + " vào giỏ (" + codes.length + " cây · ship vẫn 35k)");
+                        }
+                    },
+                    removeMany: function(delCodes) {
+                        var delSet = {};
+                        (delCodes || []).forEach(function(c) { delSet[String(c || "").trim().toUpperCase()] = true; });
+                        var next = readCartCodes().filter(function(c) { return !delSet[c]; });
+                        writeCartCodes(next);
+                        syncCartUI();
+                    },
+                    open: function() {
+                        renderCartModal();
+                        var bd = document.getElementById("tsCartBackdrop");
+                        if (bd) bd.classList.add("is-open");
+                    }
+                };
+                var navCartBtn = document.getElementById("tsNavCartBtn");
+                if (navCartBtn) navCartBtn.onclick = window.tsCart.open;
+                syncCartUI();
             }
 
             // Pin Quick Search right below sticky header + Desktop 3 Quick Tool Buttons inside header center
@@ -2625,14 +2788,14 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             return m ? m[1] : "";
         }
 
-        function setDepositSuccessView(isConfirmed, code) {
+        function setDepositSuccessView(isConfirmed, code, isWaitingPending, racketName) {
             if (!depModal) return;
             var qrCard = depModal.querySelector(".tsd-qr-card");
             var formEl = document.getElementById("tsdDepositForm");
             var timerBar = document.getElementById("uDepTimerBar");
             var sucView = document.getElementById("uDepSuccessView");
 
-            if (isConfirmed) {
+            if (isConfirmed || isWaitingPending) {
                 if (qrCard) qrCard.style.display = "none";
                 if (formEl) formEl.style.display = "none";
                 if (timerBar) timerBar.style.display = "none";
@@ -2642,8 +2805,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     sucView.className = "u-dep-success-view";
                     sucView.innerHTML =
                         '<div class="u-dep-success-icon">✓</div>' +
-                        '<h4 class="u-dep-success-title">ĐẶT CỌC THÀNH CÔNG</h4>' +
-                        '<p class="u-dep-success-desc">Shop đã xác nhận nhận cọc 35.000đ cho mã <strong id="uDepSuccessCode"></strong> và giữ cây vợt này riêng cho bạn.</p>' +
+                        '<h4 class="u-dep-success-title">ĐÃ CỌC VỢT THÀNH CÔNG</h4>' +
+                        '<p class="u-dep-success-desc">Shop đã xác nhận nhận cọc cho mã <strong id="uDepSuccessCode"></strong> và giữ cây vợt này riêng cho bạn.</p>' +
                         '<div class="u-dep-success-actions">' +
                             '<a href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer" class="u-ai-submit" style="text-decoration:none;display:flex;align-items:center;justify-content:center;">💬 Nhắn Zalo 0395.364.443 gửi địa chỉ ship</a>' +
                             '<button type="button" id="uDepSuccessCloseBtn" class="u-nav-btn" style="width:100%;justify-content:center;">Đóng</button>' +
@@ -2651,11 +2814,40 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     var summary = document.getElementById("tsdProductSummary");
                     if (summary) summary.insertAdjacentElement("afterend", sucView);
                     document.getElementById("uDepSuccessCloseBtn").onclick = function() {
-                        depModal.classList.remove("is-open");
+                        if (typeof closeDepositModal === "function") closeDepositModal();
+                        else {
+                            depModal.classList.remove("is-open");
+                            document.body.style.overflow = "";
+                        }
                     };
                 }
-                var codeSpan = document.getElementById("uDepSuccessCode");
-                if (codeSpan) codeSpan.textContent = code ? ("#" + code) : "vợt này";
+                var iconEl = sucView.querySelector(".u-dep-success-icon");
+                var titleEl = sucView.querySelector(".u-dep-success-title");
+                var descEl = sucView.querySelector(".u-dep-success-desc");
+                var zaloBtn = sucView.querySelector("a.u-ai-submit");
+
+                if (isConfirmed) {
+                    window._tsportWaitingDepositCode = "";
+                    sucView.classList.add("is-confirmed");
+                    sucView.classList.remove("is-waiting");
+                    if (iconEl) iconEl.textContent = "✓";
+                    if (titleEl) titleEl.textContent = "ĐÃ CỌC VỢT THÀNH CÔNG";
+                    if (descEl) {
+                        descEl.innerHTML = 'Shop đã xác nhận nhận cọc cho mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong> và khóa giữ cây vợt này riêng cho bạn.';
+                    }
+                    if (zaloBtn) zaloBtn.textContent = "💬 Nhắn Zalo 0395.364.443 gửi địa chỉ ship";
+                } else {
+                    sucView.classList.remove("is-confirmed");
+                    sucView.classList.add("is-waiting");
+                    if (iconEl) iconEl.textContent = "⏳";
+                    if (titleEl) titleEl.textContent = "ĐANG CHỜ SHOP XÁC NHẬN";
+                    if (descEl) {
+                        descEl.innerHTML = 'Đã gửi thông tin chuyển khoản cho ' +
+                            (racketName ? ('<strong>' + escapeHTML(racketName) + '</strong> ') : '') +
+                            '(mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong>). Giữ nguyên cửa sổ này — khi shop duyệt xong sẽ tự động báo <strong>Đã cọc vợt thành công</strong>!';
+                    }
+                    if (zaloBtn) zaloBtn.textContent = "💬 Nhắn Zalo để shop duyệt nhanh";
+                }
                 sucView.style.display = "block";
             } else {
                 if (qrCard) qrCard.style.display = "";
@@ -2667,39 +2859,24 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
         window.showDepositSubmittedSuccess = function(code, racketName) {
             if (!depModal) return;
-            var qrCard = depModal.querySelector(".tsd-qr-card");
-            var formEl = document.getElementById("tsdDepositForm");
-            var timerBar = document.getElementById("uDepTimerBar");
-            var sucView = document.getElementById("uDepSuccessView");
-            if (qrCard) qrCard.style.display = "none";
-            if (formEl) formEl.style.display = "none";
-            if (timerBar) timerBar.style.display = "none";
-            if (!sucView) {
-                setDepositSuccessView(true, code);
-                sucView = document.getElementById("uDepSuccessView");
-            }
-            if (sucView) {
-                var titleEl = sucView.querySelector(".u-dep-success-title");
-                var descEl = sucView.querySelector(".u-dep-success-desc");
-                var zaloBtn = sucView.querySelector("a.u-ai-submit");
-                if (titleEl) titleEl.textContent = "ĐÃ THANH TOÁN THÀNH CÔNG";
-                if (descEl) {
-                    descEl.innerHTML = 'Đã ghi nhận thông tin chuyển khoản 35.000đ cho ' +
-                        (racketName ? ('<strong>' + escapeHTML(racketName) + '</strong> ') : '') +
-                        '(mã <strong id="uDepSuccessCode">' + (code ? ('#' + escapeHTML(code)) : 'vợt này') + '</strong>). Bấm nút bên dưới để nhắn Zalo xác nhận đơn hàng với shop.';
-                }
-                if (zaloBtn) {
-                    zaloBtn.textContent = "💬 Nhắn vào Zalo để xác nhận đơn hàng";
-                }
-                sucView.style.display = "block";
-            }
+            var normCode = String(code || "").trim().toUpperCase();
+            window._tsportWaitingDepositCode = normCode;
+            var alreadyConfirmed = normCode && typeof isProductDeposited === "function" && isProductDeposited({ "Mã": normCode });
+            setDepositSuccessView(!!alreadyConfirmed, normCode, !alreadyConfirmed, racketName);
         };
 
         function checkDepositConfirmedUI() {
             if (!depModal || !depModal.classList.contains("is-open")) return;
             var code = getOpenDepositCode();
             var confirmed = code && typeof isProductDeposited === "function" && isProductDeposited({ "Mã": code });
-            setDepositSuccessView(!!confirmed, code);
+            if (confirmed) {
+                setDepositSuccessView(true, code, false);
+            } else if (window._tsportWaitingDepositCode && String(code || "").toUpperCase() === window._tsportWaitingDepositCode) {
+                // Giữ nguyên cửa sổ chờ xác nhận, không quay ngược lại form QR
+                return;
+            } else {
+                setDepositSuccessView(false, code, false);
+            }
         }
 
         function startDeposit15mTimer() {
@@ -2743,6 +2920,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             new MutationObserver(function() {
                 if (depModal.classList.contains("is-open")) startDeposit15mTimer();
                 else {
+                    window._tsportWaitingDepositCode = "";
                     if (depInterval) { clearInterval(depInterval); depInterval = null; }
                     if (depWatchInterval) { clearInterval(depWatchInterval); depWatchInterval = null; }
                 }
@@ -2934,6 +3112,28 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 document.body.classList.add("is-string-page");
                 window.scrollTo({ top: 0, behavior: "smooth" });
             };
+
+            // Default Mobile Layout: Mẫu 1 (Compact Hero + Single Filter Toggle Bar)
+            (function initMobileLayoutDefault() {
+                document.body.classList.add("ts-mb-1");
+                var filtersEl = document.querySelector(".filters");
+                if (filtersEl && !document.getElementById("tsMbFilterToggleBar")) {
+                    var bar = document.createElement("div");
+                    bar.id = "tsMbFilterToggleBar";
+                    bar.className = "ts-mb-filter-bar";
+                    bar.innerHTML =
+                        '<button type="button" class="ts-mb-filter-toggle" id="tsMbFilterToggleBtn">' +
+                            '<span>🎛️ Bộ lọc &amp; Sắp xếp</span>' +
+                            '<span class="ts-mb-filter-arrow" id="tsMbFilterArrow">▾</span>' +
+                        '</button>';
+                    filtersEl.parentNode.insertBefore(bar, filtersEl);
+                    document.getElementById("tsMbFilterToggleBtn").onclick = function() {
+                        var isOpen = document.body.classList.toggle("ts-mb-filters-open");
+                        var arr = document.getElementById("tsMbFilterArrow");
+                        if (arr) arr.textContent = isOpen ? "▴" : "▾";
+                    };
+                }
+            })();
 
             if (!document.getElementById("uStringWorkspace")) {
                 var sgBody = document.querySelector("#uStringGuideBackdrop .u-ai-body");
