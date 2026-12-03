@@ -1716,6 +1716,12 @@ function isPostDateOlderThan60Days(product) {
     return (Date.now() - postTime) > 60 * 86400000;
 }
 
+function isProductHot(product) {
+    if (!product) return false;
+    const note = String(product["Ghi chú"] || "");
+    return /(?:^|[\s,;|(\[])(hot|hiếm)(?:$|[\s,;|)\]])|🔥/i.test(note);
+}
+
 function getLocalPendingDeposits() {
     try {
         const raw = localStorage.getItem(TSPORT_DEPOSIT_CONFIG.localPendingKey);

@@ -819,9 +819,12 @@ function displayProducts(list) {
 
             const isDeposited = typeof isProductDeposited === "function" && isProductDeposited(product);
             const isDepositPending = !isDeposited && typeof isProductDepositPending === "function" && isProductDepositPending(product);
+            const isHot = !isDeposited && typeof isProductHot === "function" && isProductHot(product);
 
             if (isDeposited) {
                 card.classList.add("is-deposited");
+            } else if (isHot) {
+                card.classList.add("is-hot-racket");
             }
 
             const newBadgeHTML =
@@ -829,7 +832,9 @@ function displayProducts(list) {
                 ? `<div class="card-badge-deposited">🔒 Đã đặt cọc</div>`
                 : isDepositPending
                     ? `<div class="card-badge-pending">⏳ Chờ duyệt cọc</div>`
-                    : (isRecent ? `<div class="card-badge-new">Mới về</div>` : "");
+                    : isHot
+                        ? `<div class="card-badge-hot">🔥 HOT</div>`
+                        : (isRecent ? `<div class="card-badge-new">Mới về</div>` : "");
 
 
             const codeHTML =

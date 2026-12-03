@@ -14804,6 +14804,58 @@ html[data-theme="dark"] .u-dep-success-view.is-confirmed .u-dep-success-desc str
         display: none !important;
     }
 }
+/* Hot / Rare Racket Gentle Flame Effect */
+@keyframes tsHotBadgePulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.04); filter: brightness(1.1); }
+}
+@keyframes tsHotBorderGlow {
+    0%, 100% { box-shadow: 0 4px 16px rgba(249, 115, 22, 0.22); }
+    50% { box-shadow: 0 6px 22px rgba(239, 68, 68, 0.36); }
+}
+.card.is-hot-racket {
+    border: 1.5px solid rgba(249, 115, 22, 0.72) !important;
+    animation: tsHotBorderGlow 2.4s ease-in-out infinite;
+}
+html[data-theme="dark"] .card.is-hot-racket {
+    border-color: rgba(251, 146, 60, 0.78) !important;
+}
+.card-badge-hot {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+    animation: tsHotBadgePulse 1.9s ease-in-out infinite;
+    pointer-events: none;
+}
+.detail-hot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+    animation: tsHotBadgePulse 1.9s ease-in-out infinite;
+    white-space: nowrap;
+}
+@media (max-width: 900px) {
+    .card.is-hot-racket {
+        animation: none !important;
+        box-shadow: 0 3px 12px rgba(249, 115, 22, 0.2) !important;
+    }
+}
 /* === TSPORT_UNSLOP_REDESIGN_END === */
 
 
@@ -18965,6 +19017,12 @@ function isPostDateOlderThan60Days(product) {
     return (Date.now() - postTime) > 60 * 86400000;
 }
 
+function isProductHot(product) {
+    if (!product) return false;
+    const note = String(product["Ghi chú"] || "");
+    return /(?:^|[\s,;|(\[])(hot|hiếm)(?:$|[\s,;|)\]])|🔥/i.test(note);
+}
+
 function getLocalPendingDeposits() {
     try {
         const raw = localStorage.getItem(TSPORT_DEPOSIT_CONFIG.localPendingKey);
@@ -20856,6 +20914,9 @@ async function showDetail(product) {
                         product["Hãng"] || ""
                     )}
                 </div>
+                ${(!isDeposited && typeof isProductHot === "function" && isProductHot(product))
+                    ? `<span class="detail-hot-badge">🔥 Vợt Hot / Hiếm</span>`
+                    : ""}
 
                 <div class="detail-name" title="${escapeHTML(product["Tên vợt"] || "")}">
                     ${escapeHTML(
@@ -22915,9 +22976,12 @@ function displayProducts(list) {
 
             const isDeposited = typeof isProductDeposited === "function" && isProductDeposited(product);
             const isDepositPending = !isDeposited && typeof isProductDepositPending === "function" && isProductDepositPending(product);
+            const isHot = !isDeposited && typeof isProductHot === "function" && isProductHot(product);
 
             if (isDeposited) {
                 card.classList.add("is-deposited");
+            } else if (isHot) {
+                card.classList.add("is-hot-racket");
             }
 
             const newBadgeHTML =
@@ -22925,7 +22989,9 @@ function displayProducts(list) {
                 ? `<div class="card-badge-deposited">🔒 Đã đặt cọc</div>`
                 : isDepositPending
                     ? `<div class="card-badge-pending">⏳ Chờ duyệt cọc</div>`
-                    : (isRecent ? `<div class="card-badge-new">Mới về</div>` : "");
+                    : isHot
+                        ? `<div class="card-badge-hot">🔥 HOT</div>`
+                        : (isRecent ? `<div class="card-badge-new">Mới về</div>` : "");
 
 
             const codeHTML =

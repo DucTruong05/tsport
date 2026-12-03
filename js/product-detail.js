@@ -760,6 +760,9 @@ async function showDetail(product) {
                         product["Hãng"] || ""
                     )}
                 </div>
+                ${(!isDeposited && typeof isProductHot === "function" && isProductHot(product))
+                    ? `<span class="detail-hot-badge">🔥 Vợt Hot / Hiếm</span>`
+                    : ""}
 
                 <div class="detail-name" title="${escapeHTML(product["Tên vợt"] || "")}">
                     ${escapeHTML(
