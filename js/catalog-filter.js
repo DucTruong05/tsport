@@ -1578,6 +1578,18 @@ function filterProducts() {
             return pB - pA;
         });
 
+    } else {
+
+        // Mặc định: cây nào nhập càng cũ (Ngày đăng nhỏ hơn) càng đẩy lên đầu; cây thiếu ngày đưa xuống cuối
+        filtered.sort((a, b) => {
+            const tA = a._postTime ?? parseProductDate(a["Ngày đăng"]);
+            const tB = b._postTime ?? parseProductDate(b["Ngày đăng"]);
+            if (tA <= 0 && tB <= 0) return 0;
+            if (tA <= 0) return 1;
+            if (tB <= 0) return -1;
+            return tA - tB;
+        });
+
     }
 
 
@@ -1826,13 +1838,16 @@ async function loadDepositStatuses() {
         }
     };
 
-    // Khôi phục ngay trạng thái đã cọc từ cache khi F5 để không bị mất / chớp giao diện
-    try {
-        const cachedConfirmed = JSON.parse(localStorage.getItem(CONFIRMED_CACHE_KEY) || "[]");
-        if (Array.isArray(cachedConfirmed) && cachedConfirmed.length > 0) {
-            applyDepositSets(new Set(cachedConfirmed.map(normalizeDepositCode).filter(Boolean)));
-        }
-    } catch (_) {}
+    // Chỉ khôi phục trạng thái đã cọc từ cache 1 lần lúc khởi tạo để tránh chớp lưới mỗi 30s polling
+    if (tsportConfirmedDepositCodes.size === 0 && !window._tsDepositCacheRestored) {
+        window._tsDepositCacheRestored = true;
+        try {
+            const cachedConfirmed = JSON.parse(localStorage.getItem(CONFIRMED_CACHE_KEY) || "[]");
+            if (Array.isArray(cachedConfirmed) && cachedConfirmed.length > 0) {
+                applyDepositSets(new Set(cachedConfirmed.map(normalizeDepositCode).filter(Boolean)), tsportPendingDepositCodes, false);
+            }
+        } catch (_) {}
+    }
 
     const webhookUrl =
         typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl

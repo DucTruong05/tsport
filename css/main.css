@@ -5644,6 +5644,11 @@ body.is-detail-open .u-feature-pair,
 body.is-detail-open .u-trust-section {
     display: none !important;
 }
+body:not(.is-detail-open) #detail,
+body.is-compare-page #detail,
+body.is-string-page #detail {
+    display: none !important;
+}
 body.is-compare-page .u-hero,
 body.is-compare-page .u-feature-pair,
 body.is-compare-page .controls-bar,
@@ -10110,7 +10115,22 @@ html[data-theme="dark"] .card-cond-pill.is-cond-sold {
     border-color: rgba(248, 113, 113, 0.32);
 }
 @media (min-width: 1024px) {
-    html {
-        zoom: 0.91;
+    .container,
+    .u-hero,
+    .controls-wrapper,
+    .search-box,
+    .products,
+    .count-row,
+    .detail-box,
+    #detail,
+    .u-feature-pair {
+        max-width: 1220px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        box-sizing: border-box;
+    }
+    .main-stage {
+        margin-left: auto !important;
+        margin-right: auto !important;
     }
 }
