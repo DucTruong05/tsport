@@ -10134,3 +10134,26 @@ html[data-theme="dark"] .card-cond-pill.is-cond-sold {
         margin-right: auto !important;
     }
 }
+.tsd-confirm-paid-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 11px;
+    margin: 4px 0 8px;
+    border-radius: 10px;
+    background: var(--u-surface-2, #f8fafc);
+    border: 1px solid var(--u-border-strong, rgba(148, 163, 184, 0.35));
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--u-text, #1e293b);
+    cursor: pointer;
+    user-select: none;
+}
+.tsd-confirm-paid-wrap input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--u-accent, #059669);
+    cursor: pointer;
+}

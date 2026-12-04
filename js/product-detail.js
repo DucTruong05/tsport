@@ -2031,6 +2031,17 @@ function closeDepositModal() {
                 ? (items.length > 1 ? `[Thanh toán 100% - Đơn gộp ${items.length} cây]` : "[Thanh toán 100%]")
                 : (items.length > 1 ? `[Cọc ship 35k - Đơn gộp ${items.length} cây]` : "[Cọc ship 35k]");
 
+            const confirmPaidEl = document.getElementById("tsdConfirmPaidChk");
+            if (confirmPaidEl && !confirmPaidEl.checked) {
+                if (feedbackEl) {
+                    feedbackEl.textContent = "⚠️ Vui lòng quét mã QR chuyển khoản trước rồi tích vào ô xác nhận bên trên nhé!";
+                    feedbackEl.className = "tsd-feedback-msg is-error";
+                }
+                confirmPaidEl.focus();
+                isSubmittingDeposit = false;
+                return;
+            }
+
             const vInputEl = document.getElementById("tsdVoucherInput");
             const unappliedTxt = (!currentAppliedVoucher && vInputEl) ? vInputEl.value.trim().toUpperCase() : "";
             if (unappliedTxt) {
@@ -2221,8 +2232,9 @@ function closeDepositModal() {
                 }
 
                 const zaloMsg = currentPaymentMode === "full"
-                    ? `Mình vừa thanh toán 100% (${payAmt.toLocaleString("vi-VN")}đ) đơn ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`
-                    : `Mình vừa cọc 35k đơn ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}`;
+                    ? `Mình đặt giữ đơn ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}. (Mình gửi kèm ảnh bill thanh toán ${payAmt.toLocaleString("vi-VN")}đ bên dưới)`
+                    : `Mình đặt giữ đơn ${racketName}${code ? " (#" + code + ")" : ""} - SĐT: ${customerPhone} - Đ/C: ${customerAddress}. (Mình gửi kèm ảnh bill cọc 35k bên dưới)`;
+                if (confirmPaidEl) confirmPaidEl.checked = false;
                 copyTextToClipboard(zaloMsg);
 
                 if (typeof window.showDepositSubmittedSuccess === "function") {

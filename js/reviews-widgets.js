@@ -3608,17 +3608,17 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 bar = document.createElement("div");
                 bar.id = "uDepTimerBar";
                 bar.className = "u-dep-timer-bar";
-                bar.innerHTML = '<span>⏳ Lệnh giữ vợt có hiệu lực tối thiểu <strong>15 phút</strong></span><span class="u-dep-timer-badge" id="uDepTimerText">15:00</span>';
+                bar.innerHTML = '<span>⏳ Lệnh giữ vợt có hiệu lực tối thiểu <strong>7 phút</strong></span><span class="u-dep-timer-badge" id="uDepTimerText">07:00</span>';
                 qrCard.insertAdjacentElement("beforebegin", bar);
             }
             if (depInterval) clearInterval(depInterval);
-            depDeadline = Date.now() + 15 * 60 * 1000;
+            depDeadline = Date.now() + 7 * 60 * 1000;
             function tick() {
                 var rem = Math.max(0, Math.floor((depDeadline - Date.now()) / 1000));
                 var mm = String(Math.floor(rem / 60)).padStart(2, "0");
                 var ss = String(rem % 60).padStart(2, "0");
                 var txtEl = document.getElementById("uDepTimerText");
-                if (txtEl) txtEl.textContent = rem > 0 ? (mm + ":" + ss) : "Hết 15p";
+                if (txtEl) txtEl.textContent = rem > 0 ? (mm + ":" + ss) : "Hết 7p";
                 if (rem <= 0 && depInterval) clearInterval(depInterval);
             }
             tick();
