@@ -2550,12 +2550,13 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 if (!document.getElementById("tsNavMoreMenu")) {
                     document.body.insertAdjacentHTML("beforeend",
                         '<div class="ts-more-menu" id="tsNavMoreMenu" role="menu">' +
-                            '<button type="button" class="ts-more-item" id="uNavReviewsBtn">⭐ Đánh giá khách hàng</button>' +
-                            '<button type="button" class="ts-more-item" id="uOpenFeedbackBtn">📩 Góp ý / Báo lỗi</button>' +
-                            '<button type="button" class="ts-more-item" id="tsOpenDarkPaletteBtn">🎨 Đổi 4 cặp màu Sáng/Tối</button>' +
-                            '<button type="button" class="ts-more-item ts-more-theme" id="tsMenuThemeBtn">🌓 Đổi giao diện Sáng / Tối</button>' +
-                            '<a class="ts-more-item" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">💬 Nhắn Zalo (0395.364.443)</a>' +
-                            '<a class="ts-more-item" href="https://www.tiktok.com/@tsport2.vt.chnh.hn" target="_blank" rel="noopener noreferrer">🎵 Kênh TikTok TSPORT</a>' +
+                            '<button type="button" class="ts-more-item" id="tsOpenReward22hBtn">🎁 Quỹ thưởng 22h</button>' +
+                            '<button type="button" class="ts-more-item" id="tsOpenNewsBtn">📢 Thông báo &amp; Tin tức</button>' +
+                            '<button type="button" class="ts-more-item" id="uNavReviewsBtn">⭐ Đánh giá</button>' +
+                            '<button type="button" class="ts-more-item" id="tsOpenDarkPaletteBtn">🎨 Đổi màu nền</button>' +
+                            '<button type="button" class="ts-more-item ts-more-theme" id="tsMenuThemeBtn">🌓 Chế độ Sáng / Tối</button>' +
+                            '<a class="ts-more-item" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">💬 Zalo hỗ trợ</a>' +
+                            '<a class="ts-more-item" href="https://www.tiktok.com/@tsport2.vt.chnh.hn" target="_blank" rel="noopener noreferrer">🎵 TikTok hỗ trợ</a>' +
                         '</div>'
                     );
                 }
@@ -2609,9 +2610,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 // 4 Calm Light + Dark Theme Pairs
                 var PALETTES = [
                     { id: "classic", name: "1. Than Chì & Giấy Trắng", light: "#f4f4f5", dark: "#161618" },
-                    { id: "rose", name: "2. Hồng Trắng Loang & Đen Nhung", light: "#fbcfe8", dark: "#141416" },
-                    { id: "sky", name: "3. Trắng Băng Loang & Đêm Khói", light: "#dbeafe", dark: "#141920" },
-                    { id: "sand", name: "4. Nắng Nhạt Loang & Đen Olive", light: "#fef3c7", dark: "#171814" }
+                    { id: "rose", name: "2. Hồng Phấn Loang Nhạt & Đêm Mận", light: "#fdf2f6", dark: "#161216" },
+                    { id: "sky", name: "3. Trắng Băng Loang Nhạt & Đêm Biển", light: "#f2f8ff", dark: "#121823" },
+                    { id: "sand", name: "4. Trắng Ngân Hà & Đen Vũ Trụ 3D", light: "#f4f6fb", dark: "#05060b" }
                 ];
                 var applyPalette = function(palId) {
                     var chosen = palId || "classic";
@@ -2629,6 +2630,216 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     var savedPal = localStorage.getItem("tsport_palette");
                     if (savedPal) applyPalette(savedPal);
                 } catch (_) {}
+
+                var newsBtn = document.getElementById("tsOpenNewsBtn");
+                if (newsBtn) {
+                    var defaultNews = [
+                        { date: "Mỗi tuần", tag: "Sự kiện", title: "Lịch Săn Mã Thứ 5 & Quỹ Thưởng 22h Chủ Nhật", body: "Thứ 5 hàng tuần xem hết video TikTok TSPORT để nhận mã giảm giá. Chủ Nhật đúng 22:00 mở Quỹ Thưởng trên web (hiệu lực 48h)." },
+                        { date: "Cập nhật", tag: "Vận chuyển", title: "Gom giỏ nhiều cây — Cọc ship vẫn chỉ 35.000đ", body: "Bạn có thể thêm 2–3 cây vào giỏ hàng thanh toán chung 1 đơn, cọc ship vẫn chỉ 35k và tự theo dõi mã vận đơn SPX trong mục Đơn hàng." },
+                        { date: "Cam kết", tag: "Uy tín", title: "Ảnh chụp thật 100% — Kiểm tra hàng trước khi nhận", body: "Toàn bộ vợt tại TSPORT đều chụp ảnh thật từng vết xước, bao test & kiểm tra hàng trước khi thanh toán COD phần còn lại." }
+                    ];
+                    var renderNewsItems = function(items) {
+                        var listEl = document.getElementById("tsNewsListBody");
+                        if (!listEl) return;
+                        var esc = typeof escapeHTML === "function" ? escapeHTML : function(x) { return String(x || "").replace(/</g, "&lt;"); };
+                        var arr = (Array.isArray(items) && items.length) ? items : defaultNews;
+                        listEl.innerHTML = arr.map(function(n) {
+                            return '<div class="ts-news-card">' +
+                                '<div class="ts-news-head">' +
+                                    '<span class="ts-news-tag">' + esc(n.tag || "Thông báo") + '</span>' +
+                                    (n.date ? '<span class="ts-news-date">' + esc(n.date) + '</span>' : '') +
+                                '</div>' +
+                                '<div class="ts-news-title">' + esc(n.title || "") + '</div>' +
+                                '<div class="ts-news-body">' + esc(n.body || "") + '</div>' +
+                            '</div>';
+                        }).join("");
+                    };
+                    newsBtn.onclick = async function() {
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("news");
+                        var bd = document.getElementById("tsNewsBackdrop");
+                        if (!bd) {
+                            document.body.insertAdjacentHTML("beforeend",
+                                '<div id="tsNewsBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Thông báo và Tin tức TSPORT">' +
+                                    '<div class="u-ai-dialog" style="max-width:560px;">' +
+                                        '<div class="u-ai-head">' +
+                                            '<div class="u-ai-title">📢 Thông báo &amp; Tin tức TSPORT</div>' +
+                                            '<button type="button" class="u-ai-close" id="tsNewsCloseBtn" aria-label="Đóng">✕</button>' +
+                                        '</div>' +
+                                        '<div class="u-ai-body">' +
+                                            '<div id="tsNewsListBody" class="ts-news-list"></div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>'
+                            );
+                            bd = document.getElementById("tsNewsBackdrop");
+                            document.getElementById("tsNewsCloseBtn").onclick = function() {
+                                bd.classList.remove("is-open");
+                                if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                            };
+                            bd.addEventListener("click", function(ev) {
+                                if (ev.target === bd) {
+                                    bd.classList.remove("is-open");
+                                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                                }
+                            });
+                        }
+                        renderNewsItems(defaultNews);
+                        bd.classList.add("is-open");
+                        try {
+                            var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                            if (baseUrl) {
+                                var r = await fetch(baseUrl + "?action=news&_t=" + Date.now());
+                                var d = await r.json();
+                                if (d && d.ok && Array.isArray(d.items) && d.items.length) renderNewsItems(d.items);
+                            }
+                        } catch (_) {}
+                    };
+                }
+
+                var reward22hBtn = document.getElementById("tsOpenReward22hBtn");
+                if (reward22hBtn) {
+                    var renderReward22hContent = async function() {
+                        var fundEl = document.getElementById("tsR22hFundBox");
+                        var logEl = document.getElementById("tsR22hUsedLog");
+                        if (!fundEl || !logEl) return;
+                        var esc = typeof escapeHTML === "function" ? escapeHTML : function(x) { return String(x || "").replace(/</g, "&lt;"); };
+                        try {
+                            var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                            var r = await fetch(baseUrl + "?action=reward_22h&_t=" + Date.now());
+                            var d = await r.json();
+                            if (!d || !d.ok) throw new Error("err");
+
+                            if (d.isLive && Array.isArray(d.vouchers) && d.vouchers.length) {
+                                fundEl.innerHTML = d.vouchers.map(function(v) {
+                                    var isOut = v.remaining <= 0;
+                                    var tgt = v.targetCode ? (' · Áp dụng: #' + esc(v.targetCode)) : ' · Mọi vợt';
+                                    return '<div class="ts-r22-vrow' + (isOut ? ' is-out' : '') + '">' +
+                                        '<div>' +
+                                            '<div class="ts-r22-vcode">🎟️ ' + esc(v.code) + ' <span class="ts-r22-vdisc">-' + v.discountK + 'k</span></div>' +
+                                            '<div class="ts-r22-vmeta">Còn <strong>' + v.remaining + '/' + v.maxUses + '</strong> lượt' + tgt + '</div>' +
+                                        '</div>' +
+                                        (isOut
+                                            ? '<span class="ts-r22-out-tag">Đã hết lượt</span>'
+                                            : '<button type="button" class="ts-r22-claim-btn" data-claim-v="' + esc(v.code) + '" data-claim-k="' + v.discountK + '" data-claim-t="' + esc(v.targetCode || "") + '">Áp dụng</button>') +
+                                    '</div>';
+                                }).join("");
+                            } else {
+                                if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
+                                if (Number(d.totalFundCount || 0) <= 0) {
+                                    fundEl.innerHTML = '<div class="ts-r22-wait">' +
+                                        '<div>📢 <strong>Sự kiện sắp diễn ra trong thời gian tới</strong></div>' +
+                                        '<div class="ts-r22-wait-sub">Theo dõi thông báo hoặc quay lại khi sự kiện chính thức mở nhé!</div>' +
+                                    '</div>';
+                                } else {
+                                    var targetMs = Number(d.nextOpenMs || 0);
+                                    if (!targetMs || targetMs <= Date.now()) {
+                                        var nowD = new Date();
+                                        var sunDiff = (7 - nowD.getDay()) % 7;
+                                        var targetD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + sunDiff, 22, 0, 0, 0);
+                                        if (targetD.getTime() <= nowD.getTime()) targetD.setDate(targetD.getDate() + 7);
+                                        targetMs = targetD.getTime();
+                                    }
+                                    var updateCd = function() {
+                                        var cdEl = document.getElementById("tsR22hCountdown");
+                                        if (!cdEl) return;
+                                        var diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+                                        var days = Math.floor(diff / 86400);
+                                        var hrs = String(Math.floor((diff % 86400) / 3600)).padStart(2, "0");
+                                        var mins = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+                                        var secs = String(diff % 60).padStart(2, "0");
+                                        cdEl.textContent = (days > 0 ? (days + " ngày ") : "") + hrs + ":" + mins + ":" + secs;
+                                    };
+                                    var infoTxt = 'Sắp dành tặng <strong>' + d.totalFundCount + ' voucher</strong> vào lúc 22:00 Chủ Nhật';
+                                    fundEl.innerHTML = '<div class="ts-r22-wait">' +
+                                        '<div>⏳ Còn <strong id="tsR22hCountdown">--:--:--</strong> nữa mở Quỹ</div>' +
+                                        '<div class="ts-r22-wait-sub">' + infoTxt + '</div>' +
+                                    '</div>';
+                                    updateCd();
+                                    window._tsR22hTimer = setInterval(updateCd, 1000);
+                                }
+                            }
+
+                            if (Array.isArray(d.usedLog) && d.usedLog.length) {
+                                logEl.innerHTML = d.usedLog.map(function(it) {
+                                    var stCls = it.status === "CONFIRMED" ? "is-ok" : "is-pending";
+                                    var stTxt = it.status === "CONFIRMED" ? "✅ Đã mua/cọc" : "⏳ Đang giữ";
+                                    return '<div class="ts-r22-log-row">' +
+                                        '<span>🎟️ <strong>' + esc(it.voucher) + '</strong> (' + esc(it.discountText) + ') · Vợt <strong>#' + esc(it.racketCode) + '</strong> · SĐT <strong>' + esc(it.phoneLast3) + '</strong></span>' +
+                                        '<span class="ts-ord-badge ' + stCls + '">' + stTxt + '</span>' +
+                                    '</div>';
+                                }).join("");
+                            } else {
+                                logEl.innerHTML = '<div class="ts-ord-empty">Chưa có lượt sử dụng voucher nào được ghi nhận.</div>';
+                            }
+                        } catch (_) {
+                            fundEl.innerHTML = '<div class="ts-ord-empty">Không tải được dữ liệu Quỹ 22h lúc này.</div>';
+                            logEl.innerHTML = '';
+                        }
+                    };
+                    reward22hBtn.onclick = function() {
+                        if (typeof window.tsSwitchView === "function") window.tsSwitchView("reward22h");
+                        var bd = document.getElementById("tsReward22hBackdrop");
+                        if (!bd) {
+                            document.body.insertAdjacentHTML("beforeend",
+                                '<div id="tsReward22hBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Quỹ thưởng 22h và Săn mã Thứ 5">' +
+                                    '<div class="u-ai-dialog ts-r22-dialog">' +
+                                        '<div class="u-ai-head">' +
+                                            '<div class="u-ai-title">🎁 Quỹ Thưởng 22h &amp; Săn Mã Thứ 5</div>' +
+                                            '<button type="button" class="u-ai-close" id="tsReward22hCloseBtn" aria-label="Đóng">✕</button>' +
+                                        '</div>' +
+                                        '<div class="u-ai-body ts-blind-body" style="padding:18px 20px;font-size:14px;">' +
+                                            '<div class="ts-blind-steps">' +
+                                                '<div class="ts-blind-step"><strong>📅 Săn mã Thứ 5 (Video TikTok):</strong> Thứ 5 hàng tuần, shop dành tặng mã giảm giá ở cuối video TikTok. <strong>Lưu ý:</strong> Mã hết hạn sau <strong>48h</strong> kể từ lúc công bố.</div>' +
+                                                '<div class="ts-blind-step"><strong>⏰ Quỹ Chủ Nhật 22h (Trên Web):</strong> Trích lợi nhuận mỗi đơn để dành tặng 2–4 voucher công khai đúng 22h Chủ Nhật (mã cũng có hiệu lực trong <strong>48h</strong>).</div>' +
+                                            '</div>' +
+                                            '<div class="ts-ord-sec-title" style="margin-top:6px;">🎟️ Quỹ Voucher Chủ Nhật 22h</div>' +
+                                            '<div id="tsR22hFundBox" class="ts-r22-box">Đang tải quỹ...</div>' +
+                                            '<div class="ts-ord-sec-title" style="margin-top:10px;">📜 Các voucher đã dùng + Mã vợt đã mua (Minh bạch)</div>' +
+                                            '<div id="tsR22hUsedLog" class="ts-r22-log-list">Đang tải lịch sử...</div>' +
+                                            '<a href="https://www.tiktok.com/@tsport2.vt.chnh.hn" target="_blank" rel="noopener noreferrer" class="u-nav-btn ts-blind-tt-btn" style="margin-top:10px;">🎵 Mở kênh TikTok TSPORT xem video Thứ 5</a>' +
+                                            '<button type="button" id="tsReward22hEnterBtn" class="u-ai-submit" style="margin-top:6px;">🎁 Nhập mã săn được từ Video TikTok</button>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>'
+                            );
+                            bd = document.getElementById("tsReward22hBackdrop");
+                            document.getElementById("tsReward22hCloseBtn").onclick = function() {
+                                bd.classList.remove("is-open");
+                                if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                            };
+                            bd.addEventListener("click", function(ev) {
+                                if (ev.target === bd) {
+                                    bd.classList.remove("is-open");
+                                    if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
+                                }
+                            });
+                            document.getElementById("tsR22hFundBox").addEventListener("click", function(ev) {
+                                var btn = ev.target.closest(".ts-r22-claim-btn[data-claim-v]");
+                                if (!btn) return;
+                                var vc = btn.getAttribute("data-claim-v");
+                                var vk = Number(btn.getAttribute("data-claim-k") || 0);
+                                var vt = btn.getAttribute("data-claim-t") || "";
+                                try {
+                                    sessionStorage.setItem("tsport_pending_voucher", vc);
+                                    sessionStorage.setItem("tsport_pending_voucher_info", JSON.stringify({ code: vc, discountK: vk, allowedCodes: vt }));
+                                } catch (_) {}
+                                if (typeof window.refreshDetailVoucherPrice === "function") window.refreshDetailVoucherPrice();
+                                btn.textContent = "✓ Đã lưu mã";
+                                btn.disabled = true;
+                                if (typeof showCopyToast === "function") showCopyToast("🎁 Đã lưu mã " + vc + " (-" + vk + "k)! Chọn vợt và bấm Thanh toán ngay!");
+                            });
+                            document.getElementById("tsReward22hEnterBtn").onclick = function() {
+                                bd.classList.remove("is-open");
+                                if (typeof window.openBlindBagModal === "function") {
+                                    var curCode = (window._currentDetailProduct && window._currentDetailProduct["Mã"]) ? String(window._currentDetailProduct["Mã"]).trim() : "";
+                                    window.openBlindBagModal(curCode);
+                                }
+                            };
+                        }
+                        bd.classList.add("is-open");
+                        renderReward22hContent();
+                    };
+                }
 
                 var darkPalBtn = document.getElementById("tsOpenDarkPaletteBtn");
                 if (darkPalBtn) {
@@ -2707,7 +2918,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     blind: "tsBlindBagBackdrop",
                     reviews: "tsrAllBackdrop",
                     feedback: "uFeedbackBackdrop",
-                    darkPalette: "tsDarkPaletteBackdrop"
+                    darkPalette: "tsDarkPaletteBackdrop",
+                    reward22h: "tsReward22hBackdrop",
+                    news: "tsNewsBackdrop"
                 };
                 Object.keys(modalMap).forEach(function(k) {
                     if (k !== target) {
@@ -3069,10 +3282,16 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         renderCartModal();
                     };
                     document.getElementById("tsCartCheckoutBtn").onclick = function() {
+                        var freshItems = getCartProducts();
+                        if (!freshItems.length) {
+                            renderCartModal();
+                            if (typeof showCopyToast === "function") showCopyToast("Các cây trong giỏ vừa được đặt cọc!");
+                            return;
+                        }
                         bd.classList.remove("is-open");
                         if (typeof window.tsSwitchView === "function") window.tsSwitchView("home", true);
                         if (typeof openDepositModal === "function") {
-                            openDepositModal(items);
+                            openDepositModal(freshItems);
                         }
                     };
                 };

@@ -1955,10 +1955,12 @@ function closeDepositModal() {
         });
     }
 
+    let isSubmittingDeposit = false;
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (!currentDepositProduct) return;
+            if (!currentDepositProduct || isSubmittingDeposit) return;
+            isSubmittingDeposit = true;
 
             const nameEl = document.getElementById("tsdInputName");
             const noteEl = document.getElementById("tsdInputNote");
@@ -1977,6 +1979,7 @@ function closeDepositModal() {
                     feedbackEl.textContent = "⚠️ Vui lòng nhập đầy đủ Tên, Số điện thoại và Địa chỉ nhận hàng!";
                     feedbackEl.className = "tsd-feedback-msg is-error";
                 }
+                isSubmittingDeposit = false;
                 return;
             }
 
@@ -1996,6 +1999,7 @@ function closeDepositModal() {
                         if (successActionsEl) {
                             successActionsEl.style.display = "block";
                         }
+                        isSubmittingDeposit = false;
                         return;
                     }
                 }
@@ -2040,9 +2044,29 @@ function closeDepositModal() {
                         ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
                         : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
                 }
+                isSubmittingDeposit = false;
                 return;
             }
             const voucherCodeToSend = currentAppliedVoucher ? currentAppliedVoucher.code : "";
+            if (voucherCodeToSend) {
+                try {
+                    const usedList = JSON.parse(localStorage.getItem("tsport_used_vouchers_v1") || "[]");
+                    if (Array.isArray(usedList) && usedList.indexOf(voucherCodeToSend) !== -1) {
+                        if (feedbackEl) {
+                            feedbackEl.textContent = "⚠️ Thiết bị này đã sử dụng mã " + voucherCodeToSend + " cho một đơn khác rồi!";
+                            feedbackEl.className = "tsd-feedback-msg is-error";
+                        }
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = currentPaymentMode === "full"
+                                ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
+                                : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+                        }
+                        isSubmittingDeposit = false;
+                        return;
+                    }
+                } catch (_) {}
+            }
 
             const fullNote = [
                 modeTag,
@@ -2120,6 +2144,7 @@ function closeDepositModal() {
                                     ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
                                     : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
                             }
+                            isSubmittingDeposit = false;
                             return;
                         }
                     } else {
@@ -2160,8 +2185,14 @@ function closeDepositModal() {
                     });
                 }
                 if (currentAppliedVoucher) {
+                    const usedCode = currentAppliedVoucher.code;
                     currentAppliedVoucher = null;
                     try {
+                        const usedList = JSON.parse(localStorage.getItem("tsport_used_vouchers_v1") || "[]");
+                        if (Array.isArray(usedList) && usedList.indexOf(usedCode) === -1) {
+                            usedList.push(usedCode);
+                            localStorage.setItem("tsport_used_vouchers_v1", JSON.stringify(usedList.slice(-30)));
+                        }
                         sessionStorage.removeItem("tsport_pending_voucher");
                         sessionStorage.removeItem("tsport_pending_voucher_info");
                     } catch (_) {}
@@ -2216,6 +2247,8 @@ function closeDepositModal() {
                 if (successActionsEl) {
                     successActionsEl.style.display = "block";
                 }
+            } finally {
+                isSubmittingDeposit = false;
             }
         });
     }

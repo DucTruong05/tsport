@@ -1,7 +1,3 @@
-/* =====================================================
-   TSPORT CUSTOMER REVIEW SYSTEM (ISOLATED & SCOPED)
-===================================================== */
-
 .tsr-widget {
     position: fixed;
     left: 20px;
@@ -31,7 +27,6 @@
         opacity 0.28s ease;
     will-change: transform;
 }
-
 .tsr-widget:hover {
     border-color: rgba(56, 189, 248, 0.42);
     box-shadow:
@@ -39,8 +34,6 @@
         0 0 0 1px rgba(56, 189, 248, 0.12) inset,
         0 0 28px -4px rgba(14, 165, 233, 0.24);
 }
-
-/* Header: Average score + Total reviews */
 .tsr-header {
     display: flex;
     align-items: center;
@@ -50,7 +43,6 @@
     margin-bottom: 9px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
-
 .tsr-score-badge {
     display: inline-flex;
     align-items: center;
@@ -65,19 +57,16 @@
     letter-spacing: 0.01em;
     line-height: 1.2;
 }
-
 .tsr-score-badge .tsr-star-icon {
     font-size: 12px;
     line-height: 1;
     filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.45));
 }
-
 .tsr-header-right {
     display: flex;
     align-items: center;
     gap: 6px;
 }
-
 .tsr-total-count {
     font-size: 11.5px;
     font-weight: 700;
@@ -90,13 +79,11 @@
     border: 1px solid rgba(56, 189, 248, 0.22);
     transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
-
 .tsr-total-count:hover {
     background: rgba(56, 189, 248, 0.22);
     border-color: rgba(56, 189, 248, 0.48);
     color: #ffffff;
 }
-
 .tsr-mobile-minimize {
     display: inline-flex;
     flex-shrink: 0;
@@ -117,26 +104,21 @@
     touch-action: manipulation;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
-
 .tsr-mobile-minimize:hover,
 .tsr-mobile-minimize:active {
     background: rgba(239, 68, 68, 0.28);
     border-color: rgba(248, 113, 113, 0.65);
     color: #ffffff;
 }
-
 .tsr-widget.is-mobile-minimized {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
     transform: translate3d(-35px, -50%, 0) scale(0.88) !important;
 }
-
 .tsr-widget.is-mobile-minimized * {
     pointer-events: none !important;
 }
-
-/* Smooth Vertical Sliding Review Viewport */
 .tsr-viewport {
     position: relative;
     height: 98px;
@@ -146,11 +128,9 @@
     border-radius: 10px;
     transition: background 0.18s ease;
 }
-
 .tsr-viewport:hover {
     background: rgba(30, 41, 59, 0.42);
 }
-
 .tsr-slide {
     position: absolute;
     inset: 0;
@@ -166,26 +146,22 @@
     will-change: transform, opacity;
     pointer-events: none;
 }
-
 .tsr-slide.is-active {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     pointer-events: auto;
 }
-
 .tsr-slide.is-exiting {
     opacity: 0;
     transform: translate3d(0, -100%, 0);
     pointer-events: none;
 }
-
 .tsr-slide.is-prep-bottom {
     opacity: 0;
     transform: translate3d(0, 100%, 0);
     transition: none !important;
     pointer-events: none;
 }
-
 .tsr-stars-row {
     display: flex;
     align-items: center;
@@ -193,14 +169,12 @@
     gap: 6px;
     margin-bottom: 4px;
 }
-
 .tsr-stars {
     font-size: 11.5px;
     letter-spacing: 1.5px;
     line-height: 1.1;
     color: #facc15;
 }
-
 .tsr-date {
     display: inline-flex;
     align-items: center;
@@ -215,14 +189,12 @@
     line-height: 1.15;
     white-space: nowrap;
 }
-
 .tsr-slide-body-row {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 5px;
 }
-
 .tsr-quote {
     flex: 1;
     min-width: 0;
@@ -237,7 +209,6 @@
     text-overflow: ellipsis;
     margin-bottom: 0;
 }
-
 .tsr-slide-proof-thumb {
     flex-shrink: 0;
     width: 44px;
@@ -251,26 +222,22 @@
     position: relative;
     transition: transform 0.18s ease, border-color 0.18s ease;
 }
-
 .tsr-slide-proof-thumb:hover {
     transform: scale(1.06);
     border-color: #38bdf8;
 }
-
 .tsr-slide-proof-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
-
 .tsr-author-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 5px;
 }
-
 .tsr-author {
     font-size: 11.2px;
     font-weight: 700;
@@ -280,7 +247,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
 .tsr-verified-mini {
     flex-shrink: 0;
     display: inline-flex;
@@ -295,16 +261,12 @@
     border-radius: 999px;
     line-height: 1.2;
 }
-
-/* Bottom Actions Row: View All + Write Review + Backup Hide Button */
 .tsr-bottom-actions {
     display: flex;
     align-items: center;
     gap: 5px;
     width: 100%;
 }
-
-/* View All Reviews Button inside Widget */
 .tsr-view-all-btn {
     flex: 1;
     min-width: 0;
@@ -330,15 +292,12 @@
         transform 0.18s ease,
         color 0.2s ease;
 }
-
 .tsr-view-all-btn:hover {
     background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(234, 179, 8, 0.2));
     border-color: rgba(250, 204, 21, 0.6);
     color: #ffffff;
     transform: translateY(-1px);
 }
-
-/* Write Review Button inside Widget */
 .tsr-write-btn {
     flex: 1.15;
     min-width: 0;
@@ -364,7 +323,6 @@
         transform 0.18s ease,
         box-shadow 0.22s ease;
 }
-
 .tsr-write-btn:hover {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.26));
     border-color: rgba(56, 189, 248, 0.55);
@@ -372,12 +330,9 @@
     transform: translateY(-1px);
     box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.35);
 }
-
 .tsr-write-btn:active {
     transform: translateY(0);
 }
-
-/* Secondary Hide Button (fallback in case top-right X is missed or lags) */
 .tsr-hide-btn {
     flex-shrink: 0;
     appearance: none;
@@ -400,15 +355,12 @@
         border-color 0.2s ease,
         color 0.2s ease;
 }
-
 .tsr-hide-btn:hover,
 .tsr-hide-btn:active {
     background: rgba(239, 68, 68, 0.22);
     border-color: rgba(248, 113, 113, 0.5);
     color: #fca5a5;
 }
-
-/* Compact Pill Launcher (shown when widget is minimized) */
 .tsr-mobile-pill {
     display: none;
     position: fixed;
@@ -433,23 +385,18 @@
     gap: 5px;
     touch-action: manipulation;
 }
-
 .tsr-mobile-pill.is-visible {
     display: inline-flex;
 }
-
 .tsr-mobile-pill .tsr-pill-score {
     color: #fde047;
     font-weight: 800;
 }
-
 .tsr-mobile-pill .tsr-pill-count {
     color: #94a3b8;
     font-size: 10.5px;
     font-weight: 600;
 }
-
-/* Write Review Modal / Popup */
 .tsr-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -468,13 +415,11 @@
         opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
         visibility 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 .tsr-modal-backdrop.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
-
 .tsr-modal-dialog {
     width: 100%;
     max-width: 420px;
@@ -491,11 +436,9 @@
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
-
 .tsr-modal-backdrop.is-open .tsr-modal-dialog {
     transform: translate3d(0, 0, 0) scale(1);
 }
-
 .tsr-modal-head {
     display: flex;
     align-items: center;
@@ -505,7 +448,6 @@
     padding-bottom: 12px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
-
 .tsr-modal-title {
     margin: 0;
     font-size: 16.5px;
@@ -516,7 +458,6 @@
     align-items: center;
     gap: 7px;
 }
-
 .tsr-modal-close {
     appearance: none;
     border: 1px solid rgba(148, 163, 184, 0.2);
@@ -533,17 +474,14 @@
     justify-content: center;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-
 .tsr-modal-close:hover {
     background: rgba(239, 68, 68, 0.18);
     border-color: rgba(239, 68, 68, 0.45);
     color: #fca5a5;
 }
-
 .tsr-field {
     margin-bottom: 14px;
 }
-
 .tsr-label {
     display: block;
     font-size: 12.5px;
@@ -551,7 +489,6 @@
     color: #cbd5e1;
     margin-bottom: 6px;
 }
-
 .tsr-input,
 .tsr-textarea {
     width: 100%;
@@ -566,26 +503,21 @@
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
-
 .tsr-input::placeholder,
 .tsr-textarea::placeholder {
     color: #64748b;
 }
-
 .tsr-input:focus,
 .tsr-textarea:focus {
     background: rgba(30, 41, 59, 0.9);
     border-color: rgba(56, 189, 248, 0.65);
     box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
 }
-
 .tsr-textarea {
     min-height: 88px;
     resize: vertical;
     line-height: 1.45;
 }
-
-/* Star Picker */
 .tsr-star-picker-wrap {
     display: flex;
     align-items: center;
@@ -596,13 +528,11 @@
     border-radius: 12px;
     padding: 8px 12px;
 }
-
 .tsr-star-picker {
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
-
 .tsr-star-btn {
     appearance: none;
     border: none;
@@ -614,23 +544,19 @@
     color: rgba(148, 163, 184, 0.35);
     transition: transform 0.16s ease, color 0.16s ease, filter 0.16s ease;
 }
-
 .tsr-star-btn.is-selected,
 .tsr-star-btn.is-hovered {
     color: #facc15;
     filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.45));
 }
-
 .tsr-star-btn:hover {
     transform: scale(1.15);
 }
-
 .tsr-star-label {
     font-size: 12px;
     font-weight: 600;
     color: #fde047;
 }
-
 .tsr-submit-btn {
     width: 100%;
     appearance: none;
@@ -646,18 +572,15 @@
     box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.45);
     transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
-
 .tsr-submit-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 14px 28px -6px rgba(14, 165, 233, 0.6);
 }
-
 .tsr-submit-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
 }
-
 .tsr-feedback-msg {
     display: none;
     margin-top: 12px;
@@ -668,48 +591,39 @@
     font-weight: 600;
     text-align: center;
 }
-
 .tsr-feedback-msg.is-success {
     display: block;
     background: rgba(16, 185, 129, 0.15);
     border: 1px solid rgba(16, 185, 129, 0.38);
     color: #6ee7b7;
 }
-
 .tsr-feedback-msg.is-error {
     display: block;
     background: rgba(239, 68, 68, 0.15);
     border: 1px solid rgba(239, 68, 68, 0.38);
     color: #fca5a5;
 }
-
-/* Optional 2-column row inside Write Review Form */
 .tsr-field-row {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     gap: 10px;
     margin-bottom: 12px;
 }
-
 .tsr-field-hint {
     font-size: 11px;
     color: #94a3b8;
     margin-top: 4px;
     line-height: 1.35;
 }
-
-/* Proof Image Picker & Preview inside Write Review Form */
 .tsr-image-upload-wrap {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
 }
-
 .tsr-image-input-hidden {
     display: none !important;
 }
-
 .tsr-image-pick-btn {
     display: inline-flex;
     align-items: center;
@@ -725,19 +639,16 @@
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
 }
-
 .tsr-image-pick-btn:hover {
     background: rgba(14, 165, 233, 0.18);
     border-color: rgba(56, 189, 248, 0.85);
     color: #ffffff;
     transform: translateY(-1px);
 }
-
 .tsr-image-pick-icon {
     font-size: 15px;
     line-height: 1;
 }
-
 .tsr-image-preview-box {
     display: none;
     align-items: center;
@@ -748,11 +659,9 @@
     border-radius: 12px;
     padding: 6px 10px 6px 6px;
 }
-
 .tsr-image-preview-box.has-image {
     display: flex;
 }
-
 .tsr-image-preview-thumb {
     width: 46px;
     height: 46px;
@@ -762,7 +671,6 @@
     flex-shrink: 0;
     cursor: zoom-in;
 }
-
 .tsr-image-preview-meta {
     display: flex;
     flex-direction: column;
@@ -770,7 +678,6 @@
     min-width: 0;
     flex: 1;
 }
-
 .tsr-image-preview-name {
     font-size: 11.5px;
     font-weight: 700;
@@ -779,13 +686,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
 .tsr-image-preview-status {
     font-size: 11px;
     font-weight: 700;
     color: #fbbf24;
 }
-
 .tsr-image-remove-btn {
     appearance: none;
     border: 1px solid rgba(248, 113, 113, 0.35);
@@ -803,13 +708,10 @@
     flex-shrink: 0;
     transition: background 0.16s ease, color 0.16s ease;
 }
-
 .tsr-image-remove-btn:hover {
     background: rgba(239, 68, 68, 0.42);
     color: #ffffff;
 }
-
-/* Approved Feedback Photo Strip inside All Reviews Modal */
 .tsr-fb-gallery-box {
     background: rgba(15, 23, 42, 0.62);
     border: 1px solid rgba(56, 189, 248, 0.26);
@@ -817,7 +719,6 @@
     padding: 10px 12px;
     margin-bottom: 12px;
 }
-
 .tsr-fb-gallery-head {
     display: flex;
     align-items: center;
@@ -825,20 +726,17 @@
     gap: 8px;
     margin-bottom: 8px;
 }
-
 .tsr-fb-gallery-title {
     font-size: 12px;
     font-weight: 800;
     color: #7dd3fc;
     letter-spacing: 0.2px;
 }
-
 .tsr-fb-gallery-count {
     font-size: 11px;
     font-weight: 600;
     color: #94a3b8;
 }
-
 .tsr-fb-gallery-strip {
     display: flex;
     align-items: center;
@@ -847,16 +745,13 @@
     padding-bottom: 4px;
     scrollbar-width: thin;
 }
-
 .tsr-fb-gallery-strip::-webkit-scrollbar {
     height: 5px;
 }
-
 .tsr-fb-gallery-strip::-webkit-scrollbar-thumb {
     background: rgba(100, 116, 139, 0.45);
     border-radius: 999px;
 }
-
 .tsr-fb-gallery-item {
     position: relative;
     width: 68px;
@@ -869,20 +764,17 @@
     cursor: pointer;
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
-
 .tsr-fb-gallery-item:hover {
     transform: translateY(-2px) scale(1.03);
     border-color: #38bdf8;
     box-shadow: 0 6px 14px rgba(14, 165, 233, 0.35);
 }
-
 .tsr-fb-gallery-item img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
-
 .tsr-fb-gallery-zoom-badge {
     position: absolute;
     right: 3px;
@@ -895,10 +787,6 @@
     border-radius: 5px;
     pointer-events: none;
 }
-
-/* =====================================================
-   ALL REVIEWS MODAL (BẢNG TẤT CẢ ĐÁNH GIÁ & XÁC THỰC UY TÍN)
-===================================================== */
 .tsr-all-dialog {
     max-width: 650px;
     max-height: 89vh;
@@ -906,21 +794,18 @@
     flex-direction: column;
     padding: 18px 20px 16px;
 }
-
 .tsr-all-head {
     align-items: flex-start;
     margin-bottom: 10px;
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(148, 163, 184, 0.16);
 }
-
 .tsr-all-title-wrap {
     display: flex;
     flex-direction: column;
     gap: 5px;
     min-width: 0;
 }
-
 .tsr-compact-summary {
     display: flex;
     align-items: center;
@@ -929,7 +814,6 @@
     font-size: 12.5px;
     line-height: 1.35;
 }
-
 .tsr-compact-score {
     font-size: 14px;
     font-weight: 900;
@@ -939,22 +823,18 @@
     padding: 1.5px 7px;
     border-radius: 6px;
 }
-
 .tsr-compact-stars {
     font-size: 12px;
     letter-spacing: 0.5px;
 }
-
 .tsr-compact-dot {
     color: #64748b;
     font-weight: 700;
 }
-
 .tsr-compact-count {
     font-weight: 700;
     color: #e2e8f0;
 }
-
 .tsr-compact-trust {
     font-size: 11.8px;
     font-weight: 700;
@@ -964,8 +844,6 @@
     padding: 1.5px 8px;
     border-radius: 999px;
 }
-
-/* Filter Pills inside All Reviews Modal */
 .tsr-filter-bar {
     display: flex;
     align-items: center;
@@ -973,7 +851,6 @@
     flex-wrap: wrap;
     margin-bottom: 10px;
 }
-
 .tsr-filter-pill {
     appearance: none;
     border: 1px solid rgba(148, 163, 184, 0.24);
@@ -986,21 +863,17 @@
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
-
 .tsr-filter-pill:hover {
     background: rgba(56, 189, 248, 0.15);
     border-color: rgba(56, 189, 248, 0.4);
     color: #f8fafc;
 }
-
 .tsr-filter-pill.is-active {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(37, 99, 235, 0.3));
     border-color: rgba(56, 189, 248, 0.75);
     color: #ffffff;
     box-shadow: 0 4px 12px -2px rgba(14, 165, 233, 0.3);
 }
-
-/* Scrollable List of All Review Cards — Ưu tiên không gian tối đa cho từng đánh giá */
 .tsr-all-list {
     flex: 1;
     min-height: 260px;
@@ -1012,21 +885,17 @@
     padding-right: 5px;
     margin-bottom: 12px;
 }
-
 .tsr-all-list::-webkit-scrollbar {
     width: 6px;
 }
-
 .tsr-all-list::-webkit-scrollbar-track {
     background: rgba(15, 23, 42, 0.4);
     border-radius: 999px;
 }
-
 .tsr-all-list::-webkit-scrollbar-thumb {
     background: rgba(56, 189, 248, 0.42);
     border-radius: 999px;
 }
-
 .tsr-card-item {
     background: linear-gradient(180deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.94) 100%);
     border: 1.5px solid rgba(56, 189, 248, 0.28);
@@ -1035,12 +904,10 @@
     box-shadow: 0 8px 20px -6px rgba(2, 6, 23, 0.55);
     transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
 }
-
 .tsr-card-item:hover {
     background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
     border-color: rgba(56, 189, 248, 0.55);
 }
-
 .tsr-card-top {
     display: flex;
     align-items: flex-start;
@@ -1048,14 +915,12 @@
     gap: 10px;
     margin-bottom: 9px;
 }
-
 .tsr-card-user {
     display: flex;
     align-items: center;
     gap: 11px;
     min-width: 0;
 }
-
 .tsr-avatar {
     width: 38px;
     height: 38px;
@@ -1070,28 +935,24 @@
     flex-shrink: 0;
     box-shadow: 0 4px 10px -2px rgba(14, 165, 233, 0.45);
 }
-
 .tsr-user-meta {
     display: flex;
     flex-direction: column;
     gap: 3px;
     min-width: 0;
 }
-
 .tsr-user-name-line {
     display: flex;
     align-items: center;
     gap: 7px;
     flex-wrap: wrap;
 }
-
 .tsr-user-name {
     font-size: 15px;
     font-weight: 800;
     color: #ffffff;
     letter-spacing: 0.01em;
 }
-
 .tsr-verified-badge {
     display: inline-flex;
     align-items: center;
@@ -1104,7 +965,6 @@
     padding: 2px 7.5px;
     border-radius: 999px;
 }
-
 .tsr-user-subtags {
     display: flex;
     align-items: center;
@@ -1112,7 +972,6 @@
     flex-wrap: wrap;
     margin-top: 2px;
 }
-
 .tsr-meta-tag {
     display: inline-flex;
     align-items: center;
@@ -1125,7 +984,6 @@
     padding: 2.5px 8.5px;
     border-radius: 6px;
 }
-
 .tsr-card-right {
     display: flex;
     flex-direction: column;
@@ -1133,7 +991,6 @@
     gap: 4px;
     flex-shrink: 0;
 }
-
 .tsr-card-quote-box {
     background: rgba(2, 6, 23, 0.56);
     border-left: 3.5px solid #38bdf8;
@@ -1141,7 +998,6 @@
     padding: 10px 14px;
     margin-top: 2px;
 }
-
 .tsr-card-text {
     font-size: 14.8px;
     font-weight: 600;
@@ -1150,7 +1006,6 @@
     margin: 0;
     word-break: break-word;
 }
-
 .tsr-card-proof-wrap {
     margin-top: 10px;
     display: inline-flex;
@@ -1163,13 +1018,11 @@
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
-
 .tsr-card-proof-wrap:hover {
     background: rgba(14, 165, 233, 0.22);
     border-color: #38bdf8;
     transform: translateY(-1px);
 }
-
 .tsr-card-proof-img {
     width: 76px;
     height: 76px;
@@ -1178,26 +1031,22 @@
     border: 1.5px solid rgba(255, 255, 255, 0.28);
     flex-shrink: 0;
 }
-
 .tsr-card-proof-info {
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
-
 .tsr-card-proof-label {
     font-size: 12.8px;
     font-weight: 800;
     color: #7dd3fc;
     line-height: 1.35;
 }
-
 .tsr-card-proof-hint {
     font-size: 11.2px;
     font-weight: 600;
     color: #cbd5e1;
 }
-
 .tsr-all-footer {
     display: flex;
     align-items: center;
@@ -1206,7 +1055,6 @@
     padding-top: 10px;
     border-top: 1px solid rgba(148, 163, 184, 0.14);
 }
-
 .tsr-all-footer-zalo {
     font-size: 12px;
     font-weight: 700;
@@ -1216,12 +1064,10 @@
     align-items: center;
     gap: 4px;
 }
-
 .tsr-all-footer-zalo:hover {
     text-decoration: underline;
     color: #7dd3fc;
 }
-
 .tsr-all-write-cta {
     appearance: none;
     border: 1px solid rgba(56, 189, 248, 0.45);
@@ -1238,13 +1084,10 @@
     box-shadow: 0 8px 18px -4px rgba(14, 165, 233, 0.45);
     transition: transform 0.18s ease, box-shadow 0.2s ease;
 }
-
 .tsr-all-write-cta:hover {
     transform: translateY(-1px);
     box-shadow: 0 10px 22px -4px rgba(14, 165, 233, 0.6);
 }
-
-/* Responsive Mobile Rules: Show X button on mobile to close review widget cleanly */
 @media (max-width: 900px) {
     .tsr-widget {
         left: 12px;
@@ -1256,61 +1099,46 @@
         padding: 10px 11px;
         border-radius: 14px;
     }
-
     .tsr-mobile-minimize {
         display: inline-flex;
     }
-
     .tsr-widget.is-mobile-minimized {
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
         transform: translate3d(-35px, -50%, 0) scale(0.88) !important;
     }
-
     .tsr-widget.is-mobile-minimized * {
         pointer-events: none !important;
     }
-
     .tsr-mobile-pill.is-visible {
         display: inline-flex;
     }
-
     .tsr-viewport {
         height: 90px;
         margin-bottom: 8px;
     }
-
     .tsr-quote {
         font-size: 11.5px;
     }
-
     .tsr-field-row {
         grid-template-columns: 1fr;
         gap: 10px;
     }
-
     .tsr-summary-box {
         grid-template-columns: 105px 1fr;
         gap: 10px;
         padding: 10px;
     }
-
     .tsr-all-footer {
         flex-direction: column;
         align-items: stretch;
         text-align: center;
     }
-
     .tsr-all-write-cta {
         justify-content: center;
     }
 }
-
-/* =====================================================
-   TSPORT WELCOME POPUP (FIRST-VISIT ONLY, ISOLATED)
-===================================================== */
-
 .tsw-backdrop {
     position: fixed;
     inset: 0;
@@ -1330,13 +1158,11 @@
         opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
         visibility 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 .tsw-backdrop.is-open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
 }
-
 .tsw-dialog {
     position: relative;
     width: 100%;
@@ -1358,11 +1184,9 @@
     transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
-
 .tsw-backdrop.is-open .tsw-dialog {
     transform: translate3d(0, 0, 0) scale(1);
 }
-
 .tsw-close-x {
     position: absolute;
     top: 14px;
@@ -1383,13 +1207,11 @@
     padding: 0;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
-
 .tsw-close-x:hover {
     background: rgba(239, 68, 68, 0.18);
     border-color: rgba(239, 68, 68, 0.45);
     color: #fca5a5;
 }
-
 .tsw-title {
     margin: 4px 0 10px;
     font-size: 16.5px;
@@ -1398,7 +1220,6 @@
     line-height: 1.35;
     color: #f8fafc;
 }
-
 .tsw-tagline {
     display: inline-block;
     margin-bottom: 14px;
@@ -1411,7 +1232,6 @@
     font-weight: 800;
     letter-spacing: 0.08em;
 }
-
 .tsw-desc {
     margin: 0 0 6px;
     font-size: 14px;
@@ -1419,7 +1239,6 @@
     color: #e2e8f0;
     line-height: 1.45;
 }
-
 .tsw-subdesc {
     margin: 0 0 20px;
     font-size: 13px;
@@ -1427,14 +1246,12 @@
     color: #94a3b8;
     line-height: 1.45;
 }
-
 .tsw-actions {
     display: flex;
     gap: 10px;
     align-items: center;
     justify-content: center;
 }
-
 .tsw-btn-zalo {
     flex: 1.25;
     display: inline-flex;
@@ -1453,12 +1270,10 @@
     box-shadow: 0 10px 22px -6px rgba(14, 165, 233, 0.45);
     transition: transform 0.18s ease, box-shadow 0.2s ease;
 }
-
 .tsw-btn-zalo:hover {
     transform: translateY(-1px);
     box-shadow: 0 14px 26px -6px rgba(14, 165, 233, 0.6);
 }
-
 .tsw-btn-ok {
     flex: 0.95;
     appearance: none;
@@ -1473,34 +1288,28 @@
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
-
 .tsw-btn-ok:hover {
     background: rgba(51, 65, 85, 0.85);
     border-color: rgba(148, 163, 184, 0.45);
     color: #ffffff;
 }
-
 @media (max-width: 480px) {
     .tsw-dialog {
         padding: 24px 18px 18px;
         border-radius: 18px;
     }
-
     .tsw-title {
         font-size: 15px;
     }
-
     .tsw-actions {
         flex-direction: column;
     }
-
     .tsw-btn-zalo,
     .tsw-btn-ok {
         width: 100%;
         box-sizing: border-box;
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
     .tsr-slide,
     .tsr-modal-backdrop,
@@ -1510,8 +1319,6 @@
         transition-duration: 0.01ms !important;
     }
 }
-
-
 @media (max-width: 768px) {
     .tsr-input,
     .tsr-textarea {
