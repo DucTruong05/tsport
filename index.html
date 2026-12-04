@@ -10220,6 +10220,69 @@ html[data-theme="dark"] .card-cond-pill.is-cond-sold {
     accent-color: var(--u-accent, #059669);
     cursor: pointer;
 }
+.tsd-qr-card {
+    grid-template-columns: 205px minmax(0, 1fr) !important;
+    gap: 14px !important;
+    padding: 12px !important;
+}
+.tsd-qr-img-wrap {
+    width: 205px !important;
+    height: 205px !important;
+    padding: 6px !important;
+}
+.tsd-bank-info {
+    gap: 5px !important;
+}
+.tsd-bank-row {
+    gap: 1px !important;
+}
+.tsd-bank-label {
+    font-size: 9.5px !important;
+}
+.tsd-bank-val {
+    font-size: 11.5px !important;
+}
+.tsd-mini-copy-btn {
+    font-size: 10px !important;
+    padding: 2px 6px !important;
+}
+@media (max-width: 768px) {
+    .tsd-qr-card {
+        grid-template-columns: 1fr !important;
+        justify-items: center !important;
+        gap: 10px !important;
+        padding: 12px 10px !important;
+    }
+    .tsd-qr-img-wrap {
+        width: 240px !important;
+        height: 240px !important;
+        padding: 8px !important;
+        margin: 0 auto !important;
+    }
+    .tsd-bank-info {
+        width: 100% !important;
+        gap: 3px !important;
+    }
+    .tsd-bank-row {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        padding: 2px 0 !important;
+        border-bottom: 1px dashed var(--u-border, rgba(148, 163, 184, 0.22));
+    }
+    .tsd-bank-row:last-child {
+        border-bottom: none;
+    }
+    .tsd-bank-label {
+        font-size: 9.5px !important;
+        flex-shrink: 0;
+    }
+    .tsd-bank-val {
+        font-size: 11px !important;
+        text-align: right;
+    }
+}
 .tsr-widget {
     position: fixed;
     left: 20px;
@@ -14325,7 +14388,7 @@ function buildVietQRImageUrl(product, customerPhone, amountOverride, paymentMode
     const cfg = TSPORT_DEPOSIT_CONFIG;
     const addInfo = buildDepositTransferContent(product, customerPhone, paymentMode);
     const amt = Number(amountOverride) > 0 ? Math.round(Number(amountOverride)) : cfg.depositAmount;
-    let url = `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(cfg.accountNo)}-compact2.png?amount=${amt}&addInfo=${encodeURIComponent(addInfo)}`;
+    let url = `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(cfg.accountNo)}-qr_only.png?amount=${amt}&addInfo=${encodeURIComponent(addInfo)}`;
     if (cfg.accountName) {
         url += `&accountName=${encodeURIComponent(cfg.accountName)}`;
     }
