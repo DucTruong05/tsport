@@ -4652,8 +4652,7 @@ button[disabled],
     min-height: 34px !important;
 }
 #grid .card {
-    content-visibility: auto;
-    contain-intrinsic-size: 320px;
+    contain: layout style;
 }
 .u-ai-body,
 .tsr-all-list,
@@ -9086,17 +9085,9 @@ html[data-theme="dark"] .u-dep-success-view.is-confirmed .u-dep-success-desc str
         display: none !important;
     }
 }
-@keyframes tsHotBadgePulse {
-    0%, 100% { transform: scale(1); filter: brightness(1); }
-    50% { transform: scale(1.04); filter: brightness(1.1); }
-}
-@keyframes tsHotBorderGlow {
-    0%, 100% { box-shadow: 0 4px 16px rgba(249, 115, 22, 0.22); }
-    50% { box-shadow: 0 6px 22px rgba(239, 68, 68, 0.36); }
-}
 .card.is-hot-racket {
     border: 1.5px solid rgba(249, 115, 22, 0.72) !important;
-    animation: tsHotBorderGlow 2.4s ease-in-out infinite;
+    box-shadow: 0 5px 18px rgba(249, 115, 22, 0.24);
 }
 html[data-theme="dark"] .card.is-hot-racket {
     border-color: rgba(251, 146, 60, 0.78) !important;
@@ -9114,7 +9105,6 @@ html[data-theme="dark"] .card.is-hot-racket {
     font-weight: 800;
     letter-spacing: 0.04em;
     box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
-    animation: tsHotBadgePulse 1.9s ease-in-out infinite;
     pointer-events: none;
 }
 .detail-hot-badge {
@@ -10118,4 +10108,9 @@ html[data-theme="dark"] .card-cond-pill.is-cond-sold {
     background: rgba(239, 68, 68, 0.16);
     color: #fca5a5;
     border-color: rgba(248, 113, 113, 0.32);
+}
+@media (min-width: 1024px) {
+    html {
+        zoom: 0.91;
+    }
 }
