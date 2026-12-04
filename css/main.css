@@ -10065,3 +10065,57 @@ html:not([data-theme="dark"])[data-palette] .ts-mob-bottom-nav {
         margin-top: 6px;
     }
 }
+.card-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.card-price-row .price {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.card-cond-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    margin-left: auto;
+}
+.card-cond-pill.is-cond-high {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid rgba(16, 185, 129, 0.30);
+}
+.card-cond-pill.is-cond-mid {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.30);
+}
+.card-cond-pill.is-cond-sold {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+}
+html[data-theme="dark"] .card-cond-pill.is-cond-high {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.32);
+}
+html[data-theme="dark"] .card-cond-pill.is-cond-mid {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.32);
+}
+html[data-theme="dark"] .card-cond-pill.is-cond-sold {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.32);
+}

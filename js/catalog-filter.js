@@ -885,6 +885,24 @@ function displayProducts(list) {
                 "";
 
 
+            const condRaw = String(product["Tình trạng vợt"] || "").trim();
+            let condBadgeHTML = "";
+            if (condRaw) {
+                const condLow = condRaw.toLowerCase();
+                let condCls = "is-cond-high";
+                if (/cọc|giữ chỗ|hết/.test(condLow)) {
+                    condCls = "is-cond-sold";
+                } else {
+                    const pctMatch = condLow.replace(",", ".").match(/(\d+(?:\.\d+)?)\s*%/);
+                    if (pctMatch && parseFloat(pctMatch[1]) < 95) {
+                        condCls = "is-cond-mid";
+                    }
+                }
+                condBadgeHTML = `<span class="card-cond-pill ${condCls}">${escapeHTML(condRaw)}</span>`;
+            }
+
+            const stringCond = String(product["Tình trạng cước"] || "").trim();
+
             card.innerHTML = `
 
                 <div class="image-box">
@@ -916,22 +934,14 @@ function displayProducts(list) {
                         )}
                     </div>
 
-                    ${renderPriceHTML(product)}
+                    <div class="card-price-row">
+                        ${renderPriceHTML(product)}
+                        ${condBadgeHTML}
+                    </div>
 
                     <div class="meta">
 
-                        <div class="meta-condition">${escapeHTML(
-                            product["Tình trạng vợt"] || ""
-                        )}${
-                            product["Tình trạng cước"]
-                            ?
-                            (product["Tình trạng vợt"] ? " · " : "") +
-                            escapeHTML(
-                                product["Tình trạng cước"]
-                            )
-                            :
-                            ""
-                        }</div>
+                        <div class="meta-condition">${escapeHTML(stringCond)}</div>
 
                     </div>
 
