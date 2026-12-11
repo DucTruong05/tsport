@@ -22972,7 +22972,13 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                                         var mins = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
                                         var secs = String(diff % 60).padStart(2, "0");
                                         cdEl.textContent = (days > 0 ? (days + " ngày ") : "") + hrs + ":" + mins + ":" + secs;
+                                        if (diff <= 0 && !window._tsR22hReloadedAtZero) {
+                                            window._tsR22hReloadedAtZero = true;
+                                            if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
+                                            setTimeout(function() { renderReward22hContent(); }, 700);
+                                        }
                                     };
+                                    window._tsR22hReloadedAtZero = false;
                                     var infoTxt = 'Sắp dành tặng <strong>' + d.totalFundCount + ' voucher</strong> vào lúc 22:00 Chủ Nhật';
                                     fundEl.innerHTML = '<div class="ts-r22-wait">' +
                                         '<div>⏳ Còn <strong id="tsR22hCountdown">--:--:--</strong> nữa mở Quỹ</div>' +
