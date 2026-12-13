@@ -9395,8 +9395,25 @@ html[data-theme="dark"] .ts-more-item:hover { background: rgba(255, 255, 255, 0.
     #tiktokFloat,
     #zaloFloat { display: none !important; }
     body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
-    .u-ai-backdrop { padding: 10px 10px calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
-    .u-ai-dialog { max-height: calc(100vh - 90px - env(safe-area-inset-bottom, 0px)) !important; }
+    .u-ai-backdrop {
+        background: rgba(15, 23, 42, 0.55) !important;
+        padding: 6px 6px calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .u-ai-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: calc(100dvh - 74px - env(safe-area-inset-bottom, 0px)) !important;
+        border-radius: 14px !important;
+    }
+    #tsOrdersBackdrop .u-ai-dialog {
+        height: calc(100dvh - 74px - env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .u-ai-head { padding: 12px 14px !important; }
+    .u-ai-body { padding: 12px !important; }
+    .ts-ord-lookup-box { padding: 10px !important; }
+    .ts-ord-lookup-row .tsd-input { min-height: 44px; font-size: 14px; }
+    .ts-ord-lookup-row .u-ai-submit { min-height: 44px; width: 100%; }
+    .ts-ord-list { max-height: none !important; }
     body.is-compare-page #comparePage,
     body.is-string-page #stringGuidePage {
         animation: tsPageFade 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -10515,6 +10532,55 @@ html[data-theme="dark"] .card-cond-pill.is-cond-sold {
 .ts-comment-reply-btn:hover {
     border-color: var(--u-accent, #059669);
     color: var(--u-accent-ink, #047857);
+}
+html[data-palette] body,
+body {
+    background-attachment: scroll !important;
+}
+header,
+.u-sticky-search,
+.ts-sticky-bar,
+.ts-quick-sticky,
+.u-card-cmp-btn,
+.theme-toggle-btn,
+.ts-mob-bottom-nav,
+.tsr-widget,
+.tsr-mobile-pill,
+.u-cmp-bar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.bg-orb,
+.bg-ocean-bubbles,
+.ocean-bubble,
+.main-orb,
+.bg-ocean-rays,
+.bg-starfield,
+#zaloFloat,
+#tiktokFloat,
+#zaloFloat::before,
+#tiktokFloat::before {
+    animation: none !important;
+}
+.card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 380px;
+    contain: layout style paint;
+    transform: none;
+    backface-visibility: visible;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    transition: transform 160ms ease-out !important;
+}
+.card.reveal-pending {
+    opacity: 1 !important;
+    transform: none !important;
+}
+.u-card-cmp-btn {
+    transition: none !important;
+}
+body.ts-scrolling .card,
+body.ts-scrolling .card * {
+    pointer-events: none !important;
 }
 .tsr-widget {
     position: fixed;
@@ -17780,7 +17846,7 @@ function closeDepositModal() {
             const webPriceStr = webPriceNum > 0 ? (webPriceNum.toLocaleString("vi-VN") + "đ") : String(currentDepositProduct["Giá"] || "");
             const codPriceStr = currentPaymentMode === "full"
                 ? "0đ (Đã TT 100%)"
-                : (webPriceNum > depositAmt ? ((webPriceNum - depositAmt).toLocaleString("vi-VN") + "đ") : webPriceStr);
+                : webPriceStr;
             const modeTag = currentPaymentMode === "full"
                 ? (items.length > 1 ? `[Thanh toán 100% - Đơn gộp ${items.length} cây]` : "[Thanh toán 100%]")
                 : (items.length > 1 ? `[Cọc ship 35k - Đơn gộp ${items.length} cây]` : "[Cọc ship 35k]");
@@ -18553,160 +18619,8 @@ function scheduleIdleImageWarmup(container) {
 }
 
 function observeProductCards(container) {
-
-    const cards =
-        Array.from(
-            container.querySelectorAll(
-                ".card.reveal-pending"
-            )
-        );
-
-
-    if (!cards.length) {
-        return;
-    }
-
-
-    if (!("IntersectionObserver" in window)) {
-
-        cards.forEach(card => {
-            card.classList.remove("reveal-pending");
-            card.classList.add("reveal-visible");
-        });
-
-        return;
-
-    }
-
-
-    if (cardRevealObserver) {
-        cardRevealObserver.disconnect();
-    }
-    if (cardPreloadObserver) {
-        cardPreloadObserver.disconnect();
-    }
-
-    cardPreloadObserver = new IntersectionObserver(
-        entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    warmCardImage(entry.target);
-                    cardPreloadObserver.unobserve(entry.target);
-                }
-            });
-        },
-        {
-            root: null,
-            rootMargin: "320px 0px 520px 0px",
-            threshold: 0
-        }
-    );
-
-
-    lastRevealScrollY =
-        window.scrollY || window.pageYOffset || 0;
-    lastRevealScrollTime =
-        performance.now();
-
-
-    cardRevealObserver =
-        new IntersectionObserver(
-            entries => {
-
-                const visibleEntries =
-                    entries.filter(
-                        entry => entry.isIntersecting
-                    );
-
-
-                if (!visibleEntries.length) {
-                    return;
-                }
-
-
-                const now = performance.now();
-                const currentY =
-                    window.scrollY || window.pageYOffset || 0;
-                const scrollDelta =
-                    Math.abs(currentY - lastRevealScrollY);
-                const timeDelta =
-                    Math.max(1, now - lastRevealScrollTime);
-
-                /* Nếu khách cuộn nhanh (vận tốc cao hoặc nhiều card cùng lọt vào viewport), hiện gần như tức thì */
-                const isFastScroll =
-                    scrollDelta > 260 ||
-                    (scrollDelta / timeDelta) > 1.1 ||
-                    visibleEntries.length > 6;
-
-                lastRevealScrollY = currentY;
-                lastRevealScrollTime = now;
-
-
-                visibleEntries.forEach(
-                    (entry, batchIndex) => {
-
-                        const card =
-                            entry.target;
-
-                        const delayMs =
-                            isFastScroll
-                                ? 0
-                                : Math.min(
-                                    batchIndex * 28,
-                                    112
-                                );
-
-                        card.style.setProperty(
-                            "--reveal-delay",
-                            `${delayMs}ms`
-                        );
-
-                        if (isFastScroll) {
-                            card.classList.add(
-                                "reveal-fast"
-                            );
-                        }
-
-                        card.classList.remove(
-                            "reveal-pending"
-                        );
-
-                        card.classList.add(
-                            "reveal-visible"
-                        );
-
-                        cardRevealObserver.unobserve(
-                            card
-                        );
-
-                        setTimeout(() => {
-                            card.style.removeProperty(
-                                "--reveal-delay"
-                            );
-                            card.classList.remove(
-                                "reveal-fast"
-                            );
-                        }, delayMs + 300);
-
-                    }
-                );
-
-            },
-            {
-                root: null,
-                rootMargin: "200px 0px 420px 0px",
-                threshold: 0.01
-            }
-        );
-
-
-    cards.forEach(card => {
-        cardRevealObserver.observe(card);
-        cardPreloadObserver.observe(card);
-    });
-
+    // Perf: Cards render visible immediately; native loading="lazy" + decoding="async" handles images without scroll-time JS observer churn.
     scheduleIdleImageWarmup(container);
-
 }
 
 
@@ -18732,22 +18646,6 @@ function displayProducts(list) {
     if (cardPreloadObserver) {
         cardPreloadObserver.disconnect();
     }
-
-    cardPreloadObserver = new IntersectionObserver(
-        entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    warmCardImage(entry.target);
-                    cardPreloadObserver.unobserve(entry.target);
-                }
-            });
-        },
-        {
-            root: null,
-            rootMargin: "320px 0px 520px 0px",
-            threshold: 0
-        }
-    );
 
     container.innerHTML = "";
 
@@ -18821,7 +18719,7 @@ function displayProducts(list) {
 
 
             card.className =
-                "card reveal-pending";
+                "card reveal-visible";
             if (product["Mã"]) {
                 card.dataset.code = String(product["Mã"]).trim().toUpperCase();
             }
@@ -19985,6 +19883,21 @@ document.addEventListener("visibilitychange", () => {
         loadDepositStatuses();
     }
 });
+
+// Perf: Suspend card hover hit-testing & transitions while actively scrolling
+(function initSmoothScrollGuard() {
+    let scrollEndTimer = null;
+    window.addEventListener("scroll", () => {
+        if (!document.body.classList.contains("ts-scrolling")) {
+            document.body.classList.add("ts-scrolling");
+        }
+        if (scrollEndTimer) clearTimeout(scrollEndTimer);
+        scrollEndTimer = setTimeout(() => {
+            document.body.classList.remove("ts-scrolling");
+            scrollEndTimer = null;
+        }, 120);
+    }, { passive: true });
+})();
 
 
 // Auto-generated from D:\TSPORT\votpro_data by build_votpro_kb.py
@@ -23346,6 +23259,9 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                             '<span>🚚 Vận chuyển: <strong>SPX</strong> (Chờ shop dán mã vận đơn)</span>' +
                             '<a class="ts-ord-spx-link" href="https://spx.vn/" target="_blank" rel="noopener noreferrer">Trang SPX ↗</a>' +
                           '</div>';
+                    var displayCod = (Number(o.amount || 0) > 0 && Number(o.amount || 0) <= 100000 && o.webPrice)
+                        ? String(o.webPrice)
+                        : String(o.codPrice || "");
                     return '<div class="ts-ord-card">' +
                         '<div class="ts-ord-top">' +
                             '<span class="ts-ord-code">#' + esc(o.code || "") + '</span>' +
@@ -23355,7 +23271,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '<div class="ts-ord-meta">' +
                             (o.time ? '<span>🕒 ' + esc(o.time) + '</span>' : '') +
                             '<span>💳 Đã gửi: <strong>' + amtStr + '</strong></span>' +
-                            (o.codPrice ? '<span>📦 COD: <strong>' + esc(o.codPrice) + '</strong></span>' : '') +
+                            (displayCod ? '<span>📦 COD: <strong>' + esc(displayCod) + '</strong></span>' : '') +
                             (o.voucherNote ? '<span>🎁 Voucher: <strong>' + esc(o.voucherNote) + '</strong></span>' : '') +
                             (o.customerMasked ? '<span>👤 ' + esc(o.customerMasked) + '</span>' : '') +
                         '</div>' +
