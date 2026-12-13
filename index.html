@@ -10562,14 +10562,18 @@ header,
 #tiktokFloat::before {
     animation: none !important;
 }
+.main-bg-decor {
+    display: none !important;
+}
 .card {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 380px;
-    contain: layout style paint;
-    transform: none;
+    transform: none !important;
     backface-visibility: visible;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-    transition: transform 160ms ease-out !important;
+    transition: none !important;
+}
+.card .image-box img {
+    transition: none !important;
+    transform: none !important;
 }
 .card.reveal-pending {
     opacity: 1 !important;
@@ -10578,9 +10582,11 @@ header,
 .u-card-cmp-btn {
     transition: none !important;
 }
-body.ts-scrolling .card,
-body.ts-scrolling .card * {
-    pointer-events: none !important;
+.vp-similar-list,
+.detail-thumb-track {
+    scroll-behavior: auto !important;
+    perspective: none !important;
+    -webkit-overflow-scrolling: touch;
 }
 .tsr-widget {
     position: fixed;
@@ -16916,34 +16922,8 @@ function initSimilarCarousel3D() {
     const section = document.getElementById("detailSimilarSection");
     if (!track || !section) return;
 
-    const cards = Array.from(track.querySelectorAll(".vp-sim-row"));
+    const cards = track.querySelectorAll(".vp-sim-row");
     if (!cards.length) return;
-
-    const apply3DCoverflow = () => {
-        const trackRect = track.getBoundingClientRect();
-        const centerX = trackRect.left + trackRect.width / 2;
-        const maxDist = Math.max(trackRect.width * 0.6, 220);
-
-        cards.forEach((card) => {
-            const rect = card.getBoundingClientRect();
-            const cardCenter = rect.left + rect.width / 2;
-            const norm = Math.max(-1, Math.min(1, (cardCenter - centerX) / maxDist));
-            const rotY = (-norm * 13).toFixed(2);
-            const scale = (1 - Math.abs(norm) * 0.08).toFixed(3);
-            const opacity = (1 - Math.abs(norm) * 0.22).toFixed(2);
-            card.style.transform = `perspective(1000px) rotateY(${rotY}deg) scale(${scale})`;
-            card.style.opacity = opacity;
-        });
-    };
-
-    let rafId = null;
-    track.addEventListener("scroll", () => {
-        if (rafId) return;
-        rafId = requestAnimationFrame(() => {
-            rafId = null;
-            apply3DCoverflow();
-        });
-    }, { passive: true });
 
     section.querySelectorAll(".vp-sim-nav-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -16952,8 +16932,6 @@ function initSimilarCarousel3D() {
             track.scrollBy({ left: dir * step, behavior: "smooth" });
         });
     });
-
-    requestAnimationFrame(apply3DCoverflow);
 }
 
 function renderDetailPolicyAndCommentsHTML(product) {
@@ -18703,14 +18681,21 @@ function displayProducts(list) {
     }
 
 
-    const fragment =
-        document.createDocumentFragment();
-    const nowTime =
-        Date.now();
+    const nowTime = Date.now();
+    const BATCH_FIRST = 40;
+    const BATCH_NEXT = 32;
+    let renderedCount = 0;
 
+    if (window._tsLoadMoreObserver) {
+        window._tsLoadMoreObserver.disconnect();
+        window._tsLoadMoreObserver = null;
+    }
+    const oldSentinel = document.getElementById("tsProductsSentinel");
+    if (oldSentinel && oldSentinel.parentNode) {
+        oldSentinel.parentNode.removeChild(oldSentinel);
+    }
 
-    list.forEach(
-        (product, index) => {
+    const createCardElement = (product, index) => {
 
             const card =
                 document.createElement(
@@ -18943,17 +18928,55 @@ function displayProducts(list) {
             );
 
 
-            fragment.appendChild(
-                card
-            );
+            return card;
+    };
 
+    const appendBatch = (countToAdd) => {
+        const end = Math.min(renderedCount + countToAdd, list.length);
+        if (renderedCount >= end) return;
+        const fragment = document.createDocumentFragment();
+        for (let i = renderedCount; i < end; i++) {
+            fragment.appendChild(createCardElement(list[i], i));
         }
-    );
+        renderedCount = end;
+        const sentinelEl = document.getElementById("tsProductsSentinel");
+        if (sentinelEl && sentinelEl.parentNode === container.parentNode) {
+            container.appendChild(fragment);
+        } else {
+            container.appendChild(fragment);
+        }
+        if (renderedCount >= list.length) {
+            if (window._tsLoadMoreObserver) {
+                window._tsLoadMoreObserver.disconnect();
+                window._tsLoadMoreObserver = null;
+            }
+            const s = document.getElementById("tsProductsSentinel");
+            if (s && s.parentNode) s.parentNode.removeChild(s);
+        }
+    };
 
-
-    container.appendChild(fragment);
-
+    appendBatch(BATCH_FIRST);
     observeProductCards(container);
+
+    if (renderedCount < list.length) {
+        if ("IntersectionObserver" in window) {
+            const sentinel = document.createElement("div");
+            sentinel.id = "tsProductsSentinel";
+            sentinel.style.cssText = "height:1px;width:100%;pointer-events:none;";
+            container.parentNode.insertBefore(sentinel, container.nextSibling);
+            window._tsLoadMoreObserver = new IntersectionObserver((entries) => {
+                for (let j = 0; j < entries.length; j++) {
+                    if (entries[j].isIntersecting) {
+                        appendBatch(BATCH_NEXT);
+                        break;
+                    }
+                }
+            }, { root: null, rootMargin: "700px 0px", threshold: 0 });
+            window._tsLoadMoreObserver.observe(sentinel);
+        } else {
+            appendBatch(list.length);
+        }
+    }
 
 }
 
@@ -19883,21 +19906,6 @@ document.addEventListener("visibilitychange", () => {
         loadDepositStatuses();
     }
 });
-
-// Perf: Suspend card hover hit-testing & transitions while actively scrolling
-(function initSmoothScrollGuard() {
-    let scrollEndTimer = null;
-    window.addEventListener("scroll", () => {
-        if (!document.body.classList.contains("ts-scrolling")) {
-            document.body.classList.add("ts-scrolling");
-        }
-        if (scrollEndTimer) clearTimeout(scrollEndTimer);
-        scrollEndTimer = setTimeout(() => {
-            document.body.classList.remove("ts-scrolling");
-            scrollEndTimer = null;
-        }, 120);
-    }, { passive: true });
-})();
 
 
 // Auto-generated from D:\TSPORT\votpro_data by build_votpro_kb.py
