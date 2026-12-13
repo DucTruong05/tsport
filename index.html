@@ -10477,6 +10477,45 @@ html[data-theme="dark"] .card-cond-pill.is-cond-sold {
     border: none;
     box-shadow: none;
 }
+.ts-comment-item.is-shop-reply {
+    border-color: var(--u-accent, #059669) !important;
+    background: var(--u-accent-soft, rgba(16, 185, 129, 0.08)) !important;
+}
+.ts-comment-shop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--u-btn-grad, #059669);
+    color: #ffffff;
+}
+.ts-shop-prefix {
+    color: var(--u-accent-ink, #047857);
+    font-weight: 800;
+}
+.ts-comment-actions {
+    margin-top: 6px;
+    display: flex;
+    justify-content: flex-end;
+}
+.ts-comment-reply-btn {
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--u-border-strong, rgba(148, 163, 184, 0.35));
+    background: transparent;
+    color: var(--u-text-2, #475569);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ts-comment-reply-btn:hover {
+    border-color: var(--u-accent, #059669);
+    color: var(--u-accent-ink, #047857);
+}
 .tsr-widget {
     position: fixed;
     left: 20px;
@@ -16925,6 +16964,11 @@ function initDetailComments(product) {
         }
     };
 
+    const isShopAuthor = (nameStr) => {
+        const s = String(nameStr || "").trim().toLowerCase();
+        return s === "tsport - 2hand" || s === "tsport" || s === "tsport (shop)" || s === "admin tsport";
+    };
+
     const renderList = (itemsOverride) => {
         const all = readAllComments();
         const items = Array.isArray(itemsOverride) ? itemsOverride : (Array.isArray(all[keyCode]) ? all[keyCode] : []);
@@ -16932,16 +16976,48 @@ function initDetailComments(product) {
             listEl.innerHTML = `<div class="ts-comment-empty">Chưa có bình luận nào cho cây vợt này. Hãy là người đầu tiên đặt câu hỏi!</div>`;
             return;
         }
-        listEl.innerHTML = items.map((c) => `
-            <div class="ts-comment-item">
-                <div class="ts-comment-meta">
-                    <strong>${escapeHTML(c.name || "Khách")}</strong>
-                    <span>${escapeHTML(c.time || "")}</span>
+        listEl.innerHTML = items.map((c) => {
+            const rawName = String(c.name || "Khách").trim();
+            const isShop = isShopAuthor(rawName);
+            if (isShop) {
+                return `
+                    <div class="ts-comment-item is-shop-reply">
+                        <div class="ts-comment-meta">
+                            <span class="ts-comment-shop-badge">✓ TSPORT - 2hand</span>
+                            <span>${escapeHTML(c.time || "")}</span>
+                        </div>
+                        <div class="ts-comment-body"><strong class="ts-shop-prefix">TSPORT - 2hand :</strong> ${escapeHTML(c.text || "")}</div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="ts-comment-item">
+                    <div class="ts-comment-meta">
+                        <strong>${escapeHTML(rawName)}</strong>
+                        <span>${escapeHTML(c.time || "")}</span>
+                    </div>
+                    <div class="ts-comment-body">${escapeHTML(c.text || "")}</div>
+                    <div class="ts-comment-actions">
+                        <button type="button" class="ts-comment-reply-btn" data-reply-to="${escapeHTML(rawName)}">↩ Trả lời</button>
+                    </div>
                 </div>
-                <div class="ts-comment-body">${escapeHTML(c.text || "")}</div>
-            </div>
-        `).join("");
+            `;
+        }).join("");
     };
+
+    listEl.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".ts-comment-reply-btn[data-reply-to]");
+        if (!btn) return;
+        const targetName = btn.getAttribute("data-reply-to") || "";
+        if (textEl) {
+            const prefix = targetName ? `@${targetName}: ` : "";
+            if (!textEl.value.trim().startsWith(prefix)) {
+                textEl.value = prefix + textEl.value.trim();
+            }
+            textEl.focus();
+            textEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    });
 
     const webhookUrl = typeof TSPORT_REVIEWS_CONFIG !== "undefined" ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl || "").trim() : "";
 
