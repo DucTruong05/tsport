@@ -17365,6 +17365,36 @@ function openDepositModal(productOrItems) {
                         vMsg.className = "tsd-voucher-msg is-ok";
                         vMsg.textContent = `✅ Đã tự động áp dụng mã ${currentAppliedVoucher.code}: Giảm ${currentAppliedVoucher.discountK}k vào giá vợt!`;
                     }
+                    // Đồng bộ lại với Google Sheet để nếu shop vừa xóa/tắt mã trong Excel thì tự gỡ ngay trên web
+                    const itemCodeParam = getDepositItemsCodes_(itemsList).join(",");
+                    const vCheckCode = currentAppliedVoucher.code;
+                    const vWebhook = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl)
+                        ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                    if (vWebhook) {
+                        const sep = vWebhook.includes("?") ? "&" : "?";
+                        fetch(`${vWebhook}${sep}action=check_voucher&voucher=${encodeURIComponent(vCheckCode)}&code=${encodeURIComponent(itemCodeParam)}&_t=${Date.now()}`, { cache: "no-store" })
+                            .then(r => r.json())
+                            .then(vd => {
+                                if (!vd) return;
+                                if (!vd.ok && !/nhanh|đợi/i.test(String(vd.error || ""))) {
+                                    try { sessionStorage.removeItem("tsport_pending_voucher"); sessionStorage.removeItem("tsport_pending_voucher_info"); } catch (_) {}
+                                    if (currentAppliedVoucher && currentAppliedVoucher.code === vCheckCode) {
+                                        currentAppliedVoucher = null;
+                                        if (vInp) vInp.value = "";
+                                        if (vMsg) { vMsg.style.display = "none"; vMsg.textContent = ""; vMsg.className = "tsd-voucher-msg"; }
+                                        updatePayModeAndQr_();
+                                        if (typeof window.refreshDetailVoucherPrice === "function") window.refreshDetailVoucherPrice();
+                                    }
+                                } else if (vd.ok && Number(vd.discountK) > 0 && currentAppliedVoucher && currentAppliedVoucher.code === vCheckCode && Number(vd.discountK) !== currentAppliedVoucher.discountK) {
+                                    currentAppliedVoucher.discountK = Number(vd.discountK);
+                                    try { sessionStorage.setItem("tsport_pending_voucher_info", JSON.stringify({ code: vCheckCode, discountK: Number(vd.discountK), allowedCodes: vd.allowedCodes || "" })); } catch (_) {}
+                                    if (vMsg) vMsg.textContent = `✅ Đã tự động áp dụng mã ${vCheckCode}: Giảm ${vd.discountK}k vào giá vợt!`;
+                                    updatePayModeAndQr_();
+                                    if (typeof window.refreshDetailVoucherPrice === "function") window.refreshDetailVoucherPrice();
+                                }
+                            })
+                            .catch(() => {});
+                    }
                 }
             }
         }
