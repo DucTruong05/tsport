@@ -10252,62 +10252,124 @@ html:not([data-theme="dark"])[data-palette] .ts-mob-bottom-nav {
     min-height: 44px;
     justify-content: center;
 }
-@media (max-width: 640px) {
+@media (max-width: 767px) {
     .ts-r22-actions-row {
         grid-template-columns: 1fr;
+    }
+    #tsReward22hBackdrop .ts-r22-dialog {
+        width: 100%;
+        max-width: 100%;
+        min-height: 74dvh;
+        contain: layout style;
+    }
+    #tsReward22hBackdrop .ts-blind-body {
+        padding: 16px !important;
+        gap: 12px;
+        font-size: 14.5px !important;
+    }
+    #tsReward22hBackdrop .ts-r22-main-label {
+        font-size: 15px;
+    }
+    #tsReward22hBackdrop .ts-r22-wait {
+        padding: 24px 16px;
+        min-height: 118px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        font-size: 17px;
+        border-radius: 14px;
+    }
+    #tsReward22hBackdrop #tsR22hCountdown {
+        font-size: 22px;
+        font-variant-numeric: tabular-nums;
+    }
+    #tsReward22hBackdrop .ts-r22-wait-sub {
+        font-size: 13.5px;
+        margin-top: 6px;
+    }
+    #tsReward22hBackdrop .ts-r22-vrow {
+        padding: 13px 14px;
+        border-radius: 12px;
+    }
+    #tsReward22hBackdrop .ts-r22-vcode { font-size: 15.5px; }
+    #tsReward22hBackdrop .ts-r22-vmeta { font-size: 12.5px; }
+    #tsReward22hBackdrop .ts-r22-claim-btn {
+        min-height: 40px;
+        padding: 8px 16px;
+        font-size: 13.5px;
+    }
+    #tsReward22hBackdrop .ts-r22-log-row {
+        padding: 9px 12px;
+        font-size: 13px;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    #tsReward22hBackdrop .ts-r22-actions-row .ts-blind-tt-btn,
+    #tsReward22hBackdrop .ts-r22-actions-row .u-ai-submit {
+        min-height: 46px;
+        font-size: 14.5px;
     }
 }
 @media (min-width: 768px) {
     #tsReward22hBackdrop .ts-r22-dialog {
-        width: min(94vw, 920px);
-        max-width: 920px;
+        width: min(94vw, 980px);
+        max-width: 980px;
+        contain: layout style;
     }
     #tsReward22hBackdrop .u-ai-title {
-        font-size: 20px;
+        font-size: 21px;
     }
     #tsReward22hBackdrop .ts-blind-body {
-        padding: 24px 32px !important;
+        padding: 26px 34px !important;
         font-size: 15.5px !important;
-        gap: 14px;
+        gap: 16px;
     }
     #tsReward22hBackdrop .ts-r22-main-label {
-        font-size: 16px;
+        font-size: 16.5px;
     }
     #tsReward22hBackdrop .ts-r22-wait {
-        padding: 30px 28px;
-        min-height: 132px;
+        padding: 36px 32px;
+        min-height: 152px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        font-size: 20px;
-        border-radius: 16px;
+        font-size: 22px;
+        border-radius: 18px;
         border-width: 1.5px;
     }
     #tsReward22hBackdrop #tsR22hCountdown {
-        font-size: 23px;
+        font-size: 28px;
         font-variant-numeric: tabular-nums;
     }
     #tsReward22hBackdrop .ts-r22-wait-sub {
-        font-size: 14.5px;
+        font-size: 15px;
         margin-top: 8px;
     }
     #tsReward22hBackdrop .ts-r22-vrow {
-        padding: 15px 18px;
+        padding: 16px 20px;
         border-radius: 14px;
     }
     #tsReward22hBackdrop .ts-r22-vcode {
-        font-size: 17px;
+        font-size: 18px;
     }
     #tsReward22hBackdrop .ts-r22-vmeta {
-        font-size: 13px;
+        font-size: 13.5px;
     }
     #tsReward22hBackdrop .ts-r22-claim-btn {
-        padding: 9px 18px;
+        padding: 10px 20px;
+        font-size: 14.5px;
+    }
+    #tsReward22hBackdrop .ts-r22-log-row {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+    #tsReward22hBackdrop .ts-r22-rules-sum {
+        padding: 11px 16px;
         font-size: 14px;
     }
     #tsReward22hBackdrop .ts-blind-step {
-        padding: 11px 14px;
-        font-size: 13.5px;
+        padding: 12px 16px;
+        font-size: 14px;
         line-height: 1.55;
     }
 }
@@ -18046,6 +18108,16 @@ function closeDepositModal() {
                 submitBtn.textContent = "⏳ Đang gửi thông báo cho shop...";
             }
 
+            const restoreSubmitBtn = () => {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = currentPaymentMode === "full"
+                        ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
+                        : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
+                }
+                isSubmittingDeposit = false;
+            };
+
             const racketName = items.length > 1
                 ? items.map(p => String(p["Tên vợt"] || p["Mã"] || "").trim()).filter(Boolean).join(" + ")
                 : String(currentDepositProduct["Tên vợt"] || "").trim();
@@ -18074,7 +18146,7 @@ function closeDepositModal() {
                     feedbackEl.className = "tsd-feedback-msg is-error";
                 }
                 confirmPaidEl.focus();
-                isSubmittingDeposit = false;
+                restoreSubmitBtn();
                 return;
             }
 
@@ -18085,13 +18157,7 @@ function closeDepositModal() {
                     feedbackEl.textContent = "⚠️ Bạn vừa nhập mã \"" + unappliedTxt + "\" nhưng chưa bấm nút Áp dụng! Hãy bấm Áp dụng (hoặc xóa mã) rồi xác nhận lại.";
                     feedbackEl.className = "tsd-feedback-msg is-error";
                 }
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = currentPaymentMode === "full"
-                        ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
-                        : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
-                }
-                isSubmittingDeposit = false;
+                restoreSubmitBtn();
                 return;
             }
             const voucherCodeToSend = currentAppliedVoucher ? currentAppliedVoucher.code : "";
@@ -18103,26 +18169,10 @@ function closeDepositModal() {
                             feedbackEl.textContent = "⚠️ Thiết bị này đã sử dụng mã " + voucherCodeToSend + " cho một đơn khác rồi!";
                             feedbackEl.className = "tsd-feedback-msg is-error";
                         }
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.textContent = currentPaymentMode === "full"
-                                ? ("✅ TÔI ĐÃ CHUYỂN KHOẢN " + payAmt.toLocaleString("vi-VN") + "Đ")
-                                : "✅ TÔI ĐÃ CHUYỂN KHOẢN 35K";
-                        }
-                        isSubmittingDeposit = false;
+                        restoreSubmitBtn();
                         return;
                     }
                 } catch (_) {}
-            }
-
-            if (voucherCodeToSend && /_22H$/i.test(voucherCodeToSend) && !customerNote) {
-                if (feedbackEl) {
-                    feedbackEl.textContent = "⚠️ Mã Quỹ 22h yêu cầu ghi tên/Nick TikTok (đã FL & CMT) vào ô Ghi chú ở trên để shop đối chiếu nhé!";
-                    feedbackEl.className = "tsd-feedback-msg is-error";
-                }
-                if (noteEl) noteEl.focus();
-                isSubmittingDeposit = false;
-                return;
             }
 
             let tsDevUid = "";
@@ -18170,7 +18220,7 @@ function closeDepositModal() {
                         let serverRejectedMsg = "";
                         try {
                             const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-                            const timer = ctrl ? setTimeout(() => ctrl.abort(), 8500) : null;
+                            const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
                             const resp = await fetch(webhookUrl, {
                                 method: "POST",
                                 redirect: "follow",
@@ -20640,7 +20690,7 @@ var TSPORT_REVIEWS_CONFIG = {
         "https://docs.google.com/spreadsheets/d/1PqbleAOXsLtT1h8emp1zepyovsBOINSPNu8JTWPgm7Y/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("Đánh giá"),
 
     // URL Web App Google Apps Script của bạn:
-    appsScriptWebhookUrl: "https://script.google.com/macros/s/AKfycbzc7EUXOQe7qjklfPvoaYSMba5rj1-y8uefVfBbIXW8ys9IofjeJQ9bLDVVJ4n9l_TDPQ/exec"
+    appsScriptWebhookUrl: "https://script.google.com/macros/s/AKfycbyDvuLGNFKV_27EluSvt4dcC7K7wg9EHhyomb59eHQd_sKVuqrltX9SQIBBRmDijLr7CQ/exec"
 };
 
 // Đã xóa toàn bộ dữ liệu chạy test. Hệ thống chỉ hiển thị dữ liệu thật từ Google Sheet.
@@ -23219,88 +23269,122 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
                 var reward22hBtn = document.getElementById("tsOpenReward22hBtn");
                 if (reward22hBtn) {
+                    var applyReward22hData = function(d) {
+                        var fundEl = document.getElementById("tsR22hFundBox");
+                        var logEl = document.getElementById("tsR22hUsedLog");
+                        if (!fundEl || !logEl || !d || !d.ok) return;
+                        var esc = typeof escapeHTML === "function" ? escapeHTML : function(x) { return String(x || "").replace(/</g, "&lt;"); };
+
+                        if (d.isLive && Array.isArray(d.vouchers) && d.vouchers.length) {
+                            if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
+                            fundEl.innerHTML = d.vouchers.map(function(v) {
+                                var isOut = v.remaining <= 0;
+                                var tgt = v.targetCode ? (' · Áp dụng: #' + esc(v.targetCode)) : ' · Mọi vợt';
+                                return '<div class="ts-r22-vrow' + (isOut ? ' is-out' : '') + '">' +
+                                    '<div>' +
+                                        '<div class="ts-r22-vcode">🎟️ ' + esc(v.code) + ' <span class="ts-r22-vdisc">-' + v.discountK + 'k</span></div>' +
+                                        '<div class="ts-r22-vmeta">Còn <strong>' + v.remaining + '/' + v.maxUses + '</strong> lượt' + tgt + '</div>' +
+                                    '</div>' +
+                                    (isOut
+                                        ? '<span class="ts-r22-out-tag">Đã hết lượt</span>'
+                                        : '<button type="button" class="ts-r22-claim-btn" data-claim-v="' + esc(v.code) + '" data-claim-k="' + v.discountK + '" data-claim-t="' + esc(v.targetCode || "") + '">Áp dụng</button>') +
+                                '</div>';
+                            }).join("");
+                        } else {
+                            if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
+                            if (Number(d.totalFundCount || 0) <= 0) {
+                                fundEl.innerHTML = '<div class="ts-r22-wait">' +
+                                    '<div>📢 <strong>Sự kiện sắp diễn ra trong thời gian tới</strong></div>' +
+                                    '<div class="ts-r22-wait-sub">Theo dõi thông báo hoặc quay lại khi sự kiện chính thức mở nhé!</div>' +
+                                '</div>';
+                            } else {
+                                var targetMs = Number(d.nextOpenMs || 0);
+                                if (!targetMs || targetMs <= Date.now()) {
+                                    var nowD = new Date();
+                                    var sunDiff = (7 - nowD.getDay()) % 7;
+                                    var targetD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + sunDiff, 22, 0, 0, 0);
+                                    if (targetD.getTime() <= nowD.getTime()) targetD.setDate(targetD.getDate() + 7);
+                                    targetMs = targetD.getTime();
+                                }
+                                var updateCd = function() {
+                                    var cdEl = document.getElementById("tsR22hCountdown");
+                                    if (!cdEl) return;
+                                    var diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+                                    var days = Math.floor(diff / 86400);
+                                    var hrs = String(Math.floor((diff % 86400) / 3600)).padStart(2, "0");
+                                    var mins = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+                                    var secs = String(diff % 60).padStart(2, "0");
+                                    cdEl.textContent = (days > 0 ? (days + " ngày ") : "") + hrs + ":" + mins + ":" + secs;
+                                    if (diff <= 0 && !window._tsR22hReloadedAtZero) {
+                                        window._tsR22hReloadedAtZero = true;
+                                        if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
+                                        setTimeout(function() { renderReward22hContent(); }, 700);
+                                    }
+                                };
+                                window._tsR22hReloadedAtZero = false;
+                                var infoTxt = 'Sắp dành tặng <strong>' + d.totalFundCount + ' voucher</strong> vào lúc 22:00 Chủ Nhật';
+                                fundEl.innerHTML = '<div class="ts-r22-wait">' +
+                                    '<div>⏳ Còn <strong id="tsR22hCountdown">--:--:--</strong> nữa mở Quỹ</div>' +
+                                    '<div class="ts-r22-wait-sub">' + infoTxt + '</div>' +
+                                '</div>';
+                                updateCd();
+                                window._tsR22hTimer = setInterval(updateCd, 1000);
+                            }
+                        }
+
+                        if (Array.isArray(d.usedLog) && d.usedLog.length) {
+                            logEl.innerHTML = d.usedLog.map(function(it) {
+                                var stCls = it.status === "CONFIRMED" ? "is-ok" : "is-pending";
+                                var stTxt = it.status === "CONFIRMED" ? "✅ Đã mua/cọc" : "⏳ Đang giữ";
+                                return '<div class="ts-r22-log-row">' +
+                                    '<span>🎟️ <strong>' + esc(it.voucher) + '</strong> (' + esc(it.discountText) + ') · Vợt <strong>#' + esc(it.racketCode) + '</strong> · SĐT <strong>' + esc(it.phoneLast3) + '</strong></span>' +
+                                    '<span class="ts-ord-badge ' + stCls + '">' + stTxt + '</span>' +
+                                '</div>';
+                            }).join("");
+                        } else {
+                            logEl.innerHTML = '<div class="ts-ord-empty">Chưa có lượt sử dụng voucher nào được ghi nhận.</div>';
+                        }
+                    };
+                    var fetchReward22hFresh = async function() {
+                        var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
+                        if (!baseUrl) return null;
+                        var r = await fetch(baseUrl + "?action=reward_22h&_t=" + Date.now());
+                        var d = await r.json();
+                        if (d && d.ok) {
+                            window._tsR22hCache = d;
+                            try { localStorage.setItem("tsport_r22h_cache_v1", JSON.stringify(d)); } catch (_) {}
+                            return d;
+                        }
+                        return null;
+                    };
+                    setTimeout(function() { fetchReward22hFresh().catch(function() {}); }, 150);
                     var renderReward22hContent = async function() {
                         var fundEl = document.getElementById("tsR22hFundBox");
                         var logEl = document.getElementById("tsR22hUsedLog");
                         if (!fundEl || !logEl) return;
-                        var esc = typeof escapeHTML === "function" ? escapeHTML : function(x) { return String(x || "").replace(/</g, "&lt;"); };
-                        try {
-                            var baseUrl = (typeof TSPORT_REVIEWS_CONFIG !== "undefined" && TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl) ? String(TSPORT_REVIEWS_CONFIG.appsScriptWebhookUrl).trim() : "";
-                            var r = await fetch(baseUrl + "?action=reward_22h&_t=" + Date.now());
-                            var d = await r.json();
-                            if (!d || !d.ok) throw new Error("err");
-
-                            if (d.isLive && Array.isArray(d.vouchers) && d.vouchers.length) {
-                                fundEl.innerHTML = d.vouchers.map(function(v) {
-                                    var isOut = v.remaining <= 0;
-                                    var tgt = v.targetCode ? (' · Áp dụng: #' + esc(v.targetCode)) : ' · Mọi vợt';
-                                    return '<div class="ts-r22-vrow' + (isOut ? ' is-out' : '') + '">' +
-                                        '<div>' +
-                                            '<div class="ts-r22-vcode">🎟️ ' + esc(v.code) + ' <span class="ts-r22-vdisc">-' + v.discountK + 'k</span></div>' +
-                                            '<div class="ts-r22-vmeta">Còn <strong>' + v.remaining + '/' + v.maxUses + '</strong> lượt' + tgt + '</div>' +
-                                        '</div>' +
-                                        (isOut
-                                            ? '<span class="ts-r22-out-tag">Đã hết lượt</span>'
-                                            : '<button type="button" class="ts-r22-claim-btn" data-claim-v="' + esc(v.code) + '" data-claim-k="' + v.discountK + '" data-claim-t="' + esc(v.targetCode || "") + '">Áp dụng</button>') +
-                                    '</div>';
-                                }).join("");
-                            } else {
-                                if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
-                                if (Number(d.totalFundCount || 0) <= 0) {
-                                    fundEl.innerHTML = '<div class="ts-r22-wait">' +
-                                        '<div>📢 <strong>Sự kiện sắp diễn ra trong thời gian tới</strong></div>' +
-                                        '<div class="ts-r22-wait-sub">Theo dõi thông báo hoặc quay lại khi sự kiện chính thức mở nhé!</div>' +
-                                    '</div>';
-                                } else {
-                                    var targetMs = Number(d.nextOpenMs || 0);
-                                    if (!targetMs || targetMs <= Date.now()) {
-                                        var nowD = new Date();
-                                        var sunDiff = (7 - nowD.getDay()) % 7;
-                                        var targetD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + sunDiff, 22, 0, 0, 0);
-                                        if (targetD.getTime() <= nowD.getTime()) targetD.setDate(targetD.getDate() + 7);
-                                        targetMs = targetD.getTime();
-                                    }
-                                    var updateCd = function() {
-                                        var cdEl = document.getElementById("tsR22hCountdown");
-                                        if (!cdEl) return;
-                                        var diff = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
-                                        var days = Math.floor(diff / 86400);
-                                        var hrs = String(Math.floor((diff % 86400) / 3600)).padStart(2, "0");
-                                        var mins = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
-                                        var secs = String(diff % 60).padStart(2, "0");
-                                        cdEl.textContent = (days > 0 ? (days + " ngày ") : "") + hrs + ":" + mins + ":" + secs;
-                                        if (diff <= 0 && !window._tsR22hReloadedAtZero) {
-                                            window._tsR22hReloadedAtZero = true;
-                                            if (window._tsR22hTimer) clearInterval(window._tsR22hTimer);
-                                            setTimeout(function() { renderReward22hContent(); }, 700);
-                                        }
-                                    };
-                                    window._tsR22hReloadedAtZero = false;
-                                    var infoTxt = 'Sắp dành tặng <strong>' + d.totalFundCount + ' voucher</strong> vào lúc 22:00 Chủ Nhật';
-                                    fundEl.innerHTML = '<div class="ts-r22-wait">' +
-                                        '<div>⏳ Còn <strong id="tsR22hCountdown">--:--:--</strong> nữa mở Quỹ</div>' +
-                                        '<div class="ts-r22-wait-sub">' + infoTxt + '</div>' +
-                                    '</div>';
-                                    updateCd();
-                                    window._tsR22hTimer = setInterval(updateCd, 1000);
+                        var hasCached = false;
+                        if (window._tsR22hCache && window._tsR22hCache.ok) {
+                            applyReward22hData(window._tsR22hCache);
+                            hasCached = true;
+                        } else {
+                            try {
+                                var saved = JSON.parse(localStorage.getItem("tsport_r22h_cache_v1") || "null");
+                                if (saved && saved.ok) {
+                                    window._tsR22hCache = saved;
+                                    applyReward22hData(saved);
+                                    hasCached = true;
                                 }
-                            }
-
-                            if (Array.isArray(d.usedLog) && d.usedLog.length) {
-                                logEl.innerHTML = d.usedLog.map(function(it) {
-                                    var stCls = it.status === "CONFIRMED" ? "is-ok" : "is-pending";
-                                    var stTxt = it.status === "CONFIRMED" ? "✅ Đã mua/cọc" : "⏳ Đang giữ";
-                                    return '<div class="ts-r22-log-row">' +
-                                        '<span>🎟️ <strong>' + esc(it.voucher) + '</strong> (' + esc(it.discountText) + ') · Vợt <strong>#' + esc(it.racketCode) + '</strong> · SĐT <strong>' + esc(it.phoneLast3) + '</strong></span>' +
-                                        '<span class="ts-ord-badge ' + stCls + '">' + stTxt + '</span>' +
-                                    '</div>';
-                                }).join("");
-                            } else {
-                                logEl.innerHTML = '<div class="ts-ord-empty">Chưa có lượt sử dụng voucher nào được ghi nhận.</div>';
-                            }
+                            } catch (_) {}
+                        }
+                        try {
+                            var fresh = await fetchReward22hFresh();
+                            if (fresh) applyReward22hData(fresh);
+                            else if (!hasCached) throw new Error("err");
                         } catch (_) {
-                            fundEl.innerHTML = '<div class="ts-ord-empty">Không tải được dữ liệu Quỹ 22h lúc này.</div>';
-                            logEl.innerHTML = '';
+                            if (!hasCached) {
+                                fundEl.innerHTML = '<div class="ts-ord-empty">Không tải được dữ liệu Quỹ 22h lúc này.</div>';
+                                logEl.innerHTML = '';
+                            }
                         }
                     };
                     reward22hBtn.onclick = function() {
@@ -24164,7 +24248,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 if (!depModal.classList.contains("is-open")) return;
                 if (typeof loadDepositStatuses === "function") loadDepositStatuses();
                 checkDepositConfirmedUI();
-            }, 4000);
+            }, 2500);
         }
         if (depModal && typeof MutationObserver !== "undefined") {
             new MutationObserver(function() {
