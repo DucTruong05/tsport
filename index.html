@@ -75,7 +75,7 @@ try {
 }
 html {
     scroll-behavior: auto;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -86,13 +86,12 @@ body {
     background: #dff5fb;
     color: #0c2d48;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
     width: 100%;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
     line-height: 1.5;
 }
 @keyframes headerTitleReveal {
@@ -277,7 +276,7 @@ header::after {
 .main-stage {
     position: relative;
     min-height: calc(100vh - 88px);
-    overflow: hidden;
+    overflow: clip !important;
     isolation: isolate;
     background-color: #e2f6fc;
     background-image:
@@ -10790,127 +10789,233 @@ html[data-theme="dark"][data-palette="sand"] .ts-diag-track span {
         font-size: 12.5px;
     }
 }
-@media (min-width: 1680px) {
+.ts-fl-picker {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    margin-right: 10px;
+}
+.ts-fl-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--u-text-2, #475569);
+    margin-right: 2px;
+}
+.ts-fl-btn {
+    border: 1px solid var(--u-border-strong, rgba(15, 23, 42, 0.14));
+    background: var(--u-surface, #ffffff);
+    color: var(--u-text, #0f172a);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ts-fl-btn.is-active {
+    background: var(--u-accent, #059669);
+    border-color: var(--u-accent, #059669);
+    color: #ffffff;
+}
+html[data-theme="dark"] .ts-fl-btn {
+    background: var(--u-surface-2, #1e293b);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+}
+html[data-theme="dark"] .ts-fl-btn.is-active {
+    background: var(--u-accent, #10b981);
+    border-color: var(--u-accent, #10b981);
+    color: #ffffff;
+}
+@media (min-width: 1100px) {
+    .ts-fl-picker {
+        display: inline-flex;
+    }
     .container,
     #uHeroSection {
         max-width: 1220px !important;
     }
-    .ts-catalog-layout {
-        display: block;
-    }
-    .ts-search-sidebar {
-        position: fixed;
-        top: 126px;
-        width: clamp(220px, calc((100vw - 1220px) / 2 - 28px), 276px);
-        left: max(12px, calc((100vw - 1220px) / 2 - clamp(220px, calc((100vw - 1220px) / 2 - 28px), 276px) - 16px));
-        z-index: 40;
+    html[data-filter-layout="1"] .ts-search-sidebar,
+    html:not([data-filter-layout]) .ts-search-sidebar {
         background: var(--u-surface, #ffffff);
         border: 1px solid var(--u-border, rgba(15, 23, 42, 0.1));
-        border-radius: 18px;
-        padding: 15px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
-        max-height: calc(100vh - 142px);
-        overflow-x: hidden;
-        overflow-y: auto;
-    }
-    html[data-theme="dark"] .ts-search-sidebar {
-        background: var(--u-surface, rgba(14, 17, 29, 0.92));
-        border-color: var(--u-border, rgba(255, 255, 255, 0.1));
-    }
-    .ts-sidebar-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 14px;
-        font-weight: 800;
-        color: var(--u-text, #0f172a);
+        border-radius: 14px;
+        padding: 10px 14px;
         margin-bottom: 12px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--u-border, rgba(15, 23, 42, 0.08));
-        white-space: nowrap;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
     }
-    .ts-sb-reset-btn {
-        flex-shrink: 0;
-        white-space: nowrap;
-        border: 1px solid var(--u-border-strong, rgba(15, 23, 42, 0.14));
-        background: transparent;
-        color: var(--u-text-2, #475569);
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
-        cursor: pointer;
+    html[data-theme="dark"][data-filter-layout="1"] .ts-search-sidebar,
+    html[data-theme="dark"]:not([data-filter-layout]) .ts-search-sidebar {
+        background: var(--u-surface, rgba(14, 17, 29, 0.88));
     }
-    .ts-sb-reset-btn:hover {
-        color: var(--u-accent-ink, #047857);
-        border-color: var(--u-accent, #059669);
-    }
-    .ts-search-sidebar .search-box {
-        margin: 0 0 12px 0 !important;
-        max-width: 100% !important;
-    }
-    .ts-search-sidebar .search {
-        min-height: 40px !important;
-        font-size: 13.5px !important;
-        padding: 8px 32px 8px 12px !important;
-    }
-    .ts-search-sidebar .ts-quick-bar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    html[data-filter-layout="1"] .ts-quick-bar,
+    html:not([data-filter-layout]) .ts-quick-bar {
         margin: 0 !important;
-        gap: 8px;
+        justify-content: flex-start;
     }
-    .ts-search-sidebar .ts-qp-btn {
-        width: 100%;
-        min-width: 0;
-        justify-content: center;
-        min-height: 36px;
-        padding: 0 6px;
-        font-size: 12.5px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+    html[data-filter-layout="1"] .ts-qp-sort,
+    html:not([data-filter-layout]) .ts-qp-sort {
+        margin-left: auto;
     }
-    .ts-search-sidebar .ts-qp-sort,
-    .ts-search-sidebar .ts-qp-more-btn {
-        grid-column: 1 / -1;
-        width: 100%;
-        min-width: 0;
-        justify-content: space-between;
-        min-height: 38px;
-        font-size: 12.5px;
-        margin-top: 2px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+    html[data-filter-layout="2"] .container,
+    html[data-filter-layout="2"] #uHeroSection {
+        max-width: 1220px !important;
     }
-    .ts-search-sidebar .ts-mf-panel {
-        margin-top: 10px;
-        padding: 10px;
+    html[data-filter-layout="2"] .ts-catalog-layout {
+        display: block;
     }
-    .ts-search-sidebar .ts-mf-grid {
-        grid-template-columns: 1fr !important;
-        gap: 10px !important;
+    @media (min-width: 1640px) {
+        html[data-filter-layout="2"] .ts-search-sidebar {
+            position: fixed;
+            top: 196px;
+            width: min(296px, calc((100vw - 1220px) / 2 - 28px));
+            left: max(12px, calc((100vw - 1220px) / 2 - min(296px, calc((100vw - 1220px) / 2 - 28px)) - 18px));
+            z-index: 40;
+            background: linear-gradient(180deg, var(--u-accent-soft, rgba(16, 185, 129, 0.12)) 0%, var(--u-surface, #ffffff) 32%);
+            border: 1.5px solid var(--u-accent, #059669);
+            border-top: 4px solid var(--u-accent, #059669);
+            border-radius: 18px;
+            padding: 20px 18px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.09), 0 0 0 3px var(--u-accent-soft, rgba(16, 185, 129, 0.14));
+            max-height: calc(100vh - 214px);
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        html[data-theme="dark"][data-filter-layout="2"] .ts-search-sidebar {
+            background: linear-gradient(180deg, var(--u-accent-soft, rgba(16, 185, 129, 0.2)) 0%, var(--u-surface, rgba(14, 17, 29, 0.95)) 32%);
+            border-color: var(--u-accent, #10b981);
+            border-top: 4px solid var(--u-accent, #10b981);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 26px -4px var(--u-accent-soft, rgba(16, 185, 129, 0.35));
+        }
+        html[data-filter-layout="2"] .ts-sidebar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--u-text, #0f172a);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--u-border, rgba(15, 23, 42, 0.08));
+            white-space: nowrap;
+        }
+        html[data-filter-layout="2"] .ts-sb-reset-btn {
+            flex-shrink: 0;
+            white-space: nowrap;
+            border: 1px solid var(--u-border-strong, rgba(15, 23, 42, 0.14));
+            background: transparent;
+            color: var(--u-text-2, #475569);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        html[data-filter-layout="2"] .ts-quick-bar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            margin: 0 !important;
+            gap: 9px;
+        }
+        html[data-filter-layout="2"] .ts-qp-btn {
+            width: 100%;
+            min-width: 0;
+            justify-content: center;
+            min-height: 41px;
+            padding: 0 8px;
+            font-size: 13.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        html[data-filter-layout="2"] .ts-qp-sort,
+        html[data-filter-layout="2"] .ts-qp-more-btn {
+            grid-column: 1 / -1;
+            width: 100%;
+            min-width: 0;
+            justify-content: space-between;
+            min-height: 43px;
+            font-size: 14px;
+            margin-top: 3px;
+        }
+        html[data-filter-layout="2"] .ts-mf-grid {
+            grid-template-columns: 1fr !important;
+            gap: 10px !important;
+        }
+        html[data-filter-layout="2"] .ts-sb-trust {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--u-border, rgba(15, 23, 42, 0.12));
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--u-text-2, #475569);
+            font-weight: 500;
+        }
     }
-    .ts-sb-trust {
-        display: flex;
-        flex-direction: column;
+    .ts-quick-sticky .search {
+        border: 1.5px solid var(--u-border-strong, rgba(15, 23, 42, 0.16)) !important;
+        box-shadow: 0 2px 10px var(--u-accent-soft, rgba(16, 185, 129, 0.08)) !important;
+    }
+    .ts-quick-sticky .search:focus {
+        border-color: var(--u-accent, #059669) !important;
+        box-shadow: 0 0 0 3px var(--u-accent-soft, rgba(16, 185, 129, 0.2)) !important;
+    }
+    html[data-filter-layout="3"] .ts-search-sidebar {
+        padding: 4px 0 8px;
+        margin-bottom: 6px;
+    }
+    html[data-filter-layout="3"] .ts-quick-bar {
+        margin: 0 !important;
         gap: 6px;
-        margin-top: 14px;
-        padding-top: 12px;
-        border-top: 1px dashed var(--u-border, rgba(15, 23, 42, 0.12));
-        font-size: 12px;
-        line-height: 1.45;
-        color: var(--u-text-2, #475569);
-        font-weight: 500;
+    }
+    html[data-filter-layout="3"] .ts-qp-btn,
+    html[data-filter-layout="3"] .ts-qp-sort,
+    html[data-filter-layout="3"] .ts-qp-more-btn {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 12.5px;
+    }
+    html[data-filter-layout="3"] .ts-qp-sort {
+        margin-left: auto;
+    }
+    html[data-filter-layout="4"] .ts-search-sidebar {
+        position: sticky;
+        top: 108px;
+        z-index: 80;
+        background: var(--u-surface, #ffffff);
+        border: 1px solid var(--u-border-strong, rgba(15, 23, 42, 0.14));
+        border-radius: 14px;
+        padding: 9px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="dark"][data-filter-layout="4"] .ts-search-sidebar {
+        background: var(--u-surface, rgba(14, 17, 29, 0.96));
+    }
+    html[data-filter-layout="4"] .ts-quick-bar {
+        margin: 0 !important;
+    }
+    html[data-filter-layout="4"] .ts-qp-sort {
+        margin-left: auto;
     }
     body.is-detail-open .ts-search-sidebar,
     body.is-compare-page .ts-search-sidebar,
     body.is-string-page .ts-search-sidebar,
-    body.is-detail-open .ts-side-watermark,
-    body.is-compare-page .ts-side-watermark,
-    body.is-string-page .ts-side-watermark {
+    body.is-detail-open .ts-fl-picker,
+    body.is-compare-page .ts-fl-picker,
+    body.is-string-page .ts-fl-picker {
         display: none !important;
+    }
+    body.is-detail-open .ts-catalog-layout,
+    body.is-compare-page .ts-catalog-layout,
+    body.is-string-page .ts-catalog-layout {
+        display: block !important;
     }
 }
 .tsd-modal-dialog {
@@ -10982,6 +11087,110 @@ html[data-theme="dark"] .tsd-sticky-footer {
     .tsd-sticky-footer .tsd-submit-btn {
         min-height: 42px !important;
     }
+}
+.detail-title-row .detail-name {
+    font-size: clamp(22px, 2.4vw, 28px) !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.2 !important;
+    color: var(--u-text, #0f172a) !important;
+    padding-bottom: 2px;
+    border-bottom: 2.5px solid var(--u-accent, #059669);
+    display: inline-block;
+}
+html[data-theme="dark"] .detail-title-row .detail-name {
+    color: #ffffff !important;
+    text-shadow: 0 2px 12px var(--u-accent-soft, rgba(16, 185, 129, 0.28));
+}
+.detail-price-box {
+    background: linear-gradient(135deg, rgba(254, 226, 226, 0.72), rgba(255, 241, 242, 0.95)) !important;
+    border: 1.5px solid rgba(239, 68, 68, 0.35) !important;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.1) !important;
+}
+.detail-price-box .detail-price {
+    font-size: 24px !important;
+    font-weight: 900 !important;
+    color: #dc2626 !important;
+}
+html[data-theme="dark"] .detail-price-box {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.06)) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+}
+html[data-theme="dark"] .detail-price-box .detail-price {
+    color: #fca5a5 !important;
+}
+.info-val-pill,
+.info-val-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14.5px;
+    width: fit-content;
+}
+.info-val-code {
+    background: rgba(14, 165, 233, 0.13) !important;
+    color: #0369a1 !important;
+}
+.info-val-pill.is-cond {
+    background: rgba(16, 185, 129, 0.14);
+    color: #047857;
+    font-size: 15.5px;
+}
+.info-val-pill.is-str {
+    background: rgba(99, 102, 241, 0.12);
+    color: #4338ca;
+}
+.info-val-pill.is-note {
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+}
+.info-val-muted {
+    color: var(--u-text-3, #64748b);
+    font-weight: 600;
+}
+html[data-theme="dark"] .info-val-code {
+    background: rgba(56, 189, 248, 0.18) !important;
+    color: #7dd3fc !important;
+}
+html[data-theme="dark"] .info-val-pill.is-cond {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+}
+html[data-theme="dark"] .info-val-pill.is-str {
+    background: rgba(129, 140, 248, 0.2);
+    color: #c7d2fe;
+}
+html[data-theme="dark"] .info-val-pill.is-note {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fcd34d;
+}
+.vp-verdict-desc strong {
+    color: var(--u-text, #0f172a);
+    font-weight: 800;
+}
+.vp-verdict-desc .vp-hl-pro {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+    padding: 1px 6px;
+    border-radius: 5px;
+}
+html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.2);
+}
+.vp-verdict-cols .vp-verdict-col:first-child {
+    background: rgba(16, 185, 129, 0.07);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+.vp-verdict-cols .vp-verdict-col:last-child {
+    background: rgba(245, 158, 11, 0.07);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 12px;
+    padding: 12px 14px;
 }
 .tsr-widget {
     position: fixed;
@@ -16531,15 +16740,15 @@ function renderVotproVerdictHTML(product) {
 
     const topStat = rankedStats[0];
     const summaryParts = [];
-    summaryParts.push(`Có, nếu bạn ở trình độ ${levels}${styles ? ` và thích lối đánh ${styles}` : ""}.`);
+    summaryParts.push(`Có, nếu bạn ở trình độ <strong>${escapeHTML(levels)}</strong>${styles ? ` và thích lối đánh <strong>${escapeHTML(styles)}</strong>` : ""}.`);
     if (topStat && topStat.score > 0) {
-        summaryParts.push(`Điểm mạnh nhất là ${topStat.label} (${topStat.score}/10).`);
+        summaryParts.push(`Điểm mạnh nhất là <strong class="vp-hl-pro">${escapeHTML(topStat.label)} (${topStat.score}/10)</strong>.`);
     }
     if (shaftText || balText) {
-        summaryParts.push(`Đặc tính nổi bật: ${[balText, shaftText].filter(Boolean).join(", ")}.`);
+        summaryParts.push(`Đặc tính nổi bật: <strong>${escapeHTML([balText, shaftText].filter(Boolean).join(", "))}</strong>.`);
     }
     if (kb && Array.isArray(kb.eb) && kb.eb.length) {
-        summaryParts.push(`VĐV tin dùng: ${kb.eb.slice(0, 3).join(", ")}.`);
+        summaryParts.push(`VĐV tin dùng: <strong class="vp-hl-pro">${escapeHTML(kb.eb.slice(0, 3).join(", "))}</strong>.`);
     }
 
     return `
@@ -16547,7 +16756,7 @@ function renderVotproVerdictHTML(product) {
             <div class="vp-verdict-head">
                 <h3 class="vp-verdict-title">${escapeHTML(name)} có tốt không?</h3>
             </div>
-            <p class="vp-verdict-desc">${escapeHTML(summaryParts.join(" "))}</p>
+            <p class="vp-verdict-desc">${summaryParts.join(" ")}</p>
             <div class="vp-verdict-cols">
                 <div class="vp-verdict-col">
                     <div class="vp-verdict-sub is-pro">Điểm mạnh</div>
@@ -16935,9 +17144,9 @@ async function showDetail(product) {
                         Tình trạng vợt
                     </strong>
 
-                    ${escapeHTML(
+                    <span class="info-val-pill is-cond">${escapeHTML(
                         product["Tình trạng vợt"] || "-"
-                    )}
+                    )}</span>
 
                 </div>
 
@@ -16948,9 +17157,9 @@ async function showDetail(product) {
                         Tình trạng cước
                     </strong>
 
-                    ${escapeHTML(
+                    <span class="info-val-pill is-str">${escapeHTML(
                         product["Tình trạng cước"] || "-"
-                    )}
+                    )}</span>
 
                 </div>
 
@@ -16961,9 +17170,9 @@ async function showDetail(product) {
                         Ghi chú
                     </strong>
 
-                    ${escapeHTML(
-                        product["Ghi chú"] || "-"
-                    )}
+                    ${product["Ghi chú"]
+                        ? `<span class="info-val-pill is-note">${escapeHTML(product["Ghi chú"])}</span>`
+                        : `<span class="info-val-muted">-</span>`}
 
                 </div>
 
@@ -23055,8 +23264,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                             '<button type="button" class="ts-more-item" id="tsOpenReward22hBtn">🎁 Quỹ thưởng 22h</button>' +
                             '<button type="button" class="ts-more-item" id="tsOpenNewsBtn"><span>📢 Thông báo &amp; Tin tức</span><span class="ts-news-red-badge is-inline" id="tsMenuNewsBadge" style="display:none;">1</span></button>' +
                             '<button type="button" class="ts-more-item" id="uNavReviewsBtn">⭐ Đánh giá</button>' +
-                            '<button type="button" class="ts-more-item" id="tsOpenDarkPaletteBtn">🎨 Đổi màu nền</button>' +
-                            '<button type="button" class="ts-more-item ts-more-theme" id="tsMenuThemeBtn">🌓 Chế độ Sáng / Tối</button>' +
+                            '<button type="button" class="ts-more-item" id="tsOpenDarkPaletteBtn">🌓 Sáng/Tối</button>' +
                             '<a class="ts-more-item" href="https://zalo.me/0395364443" target="_blank" rel="noopener noreferrer">💬 Zalo hỗ trợ</a>' +
                             '<a class="ts-more-item" href="https://www.tiktok.com/@tsport2.vt.chnh.hn" target="_blank" rel="noopener noreferrer">🎵 TikTok hỗ trợ</a>' +
                         '</div>'
@@ -23101,13 +23309,6 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     var openAll = document.getElementById("tsrOpenAllBtn");
                     if (openAll) openAll.click();
                 };
-                var menuThemeBtn = document.getElementById("tsMenuThemeBtn");
-                if (menuThemeBtn) {
-                    menuThemeBtn.onclick = function() {
-                        var tb = document.getElementById("themeToggleBtn");
-                        if (tb) tb.click();
-                    };
-                }
 
                 // 4 Calm Light + Dark Theme Pairs
                 var PALETTES = [
@@ -23546,14 +23747,14 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                                 '<div id="tsDarkPaletteBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Chọn cặp màu Sáng Tối">' +
                                     '<div class="u-ai-dialog" style="max-width:460px;">' +
                                         '<div class="u-ai-head">' +
-                                            '<div class="u-ai-title">🎨 Chọn cặp màu Sáng / Tối dịu mắt</div>' +
+                                            '<div class="u-ai-title">🌓 Giao diện Sáng/Tối &amp; Màu nền</div>' +
                                             '<button type="button" class="u-ai-close" id="tsDarkPaletteCloseBtn" aria-label="Đóng">✕</button>' +
                                         '</div>' +
                                         '<div class="u-ai-body">' +
-                                            '<div id="tsDarkStyleGrid" class="ts-theme-grid">' + gridHtml + '</div>' +
-                                            '<div style="margin-top:12px;display:flex;justify-content:flex-end;">' +
-                                                '<button type="button" class="u-nav-btn" id="tsPalToggleModeBtn">🌓 Đổi thử Sáng ↔ Tối</button>' +
+                                            '<div style="margin-bottom:12px;">' +
+                                                '<button type="button" class="u-ai-submit" id="tsPalToggleModeBtn">🌓 Chuyển nhanh Sáng ↔ Tối</button>' +
                                             '</div>' +
+                                            '<div id="tsDarkStyleGrid" class="ts-theme-grid">' + gridHtml + '</div>' +
                                         '</div>' +
                                     '</div>' +
                                 '</div>'
@@ -24521,6 +24722,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
             // Default Mobile Layout: Mẫu 1 (Compact Hero + Direct 1-Tap Quick Filter Bar)
             document.body.classList.add("ts-mb-1");
+            document.documentElement.setAttribute("data-filter-layout", "2");
 
             if (!document.getElementById("uStringWorkspace")) {
                 var sgBody = document.querySelector("#uStringGuideBackdrop .u-ai-body");
