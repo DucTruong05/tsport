@@ -10913,6 +10913,76 @@ html[data-theme="dark"][data-palette="sand"] .ts-diag-track span {
         display: none !important;
     }
 }
+.tsd-modal-dialog {
+    padding-bottom: 0 !important;
+}
+.tsd-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    margin: 12px -20px 0;
+    padding: 10px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--u-surface, #ffffff);
+    border-top: 1px solid var(--u-border, rgba(15, 23, 42, 0.1));
+    box-shadow: 0 -8px 20px rgba(15, 23, 42, 0.08);
+    border-radius: 0 0 18px 18px;
+}
+html[data-theme="dark"] .tsd-sticky-footer {
+    background: var(--u-surface, #0f172a);
+    border-top-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.35);
+}
+.tsd-sticky-footer .tsd-confirm-paid-wrap {
+    padding: 7px 10px !important;
+    margin: 0 0 8px 0 !important;
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+}
+.tsd-sticky-footer .tsd-submit-btn {
+    min-height: 46px !important;
+    margin: 0 !important;
+    font-size: 14.5px !important;
+}
+.tsd-sticky-footer .tsd-feedback-msg:empty {
+    display: none;
+    margin: 0;
+}
+.tsd-sticky-footer .tsd-feedback-msg:not(:empty) {
+    margin-top: 6px;
+}
+@media (max-width: 640px) {
+    .tsd-modal-dialog {
+        max-height: 94dvh !important;
+        padding: 12px 14px 0 !important;
+    }
+    .tsd-modal-head { margin-bottom: 8px !important; }
+    .tsd-product-banner { padding: 8px 10px !important; margin-bottom: 8px !important; }
+    .tsd-pay-modes { margin-bottom: 8px !important; gap: 7px !important; }
+    .tsd-pay-mode { padding: 7px 8px !important; }
+    .tsd-field-row {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        margin-bottom: 7px !important;
+    }
+    .tsd-field { margin-bottom: 7px !important; }
+    .tsd-label { margin-bottom: 3px !important; font-size: 12px !important; }
+    .tsd-input { min-height: 38px !important; padding: 7px 10px !important; font-size: 13.5px !important; }
+    .tsd-voucher-box { margin-bottom: 8px !important; }
+    .tsd-voucher-row { padding: 6px 8px !important; }
+    .tsd-sticky-footer {
+        margin: 8px -14px 0;
+        padding: 7px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .tsd-sticky-footer .tsd-confirm-paid-wrap {
+        padding: 5px 8px !important;
+        margin-bottom: 6px !important;
+        font-size: 12px !important;
+    }
+    .tsd-sticky-footer .tsd-submit-btn {
+        min-height: 42px !important;
+    }
+}
 .tsr-widget {
     position: fixed;
     left: 20px;
@@ -13131,16 +13201,18 @@ html[data-theme="dark"][data-palette="sand"] .ts-diag-track span {
                 </div>
             </div>
 
-            <label class="tsd-confirm-paid-wrap" for="tsdConfirmPaidChk">
-                <input type="checkbox" id="tsdConfirmPaidChk">
-                <span>Tôi xác nhận <strong>đã quét QR chuyển khoản xong</strong> (nếu chưa chuyển khoản, vui lòng chưa bấm giữ đơn).</span>
-            </label>
+            <div class="tsd-sticky-footer" id="tsdStickyFooter">
+                <label class="tsd-confirm-paid-wrap" for="tsdConfirmPaidChk">
+                    <input type="checkbox" id="tsdConfirmPaidChk">
+                    <span>Tôi xác nhận <strong>đã quét QR chuyển khoản xong</strong> (nếu chưa CK, vui lòng chưa bấm giữ đơn).</span>
+                </label>
 
-            <button type="submit" id="tsdSubmitBtn" class="tsd-submit-btn">
-                ✅ TÔI ĐÃ CHUYỂN KHOẢN 35K
-            </button>
+                <button type="submit" id="tsdSubmitBtn" class="tsd-submit-btn">
+                    ✅ TÔI ĐÃ CHUYỂN KHOẢN 35K
+                </button>
 
-            <div id="tsdFeedbackMsg" class="tsd-feedback-msg" role="status"></div>
+                <div id="tsdFeedbackMsg" class="tsd-feedback-msg" role="status"></div>
+            </div>
 
             <div id="tsdSuccessActions" class="tsd-success-actions" style="display: none;">
                 <a
