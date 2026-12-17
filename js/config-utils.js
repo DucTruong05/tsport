@@ -1,4 +1,72 @@
 /* =====================================================
+   TSPORT ANTI-DDOS & ANTI-SPAM SHIELD (CLIENT LAYER)
+   ===================================================== */
+(function () {
+  if (typeof window === "undefined" || window.__TSPORT_FETCH_SHIELDED__) return;
+  window.__TSPORT_FETCH_SHIELDED__ = true;
+
+  const origFetch = window.fetch.bind(window);
+  const inFlightGets = new Map();
+  const getCache = new Map();
+  const postTimestamps = [];
+  const lastPostByUrl = new Map();
+
+  window.fetch = function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    const method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    const isProtectedApi = url.includes("workers.dev") || url.includes("script.google.com");
+
+    // 1. Chống spam POST (Giới hạn 2.5s giữa 2 lần gửi & tối đa 12 lần/phút)
+    if (method === "POST" && isProtectedApi) {
+      const now = Date.now();
+      const lastSame = lastPostByUrl.get(url) || 0;
+      if (now - lastSame < 2500) {
+        return Promise.resolve(new Response(JSON.stringify({ ok: false, error: "Bạn thao tác hơi nhanh, vui lòng đợi 2 giây nhé!" }), { status: 429, headers: { "Content-Type": "application/json" } }));
+      }
+      while (postTimestamps.length && now - postTimestamps[0] > 60000) postTimestamps.shift();
+      if (postTimestamps.length >= 12) {
+        return Promise.resolve(new Response(JSON.stringify({ ok: false, error: "Quá giới hạn gửi yêu cầu trong 1 phút. Vui lòng thử lại sau." }), { status: 429, headers: { "Content-Type": "application/json" } }));
+      }
+      lastPostByUrl.set(url, now);
+      postTimestamps.push(now);
+    }
+
+    // 2. Gộp & Cache GET API (5 phút cho Image Worker) để giảm tải request khi khách cuộn/lướt nhanh
+    if (method === "GET" && url.includes("tsport-image-api.ntr9766.workers.dev")) {
+      const cached = getCache.get(url);
+      if (cached && (Date.now() - cached.ts) < 300000) {
+        return Promise.resolve(new Response(cached.body, { status: cached.status, headers: { "Content-Type": cached.ct } }));
+      }
+      if (inFlightGets.has(url)) {
+        return inFlightGets.get(url).then(c => new Response(c.body, { status: c.status, headers: { "Content-Type": c.ct } }));
+      }
+      const p = origFetch(input, init).then(async (res) => {
+        const ct = res.headers.get("Content-Type") || "application/json";
+        const body = await res.text();
+        if (res.ok) getCache.set(url, { ts: Date.now(), status: res.status, ct, body });
+        inFlightGets.delete(url);
+        return { status: res.status, ct, body };
+      }).catch((err) => {
+        inFlightGets.delete(url);
+        throw err;
+      });
+      inFlightGets.set(url, p);
+      return p.then(c => new Response(c.body, { status: c.status, headers: { "Content-Type": c.ct } }));
+    }
+
+    // 3. Timeout 12s chống treo kết nối
+    if (isProtectedApi && typeof AbortController !== "undefined" && (!init || !init.signal)) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const nextInit = Object.assign({}, init || {}, { signal: ctrl.signal });
+      return origFetch(input, nextInit).finally(() => clearTimeout(timer));
+    }
+
+    return origFetch(input, init);
+  };
+})();
+
+/* =====================================================
    CONFIG
 ===================================================== */
 

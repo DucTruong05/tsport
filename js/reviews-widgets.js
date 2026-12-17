@@ -3915,7 +3915,6 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 '</div>' +
                 '<div class="u-ai-tabs">' +
                     '<button type="button" class="u-ai-tab is-active" data-tab="wizard">Tư vấn thông minh</button>' +
-                    '<button type="button" class="u-ai-tab" data-tab="chat">Chat AI hỏi đáp</button>' +
                 '</div>' +
                 '<div class="u-ai-body">' +
                     '<div id="uAiPanelWizard" class="u-ai-panel is-active">' +
@@ -3948,20 +3947,6 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div></div>' +
                         '<button type="button" id="uAiFindBtn" class="u-ai-submit">Chấm điểm &amp; Tìm vợt hợp nhất</button>' +
                         '<div id="uAiWizardResults" class="u-ai-results"></div>' +
-                    '</div>' +
-                    '<div id="uAiPanelChat" class="u-ai-panel">' +
-                        '<div class="u-chat-log" id="uChatLog">' +
-                            '<div class="u-chat-msg is-bot">Chào bạn! Bạn cứ mô tả trình độ, lối đánh hoặc tầm giá (VD: <em>"Tay yếu thích đập cầu dưới 2 triệu"</em> hoặc hỏi tên dòng vợt như <em>"Astrox", "Halbertec"</em>), mình sẽ lọc đúng cây đang còn hàng tại TSPORT cho bạn.</div>' +
-                        '</div>' +
-                        '<div class="u-chat-prompts">' +
-                            '<button type="button" class="u-chat-prompt-btn">Tay yếu thích công dưới 1.5tr</button>' +
-                            '<button type="button" class="u-chat-prompt-btn">Công thủ toàn diện 1-2 triệu</button>' +
-                            '<button type="button" class="u-chat-prompt-btn">Astrox đập cầu</button>' +
-                        '</div>' +
-                        '<form class="u-chat-form" id="uChatForm">' +
-                            '<input type="text" id="uChatInput" class="u-chat-input" placeholder="Nhập câu hỏi chọn vợt..." maxlength="240">' +
-                            '<button type="submit" class="u-chat-send">Gửi</button>' +
-                        '</form>' +
                     '</div>' +
                 '</div>' +
             '</div>' +
@@ -4650,8 +4635,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             var historySummary = buildHistorySummary(historyBeforeCurrent);
 
             var aiSuccess = false;
-            var errMsg = "";
-            if (endpoint && endpoint.indexOf("/exec") !== -1) {
+            var errMsg = "Tính năng Chat AI đã tắt để bảo vệ hệ thống. Vui lòng dùng Tư vấn thông minh!";
+            if (false && endpoint && endpoint.indexOf("/exec") !== -1) {
                 try {
                     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
                     var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, 20000) : null;

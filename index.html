@@ -8204,50 +8204,84 @@ body.is-string-page .ts-mf-panel {
     transform: rotate(180deg);
 }
 .ts-mf-panel {
-    max-width: 1420px;
-    margin: 0 auto 14px;
-    padding: 16px;
+    max-width: 1220px;
+    margin: 8px auto 12px;
+    padding: 12px 14px;
     border-radius: 14px;
     background: var(--u-surface);
     border: 1.5px solid var(--u-border-strong);
     box-shadow: var(--u-shadow-md);
 }
+.ts-mf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--u-border);
+}
+.ts-mf-head-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--u-text);
+    letter-spacing: 0.01em;
+}
+.ts-mf-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--u-border-strong);
+    background: var(--u-surface-2);
+    color: var(--u-text);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+.ts-mf-close-btn:hover {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #ef4444;
+}
 .ts-mf-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 10px;
 }
 .ts-mf-group {
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 9px 11px;
+    border-radius: 10px;
     background: var(--u-surface-2);
     border: 1px solid var(--u-border);
 }
 .ts-mf-title {
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--u-text-2);
-    margin-bottom: 10px;
+    margin-bottom: 7px;
 }
 .ts-mf-options {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 }
 .ts-mf-chip {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 38px;
-    padding: 6px 12px;
-    border-radius: 10px;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 8px;
     border: 1.5px solid var(--u-border-strong);
     background: var(--u-surface);
     color: var(--u-text);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     user-select: none;
@@ -10839,12 +10873,15 @@ html[data-theme="dark"] .ts-fl-btn.is-active {
     }
     html[data-filter-layout="1"] .ts-search-sidebar,
     html:not([data-filter-layout]) .ts-search-sidebar {
+        position: sticky;
+        top: 108px;
+        z-index: 80;
         background: var(--u-surface, #ffffff);
-        border: 1px solid var(--u-border, rgba(15, 23, 42, 0.1));
+        border: 1px solid var(--u-border-strong, rgba(15, 23, 42, 0.14));
         border-radius: 14px;
         padding: 10px 14px;
         margin-bottom: 12px;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
     }
     html[data-theme="dark"][data-filter-layout="1"] .ts-search-sidebar,
     html[data-theme="dark"]:not([data-filter-layout]) .ts-search-sidebar {
@@ -11018,6 +11055,41 @@ html[data-theme="dark"] .ts-fl-btn.is-active {
         display: block !important;
     }
 }
+/* 2 LỰA CHỌN THANH TÌM KIẾM TRÊN MÁY TÍNH (NGANG & DỌC - >= 1024px) */
+.ts-layout-switch-desktop {
+    display: none;
+}
+@media (min-width: 1024px) {
+    .ts-layout-switch-desktop {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--u-surface-2, rgba(15, 23, 42, 0.06));
+        border: 1px solid var(--u-border, rgba(15, 23, 42, 0.1));
+        margin-left: auto;
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+    .ts-layout-opt-btn {
+        border: none;
+        background: transparent;
+        color: var(--u-text-2, #475569);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+    .ts-layout-opt-btn.is-active {
+        background: #0284c7;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
+    }
+}
 .tsd-modal-dialog {
     padding-bottom: 0 !important;
 }
@@ -11098,9 +11170,35 @@ html[data-theme="dark"] .tsd-sticky-footer {
     border-bottom: 2.5px solid var(--u-accent, #059669);
     display: inline-block;
 }
+html[data-theme="dark"] .card .name {
+    color: #ffffff !important;
+    font-size: 16.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.015em !important;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.15) 0%, rgba(251, 191, 36, 0.03) 72%, transparent 100%) !important;
+    border-left: 3px solid #f59e0b !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    margin-top: 4px !important;
+    text-shadow: none !important;
+    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+html[data-theme="dark"] .card:hover .name {
+    color: #fde68a !important;
+    border-left-color: #fbbf24 !important;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.24) 0%, rgba(251, 191, 36, 0.06) 80%, transparent 100%) !important;
+    text-shadow: none !important;
+}
 html[data-theme="dark"] .detail-title-row .detail-name {
     color: #ffffff !important;
-    text-shadow: 0 2px 12px var(--u-accent-soft, rgba(16, 185, 129, 0.28));
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.08) 100%) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+    border-bottom: 2.5px solid #f59e0b !important;
+    padding: 4px 14px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2) !important;
+    overflow: visible !important;
+    text-shadow: none !important;
 }
 .detail-price-box {
     background: linear-gradient(135deg, rgba(254, 226, 226, 0.72), rgba(255, 241, 242, 0.95)) !important;
@@ -12667,9 +12765,13 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
     </div>
 
     <div class="ts-mf-panel" id="tsMultiFilterPanel" style="display:none;" aria-label="Bộ lọc tích chọn nhiều tiêu chí">
+        <div class="ts-mf-head">
+            <span class="ts-mf-head-title">🎛 Lọc nâng cao (chọn nhiều tiêu chí)</span>
+            <button type="button" class="ts-mf-close-btn" id="tsMfCloseBtn" title="Đóng lọc nâng cao" aria-label="Đóng lọc nâng cao">✕</button>
+        </div>
         <div class="ts-mf-grid">
             <div class="ts-mf-group">
-                <div class="ts-mf-title">Mức giá (chọn 1 hoặc nhiều)</div>
+                <div class="ts-mf-title">Mức giá</div>
                 <div class="ts-mf-options" id="tsMfPriceList">
                     <label class="ts-mf-chip"><input type="checkbox" name="mf-price" value="under500"><span>Dưới 500k</span></label>
                     <label class="ts-mf-chip"><input type="checkbox" name="mf-price" value="under1000"><span>Dưới 1 triệu</span></label>
@@ -12679,35 +12781,29 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
             </div>
 
             <div class="ts-mf-group">
-                <div class="ts-mf-title">Lối đánh (chọn 1, 2, 3 hoặc cả 4)</div>
+                <div class="ts-mf-title">Lối đánh</div>
                 <div class="ts-mf-options" id="tsMfStyleList"></div>
             </div>
 
             <div class="ts-mf-group">
-                <div class="ts-mf-title">Hãng &amp; Phụ kiện (chọn nhiều)</div>
+                <div class="ts-mf-title">Hãng &amp; Phụ kiện</div>
                 <div class="ts-mf-options" id="tsMfBrandList"></div>
             </div>
 
             <div class="ts-mf-group">
-                <div class="ts-mf-title">Trọng lượng (3U / 4U / 5U)</div>
+                <div class="ts-mf-title">Trọng lượng &amp; Trạng thái</div>
                 <div class="ts-mf-options" id="tsMfWeightList">
                     <label class="ts-mf-chip"><input type="checkbox" name="mf-weight" value="3U"><span>3U</span></label>
                     <label class="ts-mf-chip"><input type="checkbox" name="mf-weight" value="4U"><span>4U</span></label>
                     <label class="ts-mf-chip"><input type="checkbox" name="mf-weight" value="5U"><span>5U</span></label>
-                </div>
-            </div>
-
-            <div class="ts-mf-group">
-                <div class="ts-mf-title">Trạng thái</div>
-                <div class="ts-mf-options" id="tsMfStatusList">
-                    <label class="ts-mf-chip"><input type="checkbox" name="mf-status" value="available"><span>✅ Chỉ hiện vợt còn hàng</span></label>
-                    <label class="ts-mf-chip"><input type="checkbox" name="mf-status" value="hot"><span>🔥 Vợt Hot / Bán chạy</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-status" value="available"><span>✅ Còn hàng</span></label>
+                    <label class="ts-mf-chip"><input type="checkbox" name="mf-status" value="hot"><span>🔥 Hot</span></label>
                 </div>
             </div>
         </div>
 
-        <div class="ts-mf-footer">
-            <button type="button" class="ts-mf-clear-btn" onclick="resetAllFilters()">↺ Xóa tất cả bộ lọc</button>
+        <div class="ts-mf-footer" style="margin-top:10px;padding-top:8px;">
+            <button type="button" class="ts-mf-clear-btn" onclick="resetAllFilters()">↺ Xóa bộ lọc</button>
             <button type="button" class="ts-mf-done-btn" id="tsMfDoneBtn">Xem kết quả</button>
         </div>
     </div>
@@ -12719,6 +12815,11 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
     <div class="count-bar">
 
         <div id="count" class="count"></div>
+
+        <div id="tsDesktopLayoutSwitch" class="ts-layout-switch-desktop" role="group" aria-label="Chọn kiểu thanh tìm kiếm máy tính">
+            <button type="button" class="ts-layout-opt-btn" data-layout="1" onclick="setDesktopFilterLayout('1')">☰ Tìm kiếm ngang</button>
+            <button type="button" class="ts-layout-opt-btn is-active" data-layout="2" onclick="setDesktopFilterLayout('2')">▤ Tìm kiếm dọc</button>
+        </div>
 
         <button
             id="themeToggleBtn"
@@ -19079,7 +19180,7 @@ function populateMultiFilterOptions(sortedBrands, hasShoes, hasBags, availableSt
         ).join("");
     }
     if (styleBox) {
-        const styleChips = PLAYSTYLE_STANDARD_OPTIONS.filter(item => availableStyles.has(item.value));
+        const styleChips = PLAYSTYLE_STANDARD_OPTIONS.filter(item => availableStyles.has(item.value) && !/giay|giày|balo|túi|tui/i.test(String(item.value) + " " + String(item.label)));
         styleBox.innerHTML = styleChips.map(s =>
             `<label class="ts-mf-chip"><input type="checkbox" name="mf-style" value="${escapeHTML(s.value)}"><span>${escapeHTML(s.label)}</span></label>`
         ).join("");
@@ -19137,6 +19238,10 @@ function bindMultiFilterEvents() {
     }
     if (doneBtn) {
         doneBtn.addEventListener("click", () => setOpen(false));
+    }
+    const closeMfBtn = document.getElementById("tsMfCloseBtn");
+    if (closeMfBtn) {
+        closeMfBtn.addEventListener("click", () => setOpen(false));
     }
 }
 
@@ -24335,7 +24440,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 toolsBar.innerHTML =
                     '<button type="button" class="ts-sticky-tool-btn is-ai" id="tsStickyAiBtn">' +
                         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
-                        '<span>Tư vấn &amp; Chat AI</span>' +
+                        '<span>Tư vấn thông minh</span>' +
                     '</button>' +
                     '<button type="button" class="ts-sticky-tool-btn is-compare" id="tsStickyCompareBtn">' +
                         '<span>⚖️ So sánh vợt</span>' +
@@ -24722,7 +24827,21 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
             // Default Mobile Layout: Mẫu 1 (Compact Hero + Direct 1-Tap Quick Filter Bar)
             document.body.classList.add("ts-mb-1");
-            document.documentElement.setAttribute("data-filter-layout", "2");
+            window.setDesktopFilterLayout = function(mode) {
+                var val = (mode === "1") ? "1" : "2";
+                document.documentElement.setAttribute("data-filter-layout", val);
+                try { localStorage.setItem("ts_desktop_filter_layout", val); } catch (_) {}
+                var btns = document.querySelectorAll("#tsDesktopLayoutSwitch .ts-layout-opt-btn");
+                for (var i = 0; i < btns.length; i++) {
+                    btns[i].classList.toggle("is-active", btns[i].getAttribute("data-layout") === val);
+                }
+            };
+            var savedDesktopLayout = "2";
+            try {
+                var s = localStorage.getItem("ts_desktop_filter_layout");
+                if (s === "1" || s === "2") savedDesktopLayout = s;
+            } catch (_) {}
+            window.setDesktopFilterLayout(savedDesktopLayout);
 
             if (!document.getElementById("uStringWorkspace")) {
                 var sgBody = document.querySelector("#uStringGuideBackdrop .u-ai-body");
@@ -24784,12 +24903,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         '<div id="uAiBackdrop" class="u-ai-backdrop" role="dialog" aria-modal="true" aria-label="Tư vấn chọn vợt AI">' +
             '<div class="u-ai-dialog">' +
                 '<div class="u-ai-head">' +
-                    '<div class="u-ai-title">Tư vấn chọn vợt TSPORT</div>' +
+                    '<div class="u-ai-title">🎯 Tư vấn thông minh TSPORT</div>' +
                     '<button type="button" class="u-ai-close" id="uAiCloseBtn" aria-label="Đóng">✕</button>' +
-                '</div>' +
-                '<div class="u-ai-tabs">' +
-                    '<button type="button" class="u-ai-tab is-active" data-tab="wizard">Tư vấn thông minh</button>' +
-                    '<button type="button" class="u-ai-tab" data-tab="chat">Chat AI hỏi đáp</button>' +
                 '</div>' +
                 '<div class="u-ai-body">' +
                     '<div id="uAiPanelWizard" class="u-ai-panel is-active">' +
@@ -24822,20 +24937,6 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div></div>' +
                         '<button type="button" id="uAiFindBtn" class="u-ai-submit">Chấm điểm &amp; Tìm vợt hợp nhất</button>' +
                         '<div id="uAiWizardResults" class="u-ai-results"></div>' +
-                    '</div>' +
-                    '<div id="uAiPanelChat" class="u-ai-panel">' +
-                        '<div class="u-chat-log" id="uChatLog">' +
-                            '<div class="u-chat-msg is-bot">Chào bạn! Bạn cứ mô tả trình độ, lối đánh hoặc tầm giá (VD: <em>"Tay yếu thích đập cầu dưới 2 triệu"</em> hoặc hỏi tên dòng vợt như <em>"Astrox", "Halbertec"</em>), mình sẽ lọc đúng cây đang còn hàng tại TSPORT cho bạn.</div>' +
-                        '</div>' +
-                        '<div class="u-chat-prompts">' +
-                            '<button type="button" class="u-chat-prompt-btn">Tay yếu thích công dưới 1.5tr</button>' +
-                            '<button type="button" class="u-chat-prompt-btn">Công thủ toàn diện 1-2 triệu</button>' +
-                            '<button type="button" class="u-chat-prompt-btn">Astrox đập cầu</button>' +
-                        '</div>' +
-                        '<form class="u-chat-form" id="uChatForm">' +
-                            '<input type="text" id="uChatInput" class="u-chat-input" placeholder="Nhập câu hỏi chọn vợt..." maxlength="240">' +
-                            '<button type="submit" class="u-chat-send">Gửi</button>' +
-                        '</form>' +
                     '</div>' +
                 '</div>' +
             '</div>' +
@@ -25043,6 +25144,30 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             return { li: li, bal: bal, st: st, weights: weights, tensionKg: tensionKg, format: format, style: style, care: care };
         }
 
+        function inferModelSpecHint(p) {
+            var name = ((p["Hãng"] || "") + " " + (p["Tên vợt"] || "")).toLowerCase().replace(/\s+/g, " ");
+            // Fallback chuẩn theo dòng vợt thực tế khi Sheet thiếu thông số chi tiết
+            if (/100\s*zz|99\s*pro|88d\s*pro|88s\s*pro|1000\s*z|90k\s*mtl|90k\b|ryuga\s*(ii|2|metallic)?/.test(name)) {
+                return { si: 2.5, bi: 3, style: "tấn công đập cầu", lvl: "khá chuyên nghiệp", tier: "pro" };
+            }
+            if (/77\s*pro|11\s*pro|hbt\s*9000|hbt\s*8000|ax\s*100|ax\s*90|tor\s*800|300c|800\s*pro/.test(name)) {
+                return { si: 2, bi: 2, style: "tấn công công thủ toàn diện", lvl: "trung bình khá", tier: "pro" };
+            }
+            if (/88d\s*tour|77\s*tour|11\s*tour|800\s*tour|99\s*tour|hbt\s*7000|ax\s*70|300b/.test(name)) {
+                return { si: 1.5, bi: 2, style: "công thủ toàn diện", lvl: "trung bình khá", tier: "tour" };
+            }
+            if (/88d\s*game|88s\s*game|77\s*game|99\s*game|100\s*game|700\s*game|hbt\s*5000|hbt\s*motor|ax\s*cannon|6000[cips]?/.test(name)) {
+                return { si: 1, bi: 1.5, style: "công thủ toàn diện", lvl: "trung bình", tier: "game" };
+            }
+            if (/play\b|k520|kumpoo|ax\s*10|challenger|power\s*control|vợt tập/.test(name)) {
+                return { si: 0.5, bi: 1, style: "công thủ toàn diện dễ chơi", lvl: "mới chơi trung bình", tier: "play" };
+            }
+            if (/pro\b/.test(name)) return { si: 2, bi: 2, style: "tấn công", lvl: "khá", tier: "pro" };
+            if (/tour\b/.test(name)) return { si: 1.5, bi: 2, style: "công thủ toàn diện", lvl: "trung bình khá", tier: "tour" };
+            if (/game\b/.test(name)) return { si: 1, bi: 1.5, style: "công thủ toàn diện", lvl: "trung bình", tier: "game" };
+            return null;
+        }
+
         function scoreRacketVotProPlus(p, opts) {
             var ip = buildIdealProfile(opts || {});
             var specInfo = getVerifiedSpecInfo(p);
@@ -25050,12 +25175,13 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             var raw = String(specInfo.specText || "").toLowerCase();
             var tech = (typeof parseProductTechSpecs === "function") ? parseProductTechSpecs(p["Lối đánh"]) : {};
             var vis = (typeof computeRacketVisualMetrics === "function") ? computeRacketVisualMetrics(tech) : null;
+            var hint = inferModelSpecHint(p);
 
-            var stiffStr = (f["Độ cứng thân vợt"] || tech.stiffness || raw).toLowerCase();
+            var stiffStr = (f["Độ cứng thân vợt"] || tech.stiffness || raw || (hint ? "" : "")).toLowerCase();
             var balStr = (f["Điểm cân bằng"] || (vis ? vis.balanceLabel : "") || raw).toLowerCase();
-            var styleStr = (f["Lối chơi phù hợp"] || tech.playStyle || raw).toLowerCase();
-            var lvlStr = (f["Trình độ chơi"] || tech.level || raw).toLowerCase();
-            var weightStr = (f["Trọng lượng"] || tech.weight || p["Tên vợt"] || "").toUpperCase();
+            var styleStr = (f["Lối chơi phù hợp"] || tech.playStyle || raw || (hint ? hint.style : "")).toLowerCase();
+            var lvlStr = (f["Trình độ chơi"] || tech.level || raw || (hint ? hint.lvl : "")).toLowerCase();
+            var weightStr = (f["Trọng lượng"] || tech.weight || p["Tên vợt"] || "" + " " + (p["Lối đánh"] || "")).toUpperCase();
 
             // Xác định bậc độ cứng (0..3)
             var si = /siêu cứng|extra.?stiff/.test(stiffStr) ? 3
@@ -25071,6 +25197,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             if (bi === -1 && vis && vis.balanceMm) {
                 bi = vis.balanceMm < 288 ? 0 : (vis.balanceMm <= 296 ? 1 : (vis.balanceMm <= 303 ? 2 : 3));
             }
+            if (si === -1 && hint) si = hint.si;
+            if (bi === -1 && hint) bi = hint.bi;
 
             // Loại cứng nếu người mới/đau tay gặp siêu cứng
             if ((ip.li <= 2 || ip.care === "sore") && si === 3) {
@@ -25178,6 +25306,29 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 if (hay.indexOf(opts.keyword) !== -1) s += 38;
             }
             if (specInfo.verified3Web) s += 3;
+            // Phân tầng chuẩn dòng Play / Game / Tour / Pro
+            if (hint && hint.tier) {
+                if (hint.tier === "play") {
+                    if (ip.li <= 3) s += 6;
+                    else if (ip.li >= 7) s -= 8;
+                } else if (hint.tier === "game") {
+                    if (ip.li >= 2 && ip.li <= 5) s += 5;
+                } else if (hint.tier === "tour") {
+                    if (ip.li >= 4) s += 6;
+                    else if (ip.li <= 2) { s -= 10; neg.push("Dòng Tour hơi nặng tay với người mới"); }
+                } else if (hint.tier === "pro") {
+                    if (ip.li >= 5) s += 8;
+                    else if (ip.li <= 2) { s -= 18; neg.push("Dòng Pro đòi hỏi lực tay khá trở lên"); }
+                    if (ip.care === "sore") s -= 10;
+                }
+            }
+            // Ưu tiên cây tình trạng % đẹp hơn khi đồng điểm
+            var condM = String(p["Tình trạng vợt"] || "").match(/(\d{2}(?:\.\d+)?)\s*%/);
+            if (condM) {
+                var pctNum = parseFloat(condM[1]);
+                if (pctNum >= 99) s += 2;
+                else if (pctNum >= 97.5) s += 1;
+            }
 
             // Suy ra nhãn Đánh đơn / Đánh đôi của cây vợt
             var formatTag = (bi >= 2 && si >= 1 && weightStr.indexOf("5U") === -1)
@@ -25195,6 +25346,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             list.forEach(function(p) {
                 if (typeof detectProductAccessoryType === "function" && detectProductAccessoryType(p["Lối đánh"], p["Tên vợt"])) return;
                 if (typeof isProductDeposited === "function" && isProductDeposited(p)) return;
+                if (/đã bán|da ban|hết hàng|het hang/i.test(String(p["Tình trạng vợt"] || "") + " " + String(p["Ghi chú"] || ""))) return;
                 var priceK = p._effectivePriceNum || (typeof getPriceNumber === "function" ? getPriceNumber(p["Giá"]) : 0);
                 if (!priceK) return;
                 var res = scoreRacketVotProPlus(p, opts);
@@ -25423,19 +25575,19 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         window.openAiForProduct = function(p) {
             currentAiProduct = p || null;
             backdrop.classList.add("is-open");
-            document.querySelectorAll(".u-ai-tab").forEach(function(t) { t.classList.toggle("is-active", t.dataset.tab === "chat"); });
-            document.querySelectorAll(".u-ai-panel").forEach(function(pnl) { pnl.classList.toggle("is-active", pnl.id === "uAiPanelChat"); });
+            var wizPanel = document.getElementById("uAiPanelWizard");
+            if (wizPanel) wizPanel.classList.add("is-active");
             if (!p) return;
-            var log = document.getElementById("uChatLog");
-            var name = (p["Hãng"] || "") + " " + (p["Tên vợt"] || "");
-            var priceTxt = p._discount ? (p._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
-            log.insertAdjacentHTML("beforeend",
-                '<div class="u-chat-msg is-bot">' +
-                    '<strong>Thông số đối chiếu thực tế — ' + escapeHTML(name.trim()) + ' (Mã #' + escapeHTML(p["Mã"] || "-") + ' · ' + escapeHTML(priceTxt) + ')</strong>' +
-                    buildFactualSpecHtml(p) +
-                '</div>'
-            );
-            log.scrollTop = log.scrollHeight;
+            var resEl = document.getElementById("uAiWizardResults");
+            if (resEl) {
+                var name = (p["Hãng"] || "") + " " + (p["Tên vợt"] || "");
+                var priceTxt = p._discount ? (p._discount.salePriceK + "k") : (typeof formatPrice === "function" ? formatPrice(p["Giá"]) : p["Giá"]);
+                resEl.innerHTML =
+                    '<div class="u-chat-msg is-bot" style="margin-bottom:10px;">' +
+                        '<strong>Thông số đối chiếu thực tế — ' + escapeHTML(name.trim()) + ' (Mã #' + escapeHTML(p["Mã"] || "-") + ' · ' + escapeHTML(priceTxt) + ')</strong>' +
+                        buildFactualSpecHtml(p) +
+                    '</div>';
+            }
         };
 
         function scrollFromUserQuestion(log, userEl) {
@@ -25596,7 +25748,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         }
 
         document.querySelectorAll(".u-chat-prompt-btn").forEach(function(b) { b.onclick = function() { handleChatQuery(b.textContent); }; });
-        document.getElementById("uChatForm").onsubmit = function(e) {
+        var _uChatFormEl = document.getElementById("uChatForm");
+        if (_uChatFormEl) _uChatFormEl.onsubmit = function(e) {
             e.preventDefault();
             if (isChatSending) return;
             var inp = document.getElementById("uChatInput");
@@ -26138,7 +26291,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                         '</div>' +
                         '<button type="button" class="u-detail-ai-btn" id="uDetailAiBtn">' +
                             '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
-                            '<span>Tư vấn &amp; Chat AI</span>' +
+                            '<span>Tư vấn thông minh</span>' +
                         '</button>';
                     ctaWrap.insertAdjacentElement("afterend", aiCard);
                     document.getElementById("uDetailAiBtn").onclick = function() {
