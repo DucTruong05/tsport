@@ -23068,7 +23068,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         return "";
     }
     var specs = typeof parseProductTechSpecs === "function" ? parseProductTechSpecs(rawStyle) : { stiffness: "", balance: "", tension: "", playStyle: "", level: "", extra: [] };
-    var kbMatch = typeof window.findLocalVotproMatch === "function" ? window.findLocalVotproMatch({ "Tên vợt": productName || "", "Lối đánh": rawStyle || "" }) : null;
+    var hasSheetStructured = Boolean(specs && specs.isStructured && (specs.stiffness || specs.balance || specs.tension));
+    var kbMatch = (!hasSheetStructured && typeof window.findLocalVotproMatch === "function") ? window.findLocalVotproMatch({ "Tên vợt": productName || "", "Lối đánh": rawStyle || "" }) : null;
     if (!kbMatch && !specs.stiffness && !specs.balance && !specs.tension && !specs.playStyle && !specs.level && (!specs.extra || !specs.extra.length)) {
         return "";
     }
@@ -23250,14 +23251,26 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         return best;
     }
 
+    function hasStructuredSheetSpecText(rawText) {
+        var s = String(rawText || "").trim();
+        if (!s || s.indexOf("|") === -1) return false;
+        return /(độ cứng|điểm cân bằng|sức căng|mức căng)/i.test(s);
+    }
+
     function enrichProductWith3Web(p) {
         if (!p) return p;
-        // Ưu tiên #1: Lấy từ kho dữ liệu votpro_data đã lưu về máy (window.VOTPRO_KB)
+        // Ưu tiên #1: Nếu Google Sheet đã nhập thông số có cấu trúc (Độ cứng | Điểm cân bằng | Sức căng...) thì giữ nguyên dữ liệu Sheet
+        if (hasStructuredSheetSpecText(p["Lối đánh"])) {
+            p._kbRatings = null;
+            p._specSource3Web = "Dữ liệu Sheet TSPORT";
+            return p;
+        }
+        // Ưu tiên #2: Lấy từ kho dữ liệu votpro_data đã lưu về máy (window.VOTPRO_KB)
         var kbHit = findLocalVotproMatch(p);
         if (kbHit && kbHit.rt) {
             p._kbRatings = kbHit.rt;
         }
-        // Ưu tiên #2: Đối chiếu bảng 4 web (VợtPro.net, ShopVNB, FBShop, Đức An Sport) - tuyệt đối không bịa
+        // Ưu tiên #3: Đối chiếu bảng 4 web (VợtPro.net, ShopVNB, FBShop, Đức An Sport) - tuyệt đối không bịa
         var code = String(p["Mã"] || "").trim().toUpperCase();
         var hit = code ? THREE_WEB_SPECS[code] : null;
         if (hit && hit.spec) {
@@ -23291,6 +23304,15 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
 
     function getVerifiedSpecInfo(p) {
         if (!p) return { specText: "", fields: {}, source: "", verified3Web: false };
+        var raw = String(p["Lối đánh"] || "").trim();
+        if (hasStructuredSheetSpecText(raw)) {
+            return {
+                specText: raw,
+                fields: parseSpecFields(raw),
+                source: "Dữ liệu Sheet TSPORT",
+                verified3Web: true
+            };
+        }
         var code = String(p["Mã"] || "").trim().toUpperCase();
         var hit = code ? THREE_WEB_SPECS[code] : null;
         if (hit && hit.spec) {
@@ -23301,7 +23323,6 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                 verified3Web: true
             };
         }
-        var raw = String(p["Lối đánh"] || "").trim();
         var parsed = parseSpecFields(raw);
         var hasStructured = Object.keys(parsed).length > 0;
         return {
