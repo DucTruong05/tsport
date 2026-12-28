@@ -12817,8 +12817,8 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
         <div id="count" class="count"></div>
 
         <div id="tsDesktopLayoutSwitch" class="ts-layout-switch-desktop" role="group" aria-label="Chọn kiểu thanh tìm kiếm máy tính">
-            <button type="button" class="ts-layout-opt-btn" data-layout="1" onclick="setDesktopFilterLayout('1')">☰ Tìm kiếm ngang</button>
-            <button type="button" class="ts-layout-opt-btn is-active" data-layout="2" onclick="setDesktopFilterLayout('2')">▤ Tìm kiếm dọc</button>
+            <button type="button" class="ts-layout-opt-btn is-active" data-layout="1" onclick="setDesktopFilterLayout('1')">☰ Tìm kiếm ngang</button>
+            <button type="button" class="ts-layout-opt-btn" data-layout="2" onclick="setDesktopFilterLayout('2')">▤ Tìm kiếm dọc</button>
         </div>
 
         <button
@@ -24849,7 +24849,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             // Default Mobile Layout: Mẫu 1 (Compact Hero + Direct 1-Tap Quick Filter Bar)
             document.body.classList.add("ts-mb-1");
             window.setDesktopFilterLayout = function(mode) {
-                var val = (mode === "1") ? "1" : "2";
+                var val = (mode === "2") ? "2" : "1";
                 document.documentElement.setAttribute("data-filter-layout", val);
                 try { localStorage.setItem("ts_desktop_filter_layout", val); } catch (_) {}
                 var btns = document.querySelectorAll("#tsDesktopLayoutSwitch .ts-layout-opt-btn");
@@ -24857,7 +24857,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
                     btns[i].classList.toggle("is-active", btns[i].getAttribute("data-layout") === val);
                 }
             };
-            var savedDesktopLayout = "2";
+            var savedDesktopLayout = "1";
             try {
                 var s = localStorage.getItem("ts_desktop_filter_layout");
                 if (s === "1" || s === "2") savedDesktopLayout = s;
