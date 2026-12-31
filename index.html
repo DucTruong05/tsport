@@ -13184,8 +13184,27 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
     html[data-theme="dark"] #detail .info-val-pill.is-cond { color: #34d399 !important; }
     html[data-theme="dark"] #detail .info-val-code { color: #e7c26c !important; }
     @media (max-width: 600px) {
-      #detail .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-      #detail .info-row-string { grid-column: 1 / -1 !important; }
+      #detail .detail-title-row {
+        justify-content: flex-start !important;
+        text-align: left !important;
+      }
+      #detail .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        width: 100% !important;
+      }
+      #detail .info-row {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      #detail .info-row-string,
+      #detail .info-row-note {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+      }
+      #detail .info-row-note {
+        justify-content: flex-start !important;
+      }
     }
 
     /* --- CHỐT MẪU 2: CỤM THÔNG TIN & MUA HÀNG (#detail .detail-content) --- */
@@ -28250,13 +28269,6 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
           const curY = window.scrollY || 0;
           v2SavePosition(curY);
           if (typeof productsScrollPosition !== "undefined") productsScrollPosition = curY;
-          try {
-            if (!window._tsportHandlingPopstate && (!history.state || history.state.tsportView === "catalog")) {
-              history.replaceState({ tsportView: "catalog", catalogScrollY: curY }, "", window.location.pathname + window.location.search);
-              const code = product && product["Mã"] ? String(product["Mã"]).trim() : "";
-              history.pushState({ tsportView: "detail", code }, "", "#sp-" + encodeURIComponent(code || "view"));
-            }
-          } catch (_) {}
           return wrappedShow.apply(this, arguments);
         };
       }
@@ -28272,21 +28284,15 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
             }
             const targetY = Number(pos.scrollY || 0);
             requestAnimationFrame(() => window.scrollTo({ top: targetY, behavior: "instant" }));
-            setTimeout(() => window.scrollTo({ top: targetY, behavior: "instant" }), 70);
+            setTimeout(() => window.scrollTo({ top: targetY, behavior: "instant" }), 60);
+            setTimeout(() => window.scrollTo({ top: targetY, behavior: "instant" }), 160);
           }
-          try {
-            if (!window._tsportHandlingPopstate && history.state && history.state.tsportView === "detail") {
-              window._tsportHandlingPopstate = true;
-              history.back();
-              setTimeout(() => { window._tsportHandlingPopstate = false; }, 120);
-            }
-          } catch (_) {}
           return res;
         };
       }
     }, 0);
 
-    // Intercept left-edge swipe right on Mobile (iOS Safari / Zalo / Chrome) so it closes Detail instead of exiting web
+    // Swipe right anywhere on Detail (outside horizontal sliders) to smoothly return to exact previous catalog position
     let _edgeSwipe = null;
     document.addEventListener("touchstart", (ev) => {
       if (!ev.touches || ev.touches.length !== 1) return;
@@ -28295,12 +28301,13 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         document.body.classList.contains("is-string-page") ||
         document.getElementById("lightbox")?.classList.contains("show");
       if (!inSubView) { _edgeSwipe = null; return; }
-      const t = ev.touches[0];
-      if (t.clientX <= 44) {
-        _edgeSwipe = { x0: t.clientX, y0: t.clientY, lastX: t.clientX, lastY: t.clientY };
-      } else {
+      const target = ev.target;
+      if (target && target.closest && target.closest(".detail-thumb-track, .vp-similar-track, .ts-similar-track, .v2-rail-track, input, textarea, select")) {
         _edgeSwipe = null;
+        return;
       }
+      const t = ev.touches[0];
+      _edgeSwipe = { x0: t.clientX, y0: t.clientY, lastX: t.clientX, lastY: t.clientY };
     }, { passive: true });
     document.addEventListener("touchmove", (ev) => {
       if (!_edgeSwipe || !ev.touches || ev.touches.length !== 1) return;
