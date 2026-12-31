@@ -12767,6 +12767,8 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
       border-bottom: 1px solid var(--v2-border) !important;
       box-shadow: 0 2px 12px rgba(8, 47, 73, 0.06) !important;
       padding: 0 !important;
+      contain: layout style;
+      transform: translateZ(0);
     }
     #themeToggleBtn { display: none !important; }
     .v2-nav-in {
@@ -12846,12 +12848,18 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
     html[data-tet="on"][data-tet-style="1"] body {
       background: transparent !important;
     }
-    html[data-tet="on"][data-tet-style="1"] #detail .detail-image-box,
-    html[data-tet="on"][data-tet-style="1"] .v2-pcard-img {
+    html[data-tet="on"][data-tet-style="1"] #detail .detail-image-box {
       background:
         radial-gradient(circle at 75% 25%, rgba(217, 119, 6, 0.14), rgba(20, 14, 10, 0.24)),
         url("assets/tet-bg-1.jpg") center / cover no-repeat !important;
       border: 1px solid rgba(200, 150, 62, 0.45) !important;
+    }
+    html[data-tet="on"][data-tet-style="1"] .v2-pcard-img {
+      background: #f5efe6 !important;
+      border-bottom: 1px solid rgba(200, 150, 62, 0.35) !important;
+    }
+    html[data-tet="on"][data-tet-style="1"][data-theme="dark"] .v2-pcard-img {
+      background: #1f1912 !important;
     }
 
     /* Mẫu 2: Pháo Hoa & Đèn Lồng (Ảnh thật) */
@@ -13811,7 +13819,8 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
     .v2-rail-track { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
     .v2-rail-card {
       flex: 0 0 192px; scroll-snap-align: start; background: var(--v2-surface); border: 1px solid var(--v2-border);
-      border-radius: 12px; padding: 9px; cursor: pointer; transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      border-radius: 12px; padding: 9px; cursor: pointer; contain: layout style paint;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s;
     }
     .v2-rail-card:hover { transform: translateY(-2px); border-color: var(--v2-brand); box-shadow: 0 8px 20px rgba(15, 36, 56, 0.08); }
     .v2-rail-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 8px; background: var(--v2-surface-2); margin-bottom: 7px; }
