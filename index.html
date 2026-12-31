@@ -12855,11 +12855,15 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
       border: 1px solid rgba(200, 150, 62, 0.45) !important;
     }
     html[data-tet="on"][data-tet-style="1"] .v2-pcard-img {
-      background: #f5efe6 !important;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 236, 0.28), rgba(245, 232, 210, 0.36)),
+        url("assets/tet-bg-1.jpg") center / cover no-repeat !important;
       border-bottom: 1px solid rgba(200, 150, 62, 0.35) !important;
     }
     html[data-tet="on"][data-tet-style="1"][data-theme="dark"] .v2-pcard-img {
-      background: #1f1912 !important;
+      background:
+        radial-gradient(circle at 75% 25%, rgba(217, 119, 6, 0.14), rgba(14, 12, 10, 0.42)),
+        url("assets/tet-bg-1.jpg") center / cover no-repeat !important;
     }
 
     /* Mẫu 2: Pháo Hoa & Đèn Lồng (Ảnh thật) */
@@ -28101,8 +28105,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
              <span class="v2-price-save">Giảm ${esc(disc.discountAmountK)}k</span>
            </div>`
         : `<span class="v2-price-now">${esc(priceTxt)}</span>`;
-      return `<article class="v2-pcard${disc ? " is-discounted" : ""}">
-        <div class="v2-pcard-img" onclick="v2OpenByCode('${esc(code)}')">
+      return `<article class="v2-pcard${disc ? " is-discounted" : ""}" style="cursor:pointer;" onclick="if(!event.target.closest('button,a'))v2OpenByCode('${esc(code)}')">
+        <div class="v2-pcard-img">
           <div class="v2-pcard-badges">
             <span class="v2-badge v2-badge-code">${esc(code)}</span>
             <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
@@ -28113,7 +28117,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         </div>
         <div class="v2-pcard-body">
           <div class="v2-pcard-brand">${esc(brand)}</div>
-          <h3 class="v2-pcard-title" onclick="v2OpenByCode('${esc(code)}')">${esc(p["Tên vợt"])}</h3>
+          <h3 class="v2-pcard-title">${esc(p["Tên vợt"])}</h3>
           <div class="v2-pcard-specs">
             ${sp.stiff ? `<span class="v2-spec-tag">${esc(sp.stiff)}</span>` : ""}
             ${sp.balance ? `<span class="v2-spec-tag">${esc(sp.balance)}</span>` : ""}
@@ -28123,8 +28127,8 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
           <div class="v2-pcard-foot">
             ${priceHTML}
             <div class="v2-card-btns">
-              <button class="v2-icon-btn" title="So sánh" onclick="v2CompareByCode('${esc(code)}')">⇄</button>
-              <button class="v2-btn v2-btn-primary" style="padding:7px 12px;font-size:12.5px;" onclick="v2OpenByCode('${esc(code)}')">Xem &amp; Cọc</button>
+              <button class="v2-icon-btn" title="So sánh" onclick="event.stopPropagation();v2CompareByCode('${esc(code)}')">⇄</button>
+              <button class="v2-btn v2-btn-primary" style="padding:7px 12px;font-size:12.5px;" onclick="event.stopPropagation();v2OpenByCode('${esc(code)}')">Xem &amp; Cọc</button>
             </div>
           </div>
         </div>
