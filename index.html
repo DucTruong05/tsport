@@ -12865,6 +12865,18 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
         radial-gradient(circle at 75% 25%, rgba(217, 119, 6, 0.14), rgba(14, 12, 10, 0.42)),
         url("assets/tet-bg-1.jpg") center / cover no-repeat !important;
     }
+    /* Fade-in mượt mà khi ảnh load xong trên nền đèn lồng */
+    .v2-pcard-img img {
+      opacity: 0;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .v2-pcard-img img.is-loaded {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .v2-pcard-img img { opacity: 1 !important; transition: none !important; }
+    }
 
     /* Mẫu 2: Pháo Hoa & Đèn Lồng (Ảnh thật) */
     html[data-tet="on"][data-tet-style="2"],
@@ -28113,7 +28125,7 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
               ${discBadge}${hotBadge}<span class="v2-badge v2-badge-cond">${esc(cond)}</span>
             </div>
           </div>
-          <img src="${esc(imgUrl)}" alt="${esc(p["Tên vợt"])}" loading="lazy" decoding="async" onerror="this.style.opacity='0.25'">
+          <img src="${esc(imgUrl)}" alt="${esc(p["Tên vợt"])}" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded');this.style.opacity='0.25'">
         </div>
         <div class="v2-pcard-body">
           <div class="v2-pcard-brand">${esc(brand)}</div>
@@ -28134,6 +28146,10 @@ window.renderTechSpecsSectionHTML = function(rawStyle, productName) {
         </div>
       </article>`;
     }).join("");
+    // Đánh dấu ngay các ảnh đã có trong cache để không bị ẩn
+    document.querySelectorAll("#mainGrid .v2-pcard-img img").forEach(img => {
+      if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+    });
 
     const pgHtml = buildPagination(currentPage, totalPages);
     const mw = document.getElementById("moreWrap");
