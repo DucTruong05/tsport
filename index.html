@@ -13183,11 +13183,32 @@ html[data-theme="dark"] .vp-verdict-desc .vp-hl-pro {
     html[data-theme="dark"] #detail .info-val-muted { color: #faf4e8 !important; }
     html[data-theme="dark"] #detail .info-val-pill.is-cond { color: #34d399 !important; }
     html[data-theme="dark"] #detail .info-val-code { color: #e7c26c !important; }
-    @media (max-width: 600px) {
+    @media (max-width: 900px) {
+      .v2-hero-grid > div:first-child { text-align: center; }
+      .v2-hero-badges-row,
+      .v2-hero-actions,
+      .v2-trust-strip { justify-content: center; }
+    }
+    @media (max-width: 768px) {
       #detail .detail-title-row {
-        justify-content: flex-start !important;
-        text-align: left !important;
+        justify-content: center !important;
+        text-align: center !important;
       }
+      html[data-detail-layout="2"] #detail .detail-price-row {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        justify-content: center !important;
+      }
+      #detail .detail-section-label {
+        justify-content: center !important;
+        text-align: center !important;
+      }
+      #detail .detail-date,
+      #detail .detail-post-date {
+        text-align: center !important;
+      }
+    }
+    @media (max-width: 600px) {
       #detail .info-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         width: 100% !important;
